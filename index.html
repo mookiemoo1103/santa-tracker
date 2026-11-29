@@ -206,29 +206,20 @@
       if(files.some(f=>!f.type.startsWith('image/')&&!f.type.startsWith('video/'))){mediaStatus.textContent='Only image and video files are accepted.';return;}
       if(files.some(f=>f.size>100*1024*1024)){mediaStatus.textContent='Each file must be 100 MB or smaller.';return;}
       if(!window.firebase||!firebase.storage){mediaStatus.textContent='Firebase Storage did not load. Refresh and try again.';return;}
-      mediaButton.disabled=true;
-      mediaStatus.textContent='Preparing '+files.length+' file(s)…';
-      const db=firebase.database(),storage=firebase.storage();
-      const batchRef=db.ref('santa/mediaSubmissions').push();
-      const batchId=batchRef.key;
-      const submittedAt=Date.now();
-      const uploaded=[];
+      mediaButton.disabled=true;mediaStatus.textContent='Preparing '+files.length+' file(s)…';
+      const storage=firebase.storage(),db=firebase.database(),batchRef=db.ref('santa/mediaSubmissions').push(),batchId=batchRef.key,submittedAt=Date.now(),uploaded=[];
       try{
         await batchRef.set({batchId,submittedAt,status:'uploading',fileCount:files.length,files:{}});
         for(let i=0;i<files.length;i++){
-          const file=files[i];
-          const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100)||'upload';
-          const fileId=(i+1)+'_'+Math.random().toString(36).slice(2);
-          const path='mediaSubmissions/'+batchId+'/'+fileId+'_'+safe;
-          const ref=storage.ref().child(path);
+          const file=files[i],safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100)||'upload',fileId=(i+1)+'_'+Math.random().toString(36).slice(2);
+          const ref=storage.ref().child('mediaSubmissions/'+batchId+'/'+fileId+'_'+safe);
           mediaStatus.textContent='Uploading '+(i+1)+' of '+files.length+': '+file.name;
           await ref.put(file,{contentType:file.type,customMetadata:{originalName:file.name,batchId,submittedAt:new Date(submittedAt).toISOString()}});
-          uploaded.push({path,name:file.name,type:file.type,size:file.size});
-          await batchRef.child('files/'+fileId).set({path,name:file.name,type:file.type,size:file.size});
+          const item={path:ref.fullPath,name:file.name,type:file.type,size:file.size};uploaded.push(item);
+          await batchRef.child('files/'+fileId).set(item);
         }
         await batchRef.update({status:'submitted',completedAt:Date.now(),fileCount:uploaded.length});
-        mediaInput.value='';
-        mediaStatus.textContent='Your photos and videos were successfully submitted.';
+        mediaInput.value='';mediaStatus.textContent='Your photos and videos were successfully submitted.';
         alert('Your Santa Media Has Been Submitted');
       }catch(e){
         try{await batchRef.update({status:'upload_error',errorCode:e.code||'unknown',errorMessage:e.message||'Upload failed',uploadedCount:uploaded.length,updatedAt:Date.now()});}catch(ignore){}

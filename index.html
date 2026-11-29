@@ -7,16 +7,25 @@
   <title>Santa Tracker | Pearl River Fire District 11</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@500;700;800;900&display=swap');
     :root{color-scheme:dark;--bg:#081b18;--panel:#102b25;--gold:#f5c65b;--red:#c83d3d;--muted:#b8cbc4}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
-    header{padding:22px 20px 18px;text-align:center;background:linear-gradient(120deg,#0d342a,#174b37 55%,#7b2025);border-bottom:3px solid var(--gold)}
-    .eyebrow{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:#f8dda0;font-weight:800}
-    h1{margin:5px 0;font-size:clamp(2rem,5vw,3.2rem);line-height:1.05}.sub{color:#f2e9d7;margin:8px 0 0}
+    header{position:relative;isolation:isolate;overflow:hidden;padding:22px 18px 20px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#1c4770 0%,#102e42 48%,#071d2d 100%);border-bottom:5px solid #e9b94f;box-shadow:0 5px 22px #0007}
+    header:before,header:after{content:"✦  ❄  ✧  ❄  ✦  ❄  ✧  ❄  ✦";position:absolute;z-index:-1;color:#d8edff55;font-size:22px;letter-spacing:22px;white-space:nowrap;top:14px;left:-10px;right:-10px;pointer-events:none}
+    header:after{top:auto;bottom:12px;left:10%;font-size:14px;color:#f7d98a77;letter-spacing:30px}
+    .header-inner{max-width:1150px;margin:auto;position:relative}
+    .eyebrow{font-family:Montserrat,system-ui,sans-serif;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:#ffe5a1;font-weight:900;text-shadow:0 2px 4px #000}
+    .title-ribbon{display:inline-block;position:relative;margin:9px auto 5px;padding:8px clamp(20px,5vw,64px) 12px;background:linear-gradient(180deg,#d92e31,#941a25 55%,#671421);border:2px solid #ffd878;border-radius:16px 16px 24px 24px;box-shadow:0 5px 0 #4d1018,0 10px 20px #0008,inset 0 2px 2px #ffffff70}
+    .title-ribbon:before{content:"";position:absolute;inset:5px;border:1px solid #f8d27b88;border-radius:10px 10px 18px 18px;pointer-events:none}
+    h1{margin:0;color:#fff4d4;font-family:'Great Vibes',Georgia,serif;font-size:clamp(3rem,7vw,5.6rem);font-weight:400;line-height:1.05;letter-spacing:.015em;text-shadow:0 3px 0 #76202a,0 5px 8px #000a}
+    .title-sparkle{color:#ffe18a;font-size:.42em;vertical-align:middle;padding:0 .3em;text-shadow:0 0 12px #ffd76a}
+    .sub{color:#f8eacb;margin:12px 0 0;font-family:Montserrat,system-ui,sans-serif;font-size:clamp(.72rem,1.8vw,.95rem);font-weight:700;letter-spacing:.09em;text-transform:uppercase;text-shadow:0 2px 4px #000}
     main{max-width:1400px;margin:auto;padding:16px}
     .statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid #31584a;border-radius:12px;padding:12px 16px;margin-bottom:12px}
     .live{display:flex;align-items:center;gap:9px;font-weight:800}.dot{width:10px;height:10px;border-radius:50%;background:#89958f}.dot.live{background:#4ee28a;box-shadow:0 0 12px #4ee28a}
     #status{color:var(--muted);font-size:.92rem}#map{height:min(68vh,760px);min-height:420px;border:2px solid #31584a;border-radius:14px;overflow:hidden;background:#dce8df}
     .below{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:var(--muted);font-size:.88rem;padding:12px 3px}
+    .santa-sleigh-marker{background:transparent;border:0}.santa-sleigh-marker svg{overflow:visible}
     a{color:#f5d477}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#102b25;color:#fff}.leaflet-control-attribution{font-size:10px}
     footer{text-align:center;padding:20px;color:#9fb6ad;font-size:.8rem}
     @media(max-width:600px){main{padding:10px}#map{min-height:58vh}.statusbar{align-items:flex-start;flex-direction:column}}
@@ -24,9 +33,11 @@
 </head>
 <body>
 <header>
-  <div class="eyebrow">St. Tammany Fire Protection District No. 11</div>
-  <h1>🎅 Santa Tracker 🎄</h1>
-  <p class="sub">Follow Santa's journey with Pearl River Fire Rescue EMS</p>
+  <div class="header-inner">
+    <div class="eyebrow">St. Tammany Fire Protection District No. 11 · Pearl River, Louisiana</div>
+    <div class="title-ribbon"><h1><span class="title-sparkle">✦</span> Santa Tracker <span class="title-sparkle">✦</span></h1></div>
+    <p class="sub">A magical Christmas Eve journey · Brought to you by Pearl River Fire Rescue EMS</p>
+  </div>
 </header>
 <main>
   <section class="statusbar" aria-live="polite">
@@ -47,7 +58,37 @@
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   }).addTo(map);
-  const santaIcon = L.divIcon({className:'',html:'<div style="font-size:36px;filter:drop-shadow(0 2px 3px #222)">🎅</div>',iconSize:[42,42],iconAnchor:[21,35]});
+  // Custom sleigh-and-reindeer map marker, drawn as inline SVG so it stays crisp at every zoom.
+  const sleighSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 82" width="112" height="82" role="img" aria-label="Santa's sleigh and reindeer">
+    <defs>
+      <linearGradient id="sleighRed" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff6960"/><stop offset="1" stop-color="#a90e20"/></linearGradient>
+      <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0a4"/><stop offset="1" stop-color="#d89420"/></linearGradient>
+      <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#07131c" flood-opacity=".75"/></filter>
+    </defs>
+    <g filter="url(#shadow)" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 31l-3-10m3 10l-7-5m7 5l-2 9m10-9l-1-13m1 13l7-7m-7 7l-1 10" fill="none" stroke="#a76a32" stroke-width="3"/>
+      <path d="M12 25q-5-7-1-11q5-2 7 4l-1 9" fill="#bd7a3b" stroke="#663b25" stroke-width="1.5"/>
+      <path d="M12 15l-5-7l7 3m3 4l5-7l-2 10" fill="#bd7a3b" stroke="#663b25" stroke-width="1.5"/>
+      <circle cx="14" cy="18" r="1.4" fill="#151515" stroke="none"/><circle cx="17" cy="26" r="2.6" fill="#e52b2b" stroke="#fff0b0" stroke-width="1"/>
+      <path d="M28 31l-3-10m3 10l-6-5m6 5l-1 9m10-9l-1-13m1 13l7-7m-7 7l-1 10" fill="none" stroke="#a76a32" stroke-width="3"/>
+      <path d="M32 25q-5-7-1-11q5-2 7 4l-1 9" fill="#d28b46" stroke="#663b25" stroke-width="1.5"/>
+      <path d="M32 15l-5-7l7 3m3 4l5-7l-2 10" fill="#d28b46" stroke="#663b25" stroke-width="1.5"/>
+      <circle cx="34" cy="18" r="1.4" fill="#151515" stroke="none"/>
+      <path d="M20 39q20-10 38-3" fill="none" stroke="#e9bd58" stroke-width="2.4" stroke-dasharray="3 3"/>
+      <path d="M48 43q9-13 24-10q8 1 13 8l-3 15H49z" fill="url(#sleighRed)" stroke="#68131b" stroke-width="2"/>
+      <path d="M49 43q17 6 36-2" fill="none" stroke="#ffe28b" stroke-width="3"/>
+      <path d="M46 57q18 8 43 1q-5 11-27 12q-13 0-20-7" fill="none" stroke="url(#gold)" stroke-width="4"/>
+      <path d="M43 58l-7 8q-3 4 3 5h41" fill="none" stroke="#f2c75c" stroke-width="3"/>
+      <path d="M58 37q-1-13 9-15q9-2 13 7l-3 12z" fill="#f1bd92" stroke="#743f2b" stroke-width="1.5"/>
+      <path d="M56 29q4-13 17-11q9 1 10 12q-8-4-14-1q-7 4-13 0" fill="#d51e2a" stroke="#7d101b" stroke-width="1.5"/>
+      <path d="M61 34q8 5 16-1l-1 7q-7 7-14 0z" fill="#fff" stroke="#ddd" stroke-width="1"/>
+      <circle cx="67" cy="31" r="1.5" fill="#222" stroke="none"/><circle cx="75" cy="31" r="1.5" fill="#222" stroke="none"/>
+      <path d="M67 36q4 3 8 0" fill="none" stroke="#8d352d" stroke-width="1.3"/>
+      <path d="M83 26l7-5m-5 9l8-1" stroke="#fff0a5" stroke-width="2"/>
+      <path d="M95 17l1-5m0 5l5-2m-5 2l-2 5m2-5l5 4" stroke="#ffd86c" stroke-width="2"/>
+    </g>
+  </svg>`;
+  const santaIcon = L.divIcon({className:'santa-sleigh-marker',html:sleighSvg,iconSize:[112,82],iconAnchor:[48,65]});
   let santaMarker = null, routeLine = null, hasCentered = false;
   const statusEl = document.getElementById('status');
   const timeEl = document.getElementById('lastSeen');
@@ -57,7 +98,7 @@
   function updateCurrent(current){
     if(!current || typeof current.lat !== 'number' || typeof current.lng !== 'number') return;
     const pos = [current.lat,current.lng];
-    if(!santaMarker) santaMarker = L.marker(pos,{icon:santaIcon}).addTo(map).bindPopup('<b>🎅 Santa is here!</b>');
+    if(!santaMarker) santaMarker = L.marker(pos,{icon:santaIcon}).addTo(map).bindPopup('<b>🎅 Santa’s sleigh is here!</b><br>Live location from Pearl River Fire District 11.');
     else santaMarker.setLatLng(pos);
     if(!hasCentered){ map.setView(pos,13); hasCentered=true; }
     statusEl.textContent = current.status === 'stopped' ? 'Tracking is paused. Showing Santa’s last reported position.' : 'Santa’s location is updating live.';

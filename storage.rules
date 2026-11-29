@@ -1,0 +1,14 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /mediaSubmissions/{fileName} {
+      // Public can submit image/video files up to 100 MB. Public cannot read or list uploads.
+      allow create: if request.resource.size < 100 * 1024 * 1024
+                    && request.resource.contentType.matches('image/.*|video/.*');
+      // Only the authorized Santa Tracker administrator can view, list, or delete submissions.
+      allow read, delete: if request.auth != null
+                          && request.auth.uid == 'lJ7TrZpzC1Mh33jGtoq0lfDlMsr2';
+      allow update: if false;
+    }
+  }
+}

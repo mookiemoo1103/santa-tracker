@@ -13,4 +13,7 @@ window.SANTA_FIREBASE_CONFIG = {
 
 // The authenticated Firebase account allowed by the Realtime Database rules.
 
-window.SANTA_TRACKER_ALLOWED_UID = "lJ7TrZpzC1Mh33jGtoq0lfDlMsr2";
+window.SANTA_TRACKER_ALLOWED_UIDS = [
+  "lJ7TrZpzC1Mh33jGtoq0lfDlMsr2",
+  "Gk7Daes314crTYlF2ZUgixd3Aww1"
+];

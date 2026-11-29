@@ -73,11 +73,11 @@
     if(!navigator.geolocation){message('This browser does not support geolocation.');return;}
     setTracking(true); message('Requesting GPS permission…');
     watchId = navigator.geolocation.watchPosition(async position => {
-      const {latitude:lat,longitude:lng,accuracy} = position.coords;
+      const {latitude:lat,longitude:lng,accuracy,speed} = position.coords;
       const timestamp = Date.now();
       $('accuracy').textContent = Math.round(accuracy)+' m';
       try {
-        await db.ref('santa/current').set({lat,lng,accuracy,updatedAt:timestamp,status:'live'});
+        await db.ref('santa/current').set({lat,lng,accuracy,speedMps:Number.isFinite(speed)&&speed>=0?speed:null,updatedAt:timestamp,status:'live'});
         const moved = !lastHistoryPosition || distanceMeters(lastHistoryPosition.lat,lastHistoryPosition.lng,lat,lng) >= 20;
         if(moved || timestamp-lastHistoryAt >= 30000){
           await db.ref('santa/history').push({lat,lng,accuracy,timestamp});

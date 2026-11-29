@@ -24,16 +24,16 @@
     .statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid #31584a;border-radius:12px;padding:12px 16px;margin-bottom:12px}
     .live{display:flex;align-items:center;gap:9px;font-weight:800}.dot{width:10px;height:10px;border-radius:50%;background:#89958f}.dot.live{background:#4ee28a;box-shadow:0 0 12px #4ee28a}
     #status{color:var(--muted);font-size:.92rem}#map{height:min(68vh,760px);min-height:420px;border:2px solid #31584a;border-radius:14px;overflow:hidden;background:#dce8df}
-    .telemetry{display:grid;grid-template-columns:minmax(180px,.7fr) minmax(260px,2fr);gap:10px;margin:0 0 12px}
+    .telemetry{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 12px}
     .telemetry-card{min-height:76px;background:linear-gradient(135deg,#153b30,#0c261f);border:1px solid #426453;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;justify-content:center;gap:4px}
     .telemetry-label{font-size:.7rem;letter-spacing:.13em;font-weight:800;color:#f5d477}
     .telemetry-card strong{font-size:1.35rem;line-height:1.25;color:#fff;overflow-wrap:anywhere}
-    .street-card strong{font-size:1.12rem}
+    .street-card strong{font-size:1.25rem}
     .below{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:var(--muted);font-size:.88rem;padding:12px 3px}
     .santa-head-marker{background:transparent;border:0}.santa-head-marker svg,.santa-head-marker img{overflow:visible;display:block}
     a{color:#f5d477}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#102b25;color:#fff}.leaflet-control-attribution{font-size:10px}
     footer{text-align:center;padding:20px;color:#9fb6ad;font-size:.8rem}
-    @media(max-width:600px){main{padding:10px}#map{min-height:58vh}.statusbar{align-items:flex-start;flex-direction:column}.telemetry{grid-template-columns:1fr 1.5fr}.telemetry-card{padding:10px}.telemetry-card strong{font-size:1.1rem}.street-card strong{font-size:.98rem}}
+    @media(max-width:600px){main{padding:10px}#map{min-height:58vh}.statusbar{align-items:flex-start;flex-direction:column}.telemetry{grid-template-columns:1fr}.telemetry-card{padding:10px}.telemetry-card strong{font-size:1.1rem}.street-card strong{font-size:.98rem}}
   </style>
 </head>
 <body>
@@ -49,8 +49,7 @@
     <div class="live"><span id="liveDot" class="dot"></span><span id="liveLabel">WAITING FOR SANTA</span></div>
     <div id="status">Waiting for the tracking phone to send its first location.</div>
   </section>
-  <section class="telemetry" aria-label="Santa's live travel details">
-    <div class="telemetry-card"><span class="telemetry-label">SANTA'S SPEED</span><strong id="santaSpeed">— mph</strong></div>
+  <section class="telemetry" aria-label="Santa's current street">
     <div class="telemetry-card street-card"><span class="telemetry-label">CURRENT STREET</span><strong id="santaStreet">Waiting for GPS location…</strong></div>
   </section>
   <div id="map" role="application" aria-label="Live map showing Santa's current location and traveled route"></div>
@@ -74,7 +73,6 @@
   const timeEl = document.getElementById('lastSeen');
   const dot = document.getElementById('liveDot');
   const label = document.getElementById('liveLabel');
-  const speedEl = document.getElementById('santaSpeed');
   const streetEl = document.getElementById('santaStreet');
   let lastGeocodeAt = 0, lastGeocodeLat = null, lastGeocodeLng = null, geocodeBusy = false;
   function distanceMeters(a,b,c,d){const r=6371000,rad=x=>x*Math.PI/180,dl=rad(c-a),dn=rad(d-b);const x=Math.sin(dl/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dn/2)**2;return 2*r*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
@@ -96,8 +94,6 @@
   function updateCurrent(current){
     if(!current || typeof current.lat !== 'number' || typeof current.lng !== 'number') return;
     const pos = [current.lat,current.lng];
-    const speedMps = Number(current.speedMps);
-    speedEl.textContent = Number.isFinite(speedMps) && speedMps >= 0 ? (speedMps < 0.45 ? '0' : (speedMps * 2.236936).toFixed(1)) + ' mph' : '— mph';
     updateStreet(current.lat,current.lng);
     if(!santaMarker) santaMarker = L.marker(pos,{icon:santaIcon,keyboard:false,interactive:false}).addTo(map);
     else santaMarker.setLatLng(pos);

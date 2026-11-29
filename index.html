@@ -200,7 +200,32 @@
     const db = firebase.database();
     const storage = firebase.storage();
     const mediaInput=document.getElementById('mediaFiles'),mediaButton=document.getElementById('mediaUploadBtn'),mediaStatus=document.getElementById('mediaUploadStatus');
-    mediaButton.onclick=async()=>{if(!window.firebase||!firebase.storage){mediaStatus.textContent='Media upload service did not load. Refresh the page and try again.';return;}const files=Array.from(mediaInput.files||[]);if(!files.length){mediaStatus.textContent='Choose at least one photo or video first.';return;}if(files.some(f=>!f.type.startsWith('image/')&&!f.type.startsWith('video/'))){mediaStatus.textContent='Only image and video files are accepted.';return;}if(files.some(f=>f.size>100*1024*1024)){mediaStatus.textContent='Each file must be 100 MB or smaller.';return;}mediaButton.disabled=true;let done=0;try{for(const file of files){const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100)||'upload';const path='mediaSubmissions/'+Date.now()+'_'+Math.random().toString(36).slice(2)+'_'+safe;await storage.ref(path).put(file,{contentType:file.type,customMetadata:{originalName:file.name,submittedAt:new Date().toISOString()}});done++;mediaStatus.textContent='Uploaded '+done+' of '+files.length+' file(s)…';}mediaStatus.textContent='Thank you! Your media has been submitted for private review.';mediaInput.value='';}catch(e){mediaStatus.textContent='Upload failed: '+e.message;}finally{mediaButton.disabled=false;}};
+    mediaButton.onclick=async()=>{
+      if(!window.firebase||!firebase.storage){mediaStatus.textContent='Upload service unavailable. Please refresh and try again.';return;}
+      const files=Array.from(mediaInput.files||[]);
+      if(!files.length){mediaStatus.textContent='Choose at least one photo or video first.';return;}
+      if(files.some(f=>!f.type.startsWith('image/')&&!f.type.startsWith('video/'))){mediaStatus.textContent='Only image and video files are accepted.';return;}
+      if(files.some(f=>f.size>100*1024*1024)){mediaStatus.textContent='Each file must be 100 MB or smaller.';return;}
+      mediaButton.disabled=true;mediaStatus.textContent='Preparing upload…';
+      const uploaded=[];
+      try{
+        for(let i=0;i<files.length;i++){
+          const file=files[i];
+          const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-100)||'upload';
+          const unique=Date.now()+'_'+Math.random().toString(36).slice(2);
+          const ref=storage.ref().child('mediaSubmissions/'+unique+'_'+safe);
+          mediaStatus.textContent='Uploading '+(i+1)+' of '+files.length+': '+file.name;
+          await ref.put(file,{contentType:file.type,customMetadata:{originalName:file.name,submittedAt:new Date().toISOString()}});
+          uploaded.push(ref.fullPath);
+        }
+        mediaInput.value='';
+        mediaStatus.textContent='Your photos and videos were successfully submitted.';
+        alert('Your Santa Media Has Been Submitted');
+      }catch(e){
+        mediaStatus.textContent='Upload failed'+(uploaded.length?' after '+uploaded.length+' file(s) were uploaded':'')+': '+(e.code||e.message||'Unknown Firebase Storage error')+'. Please try again.';
+        console.error('Santa media upload failed',e);
+      }finally{mediaButton.disabled=false;}
+    };
     db.ref('santa/current').on('value',s=>updateCurrent(s.val()),err=>{statusEl.textContent='Unable to read Santa’s location: '+err.message;});
     db.ref('santa/history').on('value',s=>updateRoute(s.val()),err=>{statusEl.textContent='Unable to read Santa’s route: '+err.message;});
     db.ref('santa/plannedTracks').on('value',s=>{plannedTracks=s.val()||{};refreshPlanDates();},err=>{plannedNoteEl.textContent='Unable to load scheduled routes: '+err.message;});

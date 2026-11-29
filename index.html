@@ -91,19 +91,43 @@
     finally{geocodeBusy=false;}
   }
   function displayTime(value){ if(!value) return '—'; const d = new Date(value); return isNaN(d) ? '—' : d.toLocaleString(); }
+  let lastSnapAt=0,lastSnapLat=null,lastSnapLng=null,snapBusy=false,snapRequestId=0;
+  async function snapCurrentToRoad(lat,lng){
+    const now=Date.now();
+    if(snapBusy || (now-lastSnapAt<10000 && lastSnapLat!==null && distanceMeters(lastSnapLat,lastSnapLng,lat,lng)<20)) return;
+    snapBusy=true; lastSnapAt=now; lastSnapLat=lat; lastSnapLng=lng;
+    const requestId=++snapRequestId;
+    try{
+      const response=await fetch('https://router.project-osrm.org/nearest/v1/driving/'+lng+','+lat+'?number=1');
+      if(!response.ok) throw new Error('Road snap unavailable');
+      const data=await response.json();
+      const location=data.waypoints&&data.waypoints[0]&&data.waypoints[0].location;
+      if(data.code!=='Ok'||!location) throw new Error('No nearby mapped road');
+      if(requestId!==snapRequestId) return;
+      const snapped=[location[1],location[0]];
+      if(!santaMarker) santaMarker=L.marker(snapped,{icon:santaIcon,keyboard:false,interactive:false}).addTo(map);
+      else santaMarker.setLatLng(snapped);
+      updateStreet(snapped[0],snapped[1]);
+      if(!hasCentered){map.setView(snapped,13);hasCentered=true;}
+    }catch(error){
+      console.warn('Santa marker road snapping failed; using GPS position.',error);
+      const raw=[lat,lng];
+      if(!santaMarker) santaMarker=L.marker(raw,{icon:santaIcon,keyboard:false,interactive:false}).addTo(map);
+      else santaMarker.setLatLng(raw);
+      updateStreet(lat,lng);
+      if(!hasCentered){map.setView(raw,13);hasCentered=true;}
+    }finally{snapBusy=false;}
+  }
   function updateCurrent(current){
     if(!current || typeof current.lat !== 'number' || typeof current.lng !== 'number') return;
-    const pos = [current.lat,current.lng];
-    updateStreet(current.lat,current.lng);
-    if(!santaMarker) santaMarker = L.marker(pos,{icon:santaIcon,keyboard:false,interactive:false}).addTo(map);
-    else santaMarker.setLatLng(pos);
-    if(!hasCentered){ map.setView(pos,13); hasCentered=true; }
-    statusEl.textContent = current.status === 'stopped' ? 'Tracking is paused. Showing Santa’s last reported position.' : 'Santa’s location is updating live.';
-    timeEl.textContent = 'Last update: ' + displayTime(current.updatedAt);
-    const age = Date.now() - Number(current.updatedAt || 0);
-    const fresh = current.status !== 'stopped' && age < 120000;
-    dot.className = fresh ? 'dot live' : 'dot';
-    label.textContent = fresh ? 'SANTA IS ON THE MOVE' : 'LAST KNOWN LOCATION';
+    const pos=[current.lat,current.lng];
+    snapCurrentToRoad(current.lat,current.lng);
+    statusEl.textContent=current.status==='stopped'?'Tracking is paused. Showing Santa’s last reported position.':'Santa’s location is updating live.';
+    timeEl.textContent='Last update: '+displayTime(current.updatedAt);
+    const age=Date.now()-Number(current.updatedAt||0);
+    const fresh=current.status!=='stopped'&&age<120000;
+    dot.className=fresh?'dot live':'dot';
+    label.textContent=fresh?'SANTA IS ON THE MOVE':'LAST KNOWN LOCATION';
   }
   let routeMatchTimer = null, routeMatchBusy = false, routeMatchSignature = '';
   async function matchRouteToRoad(points){
@@ -145,7 +169,16 @@
     routeMatchTimer=setTimeout(async()=>{
       if(points.length<2){drawRoute(raw);return;}
       routeMatchBusy=true;
-      try{drawRoute(await matchRouteToRoad(points.slice(-1000)));}
+      try{
+        const matched=await matchRouteToRoad(points.slice(-1000));
+        drawRoute(matched);
+        if(matched.length){
+          const end=matched[matched.length-1];
+          if(!santaMarker) santaMarker=L.marker(end,{icon:santaIcon,keyboard:false,interactive:false}).addTo(map);
+          else santaMarker.setLatLng(end);
+          updateStreet(end[0],end[1]);
+        }
+      }
       catch(error){console.warn('Santa route road matching failed; showing GPS trace instead.',error);drawRoute(raw);}
       finally{routeMatchBusy=false;}
     },1200);

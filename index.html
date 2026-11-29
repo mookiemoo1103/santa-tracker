@@ -24,11 +24,14 @@
     .statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid #31584a;border-radius:12px;padding:12px 16px;margin-bottom:12px}
     .live{display:flex;align-items:center;gap:9px;font-weight:800}.dot{width:10px;height:10px;border-radius:50%;background:#89958f}.dot.live{background:#4ee28a;box-shadow:0 0 12px #4ee28a}
     #status{color:var(--muted);font-size:.92rem}#map{height:min(68vh,760px);min-height:420px;border:2px solid #31584a;border-radius:14px;overflow:hidden;background:#dce8df}
-    .media-submit-panel{margin:0 0 12px;padding:18px 20px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:linear-gradient(135deg,rgba(22,83,57,.96),rgba(13,40,34,.98));box-shadow:0 8px 24px rgba(0,0,0,.18)}
-    .media-submit-panel h2{margin:0 0 8px;color:#ffe2a0;font-size:clamp(17px,2.5vw,22px)}
-    .media-submit-panel p{margin:0 0 14px;color:#e8f0eb;line-height:1.5}
-    .media-submit-button{display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:9px;background:#b52e35;color:#fff;text-decoration:none;font-weight:800;letter-spacing:.3px;box-shadow:0 3px 0 #762027}
-    .media-submit-button:hover{background:#cf3b42}
+    .top-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,.85fr);gap:10px;align-items:stretch;margin:0 0 12px}
+    .top-tools .telemetry{margin:0;grid-template-columns:minmax(0,1fr)}
+    .top-tools .street-card{height:100%;box-sizing:border-box}
+    .media-submit-panel{min-width:0;box-sizing:border-box;padding:11px 14px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:linear-gradient(135deg,rgba(22,83,57,.96),rgba(13,40,34,.98));display:flex;flex-direction:column;justify-content:center;gap:7px}
+    .media-submit-panel h2{margin:0;color:#ffe2a0;font-size:clamp(13px,1.5vw,17px);line-height:1.25}
+    .media-submit-panel p{margin:0;color:#e8f0eb;font-size:.8rem;line-height:1.35}
+    .media-submit-button{display:inline-flex;align-self:flex-start;align-items:center;justify-content:center;padding:8px 12px;border-radius:8px;background:#b52e35;color:#fff;text-decoration:none;font-size:.78rem;font-weight:800;letter-spacing:.2px;box-shadow:0 2px 0 #762027}
+    .media-submit-button:hover{background:#cf3b42}@media(max-width:640px){.top-tools{grid-template-columns:1fr}.top-tools .telemetry{grid-template-columns:1fr}.media-submit-button{align-self:stretch}}
     .telemetry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0 0 12px}
     .telemetry-card{min-width:0;min-height:76px;background:linear-gradient(135deg,#153b30,#0c261f);border:1px solid #426453;border-radius:12px;padding:12px 16px;display:flex;flex-direction:column;justify-content:center;gap:4px}
     .telemetry-label{font-size:.7rem;letter-spacing:.13em;font-weight:800;color:#f5d477}
@@ -54,13 +57,15 @@
     <div class="live"><span id="liveDot" class="dot"></span><span id="liveLabel">WAITING FOR SANTA</span></div>
     <div id="status">Awaiting Santa to share his current location.</div>
   </section>
-  <section class="telemetry" aria-label="Santa's current street">
-    <div class="telemetry-card street-card"><span class="telemetry-label">CURRENT STREET</span><strong id="santaStreet">Waiting for GPS location…</strong></div></div>
-  </section>
-  <section class="media-submit-panel" aria-label="Submit Santa photos and videos">
-    <h2>🎅 Submit Your Photos &amp; Videos of Santa!</h2>
-    <p>Did you capture Santa during his visit? Share your pictures and videos with St. Tammany Fire Protection District No. 11. You can select and upload multiple files through our OneDrive submission page.</p>
-    <a class="media-submit-button" href="https://stfpd11-my.sharepoint.com/:f:/g/personal/mgeissler_pearlriverfire_org/IgBua-kvx1aMQZqFqDJIJdLfASBzjWTevG6Zza2D-nm_cwA" target="_blank" rel="noopener noreferrer">📤 SUBMIT PHOTOS &amp; VIDEOS</a>
+  <section class="top-tools" aria-label="Santa location and media submissions">
+    <div class="telemetry" aria-label="Santa's current street">
+      <div class="telemetry-card street-card"><span class="telemetry-label">CURRENT STREET</span><strong id="santaStreet">Waiting for GPS location…</strong></div>
+    </div>
+    <div class="media-submit-panel" aria-label="Submit Santa photos and videos">
+      <h2>🎅 Submit Your Photos &amp; Videos of Santa!</h2>
+      <p>Share your pictures and videos with St. Tammany Fire Protection District No. 11.</p>
+      <a class="media-submit-button" href="https://stfpd11-my.sharepoint.com/:f:/g/personal/mgeissler_pearlriverfire_org/IgBua-kvx1aMQZqFqDJIJdLfASBzjWTevG6Zza2D-nm_cwA" target="_blank" rel="noopener noreferrer">📤 SUBMIT PHOTOS &amp; VIDEOS</a>
+    </div>
   </section>
   <section class="schedule-panel" aria-label="Scheduled Santa routes"><h2>🎄 SANTA'S SCHEDULED ROUTES</h2><p class="schedule-note" id="plannedNote">Dates with scheduled Santa routes will appear here. Select a date to see its planned times and routes.</p><p class="schedule-hint">Click route for additional details.</p><div id="plannedDates" class="date-chips" aria-label="Dates with scheduled routes"></div><div id="plannedRouteChoices" class="route-choices" aria-live="polite"></div></section>
   <div id="map" role="application" aria-label="Live map showing Santa's current location and traveled route"></div>

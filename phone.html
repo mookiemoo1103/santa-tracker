@@ -60,47 +60,41 @@
     catch(e){message('Sign-in failed: '+e.message);}
     finally{$('loginBtn').disabled=false;}
   };
+  let controlListener=null;
   auth.onAuthStateChanged(user => {
     const allowed = user && user.uid === window.SANTA_TRACKER_ALLOWED_UID;
+    if(controlListener){db.ref('santa/control/trackingEnabled').off('value',controlListener);controlListener=null;}
     $('loginPanel').classList.toggle('hidden',!!allowed);
     $('trackerPanel').classList.toggle('hidden',!allowed);
-    if(user && !allowed){auth.signOut();message('This account is not authorized to transmit Santa’s location.');}
-    else if(allowed) message('Authenticated. Press START SANTA TRACKING and allow location access.');
-    else message('Sign in with the Firebase account authorized for Santa tracking.');
+    if(user && !allowed){stopTrackingLocal();auth.signOut();message('This account is not authorized to transmit Santa’s location.');}
+    else if(allowed){
+      message('Authenticated. You can start tracking here or use the Admin Control page.');
+      controlListener=s=>{if(s.val()===true){if(watchId===null)startTracking();}else if(s.val()===false&&watchId!==null){stopTrackingLocal();message('Tracking was turned off from Admin Control.');}};
+      db.ref('santa/control/trackingEnabled').on('value',controlListener);
+    } else {stopTrackingLocal();message('Sign in with the Firebase account authorized for Santa tracking.');}
   });
-  $('startBtn').onclick = () => {
-    if(!auth.currentUser || auth.currentUser.uid !== window.SANTA_TRACKER_ALLOWED_UID){message('Please sign in with the authorized tracking account.');return;}
+  function startTracking(){
+    if(watchId!==null)return;
+    if(!auth.currentUser || auth.currentUser.uid!==window.SANTA_TRACKER_ALLOWED_UID){message('Please sign in with the authorized tracking account.');return;}
     if(!navigator.geolocation){message('This browser does not support geolocation.');return;}
-    setTracking(true); message('Requesting GPS permission…');
-    watchId = navigator.geolocation.watchPosition(async position => {
-      const {latitude:lat,longitude:lng,accuracy,speed} = position.coords;
-      const timestamp = Date.now();
-      $('accuracy').textContent = Math.round(accuracy)+' m';
-      try {
+    setTracking(true);message('Requesting GPS permission…');
+    watchId=navigator.geolocation.watchPosition(async position=>{
+      const {latitude:lat,longitude:lng,accuracy,speed}=position.coords,timestamp=Date.now();
+      $('accuracy').textContent=Math.round(accuracy)+' m';
+      try{
         await db.ref('santa/current').set({lat,lng,accuracy,speedMps:Number.isFinite(speed)&&speed>=0?speed:null,updatedAt:timestamp,status:'live'});
-        const moved = !lastHistoryPosition || distanceMeters(lastHistoryPosition.lat,lastHistoryPosition.lng,lat,lng) >= 20;
-        if(moved || timestamp-lastHistoryAt >= 30000){
-          await db.ref('santa/history').push({lat,lng,accuracy,timestamp});
-          lastHistoryAt=timestamp; lastHistoryPosition={lat,lng};
-        }
+        const moved=!lastHistoryPosition||distanceMeters(lastHistoryPosition.lat,lastHistoryPosition.lng,lat,lng)>=20;
+        if(moved||timestamp-lastHistoryAt>=30000){await db.ref('santa/history').push({lat,lng,accuracy,timestamp});lastHistoryAt=timestamp;lastHistoryPosition={lat,lng};}
         message('GPS is sending Santa’s location. Keep this page open and your phone awake.');
-      } catch(e){message('Could not send GPS update: '+e.message);}
-    }, error => {
-      setTracking(false);
-      message('GPS error: '+error.message+'. Check location permission and ensure this page is open over HTTPS.');
-    }, {enableHighAccuracy:true,maximumAge:5000,timeout:20000});
-  };
+      }catch(e){message('Could not send GPS update: '+e.message);}
+    },error=>{watchId=null;setTracking(false);message('GPS error: '+error.message+'. If started remotely, open this page and tap START SANTA TRACKING to grant location permission.');},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+  }
+  function stopTrackingLocal(){if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}setTracking(false);}
+  $('startBtn').onclick=async()=>{try{await db.ref('santa/control/trackingEnabled').set(true);startTracking();}catch(e){message('Could not start tracking: '+e.message);}};
+
   function distanceMeters(a,b,c,d){const r=6371000,rad=x=>x*Math.PI/180,dl=rad(c-a),dn=rad(d-b);const x=Math.sin(dl/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dn/2)**2;return 2*r*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
-  $('stopBtn').onclick = async () => {
-    if(watchId !== null){navigator.geolocation.clearWatch(watchId);watchId=null;}
-    setTracking(false);
-    try{await db.ref('santa/current/status').set('stopped');message('Tracking stopped. The public map will continue showing Santa’s last location and route.');}
-    catch(e){message('Tracking stopped locally, but status update failed: '+e.message);}
-  };
-  $('logoutBtn').onclick = async () => {
-    if(watchId !== null){navigator.geolocation.clearWatch(watchId);watchId=null;}
-    setTracking(false); await auth.signOut();
-  };
+  $('stopBtn').onclick=async()=>{try{await db.ref('santa/control/trackingEnabled').set(false);stopTrackingLocal();await db.ref('santa/current/status').set('stopped');message('Tracking stopped. The public map will continue showing Santa’s last location and route.');}catch(e){message('Tracking stopped locally, but status update failed: '+e.message);}};
+  $('logoutBtn').onclick=async()=>{try{await db.ref('santa/control/trackingEnabled').set(false);}catch(e){}stopTrackingLocal();await auth.signOut();};
   window.addEventListener('beforeunload',()=>{if(watchId!==null)navigator.geolocation.clearWatch(watchId);});
 })();
 </script>

@@ -135,15 +135,22 @@
     }finally{snapBusy=false;}
   }
   function updateCurrent(current){
-    if(!current || typeof current.lat !== 'number' || typeof current.lng !== 'number') return;
-    const pos=[current.lat,current.lng];
+    const age=current&&Number(current.updatedAt)?Date.now()-Number(current.updatedAt):Infinity;
+    const trackingOn=!!current&&current.status!=='stopped'&&age<120000&&typeof current.lat==='number'&&typeof current.lng==='number';
+    if(!trackingOn){
+      if(santaMarker){map.removeLayer(santaMarker);santaMarker=null;}
+      statusEl.textContent='Santa’s live location is currently unavailable.';
+      timeEl.textContent='Last update: —';
+      dot.className='dot';
+      label.textContent='SANTA TRACKING OFF';
+      streetEl.textContent='Waiting for live GPS location…';
+      return;
+    }
     snapCurrentToRoad(current.lat,current.lng);
-    statusEl.textContent=current.status==='stopped'?'Tracking is paused. Showing Santa’s last reported position.':'Santa’s location is updating live.';
+    statusEl.textContent='Santa’s location is updating live.';
     timeEl.textContent='Last update: '+displayTime(current.updatedAt);
-    const age=Date.now()-Number(current.updatedAt||0);
-    const fresh=current.status!=='stopped'&&age<120000;
-    dot.className=fresh?'dot live':'dot';
-    label.textContent=fresh?'SANTA IS ON THE MOVE':'LAST KNOWN LOCATION';
+    dot.className='dot live';
+    label.textContent='SANTA IS ON THE MOVE';
   }
   let routeMatchTimer = null, routeMatchBusy = false, routeMatchSignature = '';
   async function matchRouteToRoad(points){
@@ -188,12 +195,8 @@
       try{
         const matched=await matchRouteToRoad(points.slice(-1000));
         drawRoute(matched);
-        if(matched.length){
-          const end=matched[matched.length-1];
-          if(!santaMarker) santaMarker=L.marker(end,{icon:santaIcon,keyboard:false,interactive:false}).addTo(map);
-          else santaMarker.setLatLng(end);
-          updateStreet(end[0],end[1]);
-        }
+        // The live Santa marker is controlled only by the current GPS status.
+        // Historical route matching must never recreate a last-known-position marker.
       }
       catch(error){console.warn('Santa route road matching failed; showing GPS trace instead.',error);drawRoute(raw);}
       finally{routeMatchBusy=false;}

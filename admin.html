@@ -46,12 +46,13 @@ async function loadMediaSubmissions(){
       const info=document.createElement('div');info.style.flex='1';info.style.minWidth='0';
       const name=document.createElement('div');name.style.fontWeight='800';name.textContent=item.name||item.key.split('/').pop();
       const detail=document.createElement('div');detail.className='small';detail.textContent=(item.contentType||'Media')+' · '+(item.size/1024/1024).toFixed(1)+' MB · '+new Date(item.uploadedAt||Date.now()).toLocaleString();
-      const mediaUrl=(window.SANTA_MEDIA_WORKER_URL||'').replace(/\/$/,'')+'/admin/media/file?key='+encodeURIComponent(item.key);
-      const preview=document.createElement((item.contentType||'').startsWith('video/')?'video':'img');preview.src=mediaUrl;preview.style.display='block';preview.style.maxWidth='240px';preview.style.maxHeight='170px';preview.style.marginTop='8px';preview.style.borderRadius='8px';
-      if(preview.tagName==='VIDEO'){preview.controls=true;preview.preload='metadata';preview.crossOrigin='use-credentials';}else{preview.alt='Submitted photo';}
+      const mediaPath='/admin/media/file?key='+encodeURIComponent(item.key);
+      const preview=document.createElement((item.contentType||'').startsWith('video/')?'video':'img');preview.style.display='block';preview.style.maxWidth='240px';preview.style.maxHeight='170px';preview.style.marginTop='8px';preview.style.borderRadius='8px';
+      if(preview.tagName==='VIDEO'){preview.controls=true;preview.preload='metadata';}else{preview.alt='Submitted photo';}
+      try{const mediaResponse=await mediaWorkerRequest(mediaPath);const mediaBlob=await mediaResponse.blob();const objectUrl=URL.createObjectURL(mediaBlob);preview.src=objectUrl;}catch(previewError){preview.alt='Preview unavailable: '+previewError.message;}
       info.append(name,detail,preview);
       const actions=document.createElement('div');actions.className='toolbar';
-      const open=document.createElement('button');open.textContent='Open';open.onclick=async()=>{try{const res=await mediaWorkerRequest('/admin/media/file?key='+encodeURIComponent(item.key));const blob=await res.blob(),url=URL.createObjectURL(blob);window.open(url,'_blank','noopener');setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){say('Could not open media: '+e.message);}};
+      const open=document.createElement('button');open.textContent='Open';open.onclick=async()=>{try{const res=await mediaWorkerRequest(mediaPath);const blob=await res.blob(),url=URL.createObjectURL(blob);window.open(url,'_blank','noopener');setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){say('Could not open media: '+e.message);}};
       const del=document.createElement('button');del.className='danger';del.textContent='Delete';del.onclick=async()=>{if(!confirm('Permanently delete this submitted file?'))return;try{await mediaWorkerRequest('/admin/media/file?key='+encodeURIComponent(item.key),{method:'DELETE'});say('Media file deleted.');loadMediaSubmissions();}catch(e){say('Could not delete media: '+e.message);}};
       actions.append(open,del);row.append(info,actions);list.append(row);
     }

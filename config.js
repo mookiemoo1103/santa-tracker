@@ -12,4 +12,6 @@ window.SANTA_FIREBASE_CONFIG = {
 };
 
 // The authenticated Firebase account allowed by the Realtime Database rules.
+window.SANTA_MEDIA_WORKER_URL = ""; // Set after deploying workers/media-api
+
 window.SANTA_TRACKER_ALLOWED_UID = "lJ7TrZpzC1Mh33jGtoq0lfDlMsr2";

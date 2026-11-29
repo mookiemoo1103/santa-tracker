@@ -42,6 +42,23 @@
     .telemetry-card strong{font-size:1.35rem;line-height:1.25;color:#fff;overflow-wrap:anywhere}
     .street-card strong{font-size:1.15rem}.schedule-panel{background:linear-gradient(135deg,#173b31,#102b25);border:1px solid #a8843d;border-radius:12px;padding:14px 16px;margin:0 0 12px}.schedule-panel h2{margin:0 0 8px;color:#f5d477;font-size:1rem}.schedule-controls{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(220px,1.3fr);gap:10px}.schedule-controls label{display:block;color:#e9d8ac;font-size:.75rem;font-weight:800;letter-spacing:.08em;margin-bottom:5px}.schedule-controls input,.schedule-controls select{width:100%;padding:10px;border:1px solid #527364;border-radius:8px;background:#071b16;color:#fff;font:inherit}.schedule-note{color:var(--muted);font-size:.82rem;margin:9px 0 0}.schedule-hint{color:#f5d477;font-size:.82rem;font-weight:800;text-align:left;margin:6px 0 0}.planned-route-line{color:#f5d477;font-weight:800}.date-chips,.route-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.date-chip,.route-chip{border:1px solid #a8843d;border-radius:9px;background:#09231d;color:#fff;padding:10px 14px;font:inherit;font-weight:800;cursor:pointer}.date-chip.active{background:#c62828;border-color:#ff7777;color:#fff}.route-chip.active{background:#f5c65b;color:#211b0b}.route-choices{padding-top:8px;border-top:1px solid #426453}.route-chip{background:#254b3e;border-color:#527364;font-size:.9rem}
     .below{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:var(--muted);font-size:.88rem;padding:12px 3px}
+
+    /* Candy-cane trim around the main public-page sections */
+    .schedule-panel,.map-wrap,.media-submit-panel,footer{position:relative;isolation:isolate}
+    .schedule-panel:before,.map-wrap:before,.media-submit-panel:before,footer:before{
+      content:"";position:absolute;inset:0;padding:6px;border-radius:inherit;pointer-events:none;z-index:20;
+      background:repeating-linear-gradient(135deg,#c51f32 0 9px,#fff8e8 9px 18px);
+      -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+      -webkit-mask-composite:xor;mask-composite:exclude;
+    }
+    .schedule-panel{border-color:#e9c46a}
+    .map-wrap{border-radius:16px}
+    .media-submit-panel{border-color:#e9c46a}
+    footer{border-radius:12px}
+    @media(max-width:640px){
+      .schedule-panel:before,.map-wrap:before,.media-submit-panel:before,footer:before{padding:5px}
+    }
+
     
     .map-wrap{isolation:isolate}
     #map{position:relative;z-index:1}

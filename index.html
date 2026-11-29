@@ -109,11 +109,50 @@
     dot.className = fresh ? 'dot live' : 'dot';
     label.textContent = fresh ? 'SANTA IS ON THE MOVE' : 'LAST KNOWN LOCATION';
   }
-  function updateRoute(history){
-    const points = Object.values(history || {}).filter(p => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && Number.isFinite(p.timestamp)).sort((a,b)=>a.timestamp-b.timestamp);
-    const latlngs = points.map(p=>[p.lat,p.lng]);
+  let routeMatchTimer = null, routeMatchBusy = false, routeMatchSignature = '';
+  async function matchRouteToRoad(points){
+    // OSRM map matching projects the phone's GPS trace onto the road network.
+    // Use bounded chunks to keep requests manageable; fall back to the raw GPS trace if unavailable.
+    const matched = [];
+    for(let start=0; start<points.length; start+=99){
+      const chunk=points.slice(start,start+100);
+      if(chunk.length<2) { if(chunk.length) matched.push([chunk[0].lat,chunk[0].lng]); continue; }
+      const coords=chunk.map(p=>p.lng+','+p.lat).join(';');
+      const timestamps=chunk.map(p=>Math.floor(p.timestamp/1000)).join(';');
+      const radiuses=chunk.map(p=>Math.max(10,Math.min(100,Number(p.accuracy)||25))).join(';');
+      const url='https://router.project-osrm.org/match/v1/driving/'+coords+'?geometries=geojson&overview=full&timestamps='+timestamps+'&radiuses='+radiuses+'&gaps=split';
+      const response=await fetch(url);
+      if(!response.ok) throw new Error('Road matching service unavailable');
+      const data=await response.json();
+      if(data.code!=='Ok' || !Array.isArray(data.matchings) || !data.matchings.length) throw new Error('GPS trace could not be matched to roads');
+      data.matchings.forEach((matching,index)=>{
+        const line=(matching.geometry&&matching.geometry.coordinates)||[];
+        line.forEach((point,i)=>{
+          if(index>0 && i===0 && matched.length) return;
+          matched.push([point[1],point[0]]);
+        });
+      });
+    }
+    return matched;
+  }
+  function drawRoute(latlngs){
     if(routeLine) map.removeLayer(routeLine);
-    routeLine = latlngs.length ? L.polyline(latlngs,{color:'#d43d35',weight:5,opacity:.88,lineCap:'round'}).addTo(map) : null;
+    routeLine=latlngs.length?L.polyline(latlngs,{color:'#d43d35',weight:10,opacity:.92,lineCap:'round',lineJoin:'round',smoothFactor:1.5}).addTo(map):null;
+  }
+  function updateRoute(history){
+    const points=Object.values(history||{}).filter(p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&Number.isFinite(p.timestamp)).sort((a,b)=>a.timestamp-b.timestamp);
+    const signature=points.length?points.length+':'+points[0].timestamp+':'+points[points.length-1].timestamp:'empty';
+    if(signature===routeMatchSignature || routeMatchBusy) return;
+    routeMatchSignature=signature;
+    const raw=points.map(p=>[p.lat,p.lng]);
+    if(routeMatchTimer) clearTimeout(routeMatchTimer);
+    routeMatchTimer=setTimeout(async()=>{
+      if(points.length<2){drawRoute(raw);return;}
+      routeMatchBusy=true;
+      try{drawRoute(await matchRouteToRoad(points.slice(-1000)));}
+      catch(error){console.warn('Santa route road matching failed; showing GPS trace instead.',error);drawRoute(raw);}
+      finally{routeMatchBusy=false;}
+    },1200);
   }
   try {
     if(!window.firebase || !window.SANTA_FIREBASE_CONFIG) throw new Error('Firebase configuration did not load.');

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b25">
+  <title>Santa GPS Transmitter</title>
+  <style>
+    :root{color-scheme:dark;--bg:#081b18;--panel:#102b25;--gold:#f5c65b;--muted:#b8cbc4}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#174b37,#081b18 60%);color:#fff;font-family:system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:18px}
+    .card{width:min(100%,480px);background:#102b25;border:1px solid #426453;border-radius:18px;padding:24px;box-shadow:0 18px 60px #0008}
+    h1{margin:0 0 5px;text-align:center;font-size:1.8rem}.hint{text-align:center;color:var(--muted);margin:0 0 22px}
+    label{display:block;font-size:.9rem;margin:12px 0 6px;color:#d8e5df}input{width:100%;padding:13px;border:1px solid #527364;border-radius:9px;background:#071b16;color:#fff;font-size:1rem}
+    button{width:100%;padding:14px;border:0;border-radius:10px;font-weight:800;font-size:1rem;cursor:pointer;margin-top:12px;background:var(--gold);color:#241b08}
+    button.secondary{background:#31584a;color:#fff}button.stop{background:#a52e35;color:#fff}button:disabled{opacity:.5;cursor:not-allowed}
+    #message{background:#071b16;border-radius:9px;padding:12px;color:var(--muted);margin:16px 0;min-height:48px;font-size:.92rem}
+    .hidden{display:none!important}.small{font-size:.82rem;color:var(--muted);line-height:1.5}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#071b16;padding:12px;border-radius:9px}.stat b{display:block;color:var(--gold);font-size:1.1rem}
+    .brand{text-align:center;color:#f8dda0;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+  </style>
+</head>
+<body>
+<section class="card">
+  <div class="brand">Pearl River Fire District 11</div>
+  <h1>🎅 Santa GPS Transmitter</h1>
+  <p class="hint">Private location control panel</p>
+  <div id="loginPanel">
+    <label for="email">Firebase account email</label><input id="email" type="email" autocomplete="username" placeholder="Email address">
+    <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+    <button id="loginBtn">Sign in</button>
+  </div>
+  <div id="trackerPanel" class="hidden">
+    <div class="stats">
+      <div class="stat"><span class="small">GPS status</span><b id="gpsState">Not started</b></div>
+      <div class="stat"><span class="small">Accuracy</span><b id="accuracy">—</b></div>
+    </div>
+    <button id="startBtn">START SANTA TRACKING</button>
+    <button id="stopBtn" class="stop" disabled>STOP TRACKING</button>
+    <button id="logoutBtn" class="secondary">Sign out</button>
+  </div>
+  <div id="message" role="status">Sign in with the Firebase account authorized for Santa tracking.</div>
+  <p class="small">Keep this page open, in the foreground, and your phone awake while tracking. Browser and operating-system power settings may pause GPS when the screen locks or the page is backgrounded. Location access requires HTTPS and your permission.</p>
+</section>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let auth, db, watchId = null, lastHistoryAt = 0, lastHistoryPosition = null;
+  const message = text => $('message').textContent = text;
+  function setTracking(active){$('startBtn').disabled=active;$('stopBtn').disabled=!active;$('gpsState').textContent=active?'Active':'Stopped';}
+  try {
+    firebase.initializeApp(window.SANTA_FIREBASE_CONFIG);
+    auth = firebase.auth(); db = firebase.database();
+  } catch(e) { message('Firebase setup error: '+e.message); return; }
+  $('loginBtn').onclick = async () => {
+    const email=$('email').value.trim(), password=$('password').value;
+    if(!email || !password){message('Enter the tracking account email and password.');return;}
+    $('loginBtn').disabled=true;
+    try { await auth.signInWithEmailAndPassword(email,password); message('Signed in. You can start tracking.'); }
+    catch(e){message('Sign-in failed: '+e.message);}
+    finally{$('loginBtn').disabled=false;}
+  };
+  auth.onAuthStateChanged(user => {
+    const allowed = user && user.uid === window.SANTA_TRACKER_ALLOWED_UID;
+    $('loginPanel').classList.toggle('hidden',!!allowed);
+    $('trackerPanel').classList.toggle('hidden',!allowed);
+    if(user && !allowed){auth.signOut();message('This account is not authorized to transmit Santa’s location.');}
+    else if(allowed) message('Authenticated. Press START SANTA TRACKING and allow location access.');
+    else message('Sign in with the Firebase account authorized for Santa tracking.');
+  });
+  $('startBtn').onclick = () => {
+    if(!auth.currentUser || auth.currentUser.uid !== window.SANTA_TRACKER_ALLOWED_UID){message('Please sign in with the authorized tracking account.');return;}
+    if(!navigator.geolocation){message('This browser does not support geolocation.');return;}
+    setTracking(true); message('Requesting GPS permission…');
+    watchId = navigator.geolocation.watchPosition(async position => {
+      const {latitude:lat,longitude:lng,accuracy} = position.coords;
+      const timestamp = Date.now();
+      $('accuracy').textContent = Math.round(accuracy)+' m';
+      try {
+        await db.ref('santa/current').set({lat,lng,accuracy,updatedAt:timestamp,status:'live'});
+        const moved = !lastHistoryPosition || distanceMeters(lastHistoryPosition.lat,lastHistoryPosition.lng,lat,lng) >= 20;
+        if(moved || timestamp-lastHistoryAt >= 30000){
+          await db.ref('santa/history').push({lat,lng,accuracy,timestamp});
+          lastHistoryAt=timestamp; lastHistoryPosition={lat,lng};
+        }
+        message('GPS is sending Santa’s location. Keep this page open and your phone awake.');
+      } catch(e){message('Could not send GPS update: '+e.message);}
+    }, error => {
+      setTracking(false);
+      message('GPS error: '+error.message+'. Check location permission and ensure this page is open over HTTPS.');
+    }, {enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+  };
+  function distanceMeters(a,b,c,d){const r=6371000,rad=x=>x*Math.PI/180,dl=rad(c-a),dn=rad(d-b);const x=Math.sin(dl/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dn/2)**2;return 2*r*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+  $('stopBtn').onclick = async () => {
+    if(watchId !== null){navigator.geolocation.clearWatch(watchId);watchId=null;}
+    setTracking(false);
+    try{await db.ref('santa/current/status').set('stopped');message('Tracking stopped. The public map will continue showing Santa’s last location and route.');}
+    catch(e){message('Tracking stopped locally, but status update failed: '+e.message);}
+  };
+  $('logoutBtn').onclick = async () => {
+    if(watchId !== null){navigator.geolocation.clearWatch(watchId);watchId=null;}
+    setTracking(false); await auth.signOut();
+  };
+  window.addEventListener('beforeunload',()=>{if(watchId!==null)navigator.geolocation.clearWatch(watchId);});
+})();
+</script>
+</body>
+</html>

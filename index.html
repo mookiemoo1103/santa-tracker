@@ -43,10 +43,12 @@
     .street-card strong{font-size:1.15rem}.schedule-panel{background:linear-gradient(135deg,#173b31,#102b25);border:1px solid #a8843d;border-radius:12px;padding:14px 16px;margin:0 0 12px}.schedule-panel h2{margin:0 0 8px;color:#f5d477;font-size:1rem}.schedule-controls{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(220px,1.3fr);gap:10px}.schedule-controls label{display:block;color:#e9d8ac;font-size:.75rem;font-weight:800;letter-spacing:.08em;margin-bottom:5px}.schedule-controls input,.schedule-controls select{width:100%;padding:10px;border:1px solid #527364;border-radius:8px;background:#071b16;color:#fff;font:inherit}.schedule-note{color:var(--muted);font-size:.82rem;margin:9px 0 0}.schedule-hint{color:#f5d477;font-size:.82rem;font-weight:800;text-align:left;margin:6px 0 0}.planned-route-line{color:#f5d477;font-weight:800}.date-chips,.route-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.date-chip,.route-chip{border:1px solid #a8843d;border-radius:9px;background:#09231d;color:#fff;padding:10px 14px;font:inherit;font-weight:800;cursor:pointer}.date-chip.active,.route-chip.active{background:#f5c65b;color:#211b0b}.route-choices{padding-top:8px;border-top:1px solid #426453}.route-chip{background:#254b3e;border-color:#527364;font-size:.9rem}
     .below{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:var(--muted);font-size:.88rem;padding:12px 3px}
     
-    .map-snow{position:absolute;inset:2px;z-index:550;overflow:hidden;border-radius:12px;pointer-events:none;display:none}
+    .map-wrap{isolation:isolate}
+    #map{position:relative;z-index:1}
+    .map-snow{position:absolute;top:2px;right:2px;bottom:2px;left:2px;z-index:650;overflow:hidden;border-radius:12px;pointer-events:none;display:none;mix-blend-mode:screen}
     .map-snow.active{display:block}
-    .map-snow span{position:absolute;top:-12%;left:var(--snow-left);color:#fff;font-size:var(--snow-size);opacity:0;text-shadow:0 0 5px #bdeaff;animation:snow-fall var(--snow-duration) linear var(--snow-delay) infinite;will-change:transform,opacity}
-    @keyframes snow-fall{0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}10%{opacity:.85}90%{opacity:.75}100%{transform:translate3d(var(--snow-drift),85vh,0) rotate(300deg);opacity:0}}
+    .map-snow span{position:absolute;display:block;top:-24px;left:var(--snow-left);color:#fff;font-size:var(--snow-size);line-height:1;opacity:0;text-shadow:0 0 4px #fff,0 0 10px #8edaff;animation:snow-fall var(--snow-duration) linear var(--snow-delay) infinite;will-change:transform,opacity}
+    @keyframes snow-fall{0%{transform:translate3d(0,-30px,0) rotate(0deg);opacity:0}8%{opacity:.95}88%{opacity:.9}100%{transform:translate3d(var(--snow-drift),calc(100% + 50px),0) rotate(360deg);opacity:0}}
     .santa-head-marker{background:transparent;border:0;overflow:visible}
     .santa-magical{position:relative;width:68px;height:62px;overflow:visible;animation:santa-wave 1.35s ease-in-out infinite;transform-origin:50% 85%;filter:drop-shadow(0 0 5px #ffd76a88)}
     .santa-magical img{position:absolute;left:9px;top:0;overflow:visible;transform-origin:50% 82%;animation:santa-bob 1.35s ease-in-out infinite}
@@ -104,11 +106,11 @@
   const mapSnow = document.getElementById('mapSnow');
   const snowFlakes = mapSnow ? Array.from(mapSnow.children) : [];
   snowFlakes.forEach((flake,i)=>{
-    flake.style.setProperty('--snow-left',((i*37)%101)+'%');
-    flake.style.setProperty('--snow-size',(10+(i%5)*3)+'px');
-    flake.style.setProperty('--snow-duration',(7+(i%8)*1.15)+'s');
-    flake.style.setProperty('--snow-delay',(-((i*1.7)%14))+'s');
-    flake.style.setProperty('--snow-drift',(((i%7)-3)*18)+'px');
+    flake.style.setProperty('--snow-left',((i*29+7)%97)+'%');
+    flake.style.setProperty('--snow-size',(14+(i%6)*3)+'px');
+    flake.style.setProperty('--snow-duration',(5.5+(i%7)*0.9)+'s');
+    flake.style.setProperty('--snow-delay',(-((i*1.3)%11))+'s');
+    flake.style.setProperty('--snow-drift',(((i%9)-4)*22)+'px');
   });
   function setMapEffects(active){if(mapSnow)mapSnow.classList.toggle('active',!!active);}
   let santaMarker = null, routeLine = null, hasCentered = false;

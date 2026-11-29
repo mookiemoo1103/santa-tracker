@@ -99,7 +99,7 @@
     const speedMps = Number(current.speedMps);
     speedEl.textContent = Number.isFinite(speedMps) && speedMps >= 0 ? (speedMps < 0.45 ? '0' : (speedMps * 2.236936).toFixed(1)) + ' mph' : '— mph';
     updateStreet(current.lat,current.lng);
-    if(!santaMarker) santaMarker = L.marker(pos,{icon:santaIcon}).addTo(map).bindPopup('<b>🎅 Santa is here!</b><br>Live location from Pearl River Fire District 11.');
+    if(!santaMarker) santaMarker = L.marker(pos,{icon:santaIcon,keyboard:false,interactive:false}).addTo(map);
     else santaMarker.setLatLng(pos);
     if(!hasCentered){ map.setView(pos,13); hasCentered=true; }
     statusEl.textContent = current.status === 'stopped' ? 'Tracking is paused. Showing Santa’s last reported position.' : 'Santa’s location is updating live.';

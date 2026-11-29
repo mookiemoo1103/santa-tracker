@@ -62,7 +62,7 @@
   };
   let controlListener=null;
   auth.onAuthStateChanged(user => {
-    const allowed = user && user.uid === window.SANTA_TRACKER_ALLOWED_UID;
+    const allowed = user && window.SANTA_TRACKER_ALLOWED_UIDS.includes(user.uid);
     if(controlListener){db.ref('santa/control/trackingEnabled').off('value',controlListener);controlListener=null;}
     $('loginPanel').classList.toggle('hidden',!!allowed);
     $('trackerPanel').classList.toggle('hidden',!allowed);

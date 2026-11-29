@@ -75,7 +75,7 @@
   });
   function startTracking(){
     if(watchId!==null)return;
-    if(!auth.currentUser || auth.currentUser.uid!==window.SANTA_TRACKER_ALLOWED_UID){message('Please sign in with the authorized tracking account.');return;}
+    if(!auth.currentUser || !window.SANTA_TRACKER_ALLOWED_UIDS.includes(auth.currentUser.uid)){message('Please sign in with the authorized tracking account.');return;}
     if(!navigator.geolocation){message('This browser does not support geolocation.');return;}
     setTracking(true);message('Requesting GPS permission…');
     watchId=navigator.geolocation.watchPosition(async position=>{

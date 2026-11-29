@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b25">
+  <title>Santa Tracker | Pearl River Fire District 11</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <style>
+    :root{color-scheme:dark;--bg:#081b18;--panel:#102b25;--gold:#f5c65b;--red:#c83d3d;--muted:#b8cbc4}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+    header{padding:22px 20px 18px;text-align:center;background:linear-gradient(120deg,#0d342a,#174b37 55%,#7b2025);border-bottom:3px solid var(--gold)}
+    .eyebrow{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:#f8dda0;font-weight:800}
+    h1{margin:5px 0;font-size:clamp(2rem,5vw,3.2rem);line-height:1.05}.sub{color:#f2e9d7;margin:8px 0 0}
+    main{max-width:1400px;margin:auto;padding:16px}
+    .statusbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid #31584a;border-radius:12px;padding:12px 16px;margin-bottom:12px}
+    .live{display:flex;align-items:center;gap:9px;font-weight:800}.dot{width:10px;height:10px;border-radius:50%;background:#89958f}.dot.live{background:#4ee28a;box-shadow:0 0 12px #4ee28a}
+    #status{color:var(--muted);font-size:.92rem}#map{height:min(68vh,760px);min-height:420px;border:2px solid #31584a;border-radius:14px;overflow:hidden;background:#dce8df}
+    .below{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:var(--muted);font-size:.88rem;padding:12px 3px}
+    a{color:#f5d477}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#102b25;color:#fff}.leaflet-control-attribution{font-size:10px}
+    footer{text-align:center;padding:20px;color:#9fb6ad;font-size:.8rem}
+    @media(max-width:600px){main{padding:10px}#map{min-height:58vh}.statusbar{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">St. Tammany Fire Protection District No. 11</div>
+  <h1>🎅 Santa Tracker 🎄</h1>
+  <p class="sub">Follow Santa's journey with Pearl River Fire Rescue EMS</p>
+</header>
+<main>
+  <section class="statusbar" aria-live="polite">
+    <div class="live"><span id="liveDot" class="dot"></span><span id="liveLabel">WAITING FOR SANTA</span></div>
+    <div id="status">Waiting for the tracking phone to send its first location.</div>
+  </section>
+  <div id="map" role="application" aria-label="Live map showing Santa's current location and traveled route"></div>
+  <div class="below"><span id="lastSeen">Last update: —</span><span>Map data © OpenStreetMap contributors</span></div>
+</main>
+<footer>Made with Christmas spirit by Pearl River Fire District 11 · <a href="https://pearlriverfire.org" target="_blank" rel="noopener">pearlriverfire.org</a></footer>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+(() => {
+  const map = L.map('map', {scrollWheelZoom:true}).setView([30.376, -89.748], 10);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+  const santaIcon = L.divIcon({className:'',html:'<div style="font-size:36px;filter:drop-shadow(0 2px 3px #222)">🎅</div>',iconSize:[42,42],iconAnchor:[21,35]});
+  let santaMarker = null, routeLine = null, hasCentered = false;
+  const statusEl = document.getElementById('status');
+  const timeEl = document.getElementById('lastSeen');
+  const dot = document.getElementById('liveDot');
+  const label = document.getElementById('liveLabel');
+  function displayTime(value){ if(!value) return '—'; const d = new Date(value); return isNaN(d) ? '—' : d.toLocaleString(); }
+  function updateCurrent(current){
+    if(!current || typeof current.lat !== 'number' || typeof current.lng !== 'number') return;
+    const pos = [current.lat,current.lng];
+    if(!santaMarker) santaMarker = L.marker(pos,{icon:santaIcon}).addTo(map).bindPopup('<b>🎅 Santa is here!</b>');
+    else santaMarker.setLatLng(pos);
+    if(!hasCentered){ map.setView(pos,13); hasCentered=true; }
+    statusEl.textContent = current.status === 'stopped' ? 'Tracking is paused. Showing Santa’s last reported position.' : 'Santa’s location is updating live.';
+    timeEl.textContent = 'Last update: ' + displayTime(current.updatedAt);
+    const age = Date.now() - Number(current.updatedAt || 0);
+    const fresh = current.status !== 'stopped' && age < 120000;
+    dot.className = fresh ? 'dot live' : 'dot';
+    label.textContent = fresh ? 'SANTA IS ON THE MOVE' : 'LAST KNOWN LOCATION';
+  }
+  function updateRoute(history){
+    const points = Object.values(history || {}).filter(p => p && Number.isFinite(p.lat) && Number.isFinite(p.lng) && Number.isFinite(p.timestamp)).sort((a,b)=>a.timestamp-b.timestamp);
+    const latlngs = points.map(p=>[p.lat,p.lng]);
+    if(routeLine) map.removeLayer(routeLine);
+    routeLine = latlngs.length ? L.polyline(latlngs,{color:'#d43d35',weight:5,opacity:.88,lineCap:'round'}).addTo(map) : null;
+  }
+  try {
+    if(!window.firebase || !window.SANTA_FIREBASE_CONFIG) throw new Error('Firebase configuration did not load.');
+    firebase.initializeApp(window.SANTA_FIREBASE_CONFIG);
+    const db = firebase.database();
+    db.ref('santa/current').on('value',s=>updateCurrent(s.val()),err=>{statusEl.textContent='Unable to read Santa’s location: '+err.message;});
+    db.ref('santa/history').on('value',s=>updateRoute(s.val()),err=>{statusEl.textContent='Unable to read Santa’s route: '+err.message;});
+  } catch(err) { statusEl.textContent = err.message; }
+})();
+</script>
+</body>
+</html>

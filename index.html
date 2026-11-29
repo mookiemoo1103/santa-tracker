@@ -29,11 +29,12 @@
     .telemetry-label{font-size:.7rem;letter-spacing:.13em;font-weight:800;color:#f5d477}
     .telemetry-card strong{font-size:1.35rem;line-height:1.25;color:#fff;overflow-wrap:anywhere}
     .street-card strong{font-size:1.25rem}
+    .schedule-panel{background:linear-gradient(135deg,#173b31,#102b25);border:1px solid #a8843d;border-radius:12px;padding:14px 16px;margin:0 0 12px}.schedule-panel h2{margin:0 0 8px;color:#f5d477;font-size:1rem}.schedule-controls{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(220px,1.3fr);gap:10px}.schedule-controls label{display:block;color:#e9d8ac;font-size:.75rem;font-weight:800;letter-spacing:.08em;margin-bottom:5px}.schedule-controls input,.schedule-controls select{width:100%;padding:10px;border:1px solid #527364;border-radius:8px;background:#071b16;color:#fff;font:inherit}.schedule-note{color:var(--muted);font-size:.82rem;margin:9px 0 0}.planned-route-line{color:#f5d477;font-weight:800}
     .below{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;color:var(--muted);font-size:.88rem;padding:12px 3px}
     .santa-head-marker{background:transparent;border:0}.santa-head-marker svg,.santa-head-marker img{overflow:visible;display:block}
     a{color:#f5d477}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#102b25;color:#fff}.leaflet-control-attribution{font-size:10px}
     footer{text-align:center;padding:20px;color:#9fb6ad;font-size:.8rem}
-    @media(max-width:600px){main{padding:10px}#map{min-height:58vh}.statusbar{align-items:flex-start;flex-direction:column}.telemetry{grid-template-columns:1fr}.telemetry-card{padding:10px}.telemetry-card strong{font-size:1.1rem}.street-card strong{font-size:.98rem}}
+    @media(max-width:600px){.schedule-controls{grid-template-columns:1fr}main{padding:10px}#map{min-height:58vh}.statusbar{align-items:flex-start;flex-direction:column}.telemetry{grid-template-columns:1fr}.telemetry-card{padding:10px}.telemetry-card strong{font-size:1.1rem}.street-card strong{font-size:.98rem}}
   </style>
 </head>
 <body>
@@ -51,6 +52,14 @@
   </section>
   <section class="telemetry" aria-label="Santa's current street">
     <div class="telemetry-card street-card"><span class="telemetry-label">CURRENT STREET</span><strong id="santaStreet">Waiting for GPS location…</strong></div>
+  </section>
+  <section class="schedule-panel" aria-label="View Santa's scheduled future route">
+    <h2>🎄 VIEW SANTA'S SCHEDULED ROUTE</h2>
+    <div class="schedule-controls">
+      <div><label for="plannedDate">SELECT DATE</label><input id="plannedDate" type="date"></div>
+      <div><label for="plannedRoute">SCHEDULED TIME / ROUTE</label><select id="plannedRoute"><option value="">Choose a date to view planned routes</option></select></div>
+    </div>
+    <p class="schedule-note" id="plannedNote">Choose a date to see the route Santa is scheduled to follow. Planned routes appear in gold on the map.</p>
   </section>
   <div id="map" role="application" aria-label="Live map showing Santa's current location and traveled route"></div>
   <div class="below"><span id="lastSeen">Last update: —</span><span>Map data © OpenStreetMap contributors</span></div>
@@ -183,12 +192,47 @@
       finally{routeMatchBusy=false;}
     },1200);
   }
+  const plannedDateEl=document.getElementById('plannedDate');
+  const plannedRouteEl=document.getElementById('plannedRoute');
+  const plannedNoteEl=document.getElementById('plannedNote');
+  let plannedTracks={},plannedLayer=L.layerGroup().addTo(map);
+  function localToday(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');}
+  function availablePlans(){return Object.entries(plannedTracks).filter(([,p])=>p&&/^\\d{4}-\\d{2}-\\d{2}$/.test(p.date||'')&&Array.isArray(p.points)&&p.points.length>=2).sort((a,b)=>(a[1].date+a[1].time).localeCompare(b[1].date+b[1].time));}
+  function refreshPlanDates(){
+    const plans=availablePlans(),dates=[...new Set(plans.map(([,p])=>p.date))];
+    if(!dates.length){plannedDateEl.value='';plannedDateEl.min='';plannedRouteEl.innerHTML='<option value="">No scheduled routes available</option>';showPlannedRoute('');return;}
+    plannedDateEl.min=dates[0];plannedDateEl.max=dates[dates.length-1];
+    if(!dates.includes(plannedDateEl.value)){const upcoming=dates.find(d=>d>=localToday());plannedDateEl.value=upcoming||dates[dates.length-1];}
+    refreshPlanChoices();
+  }
+  function refreshPlanChoices(){
+    const date=plannedDateEl.value,plans=availablePlans().filter(([,p])=>p.date===date);
+    plannedRouteEl.innerHTML='';
+    if(!plans.length){plannedRouteEl.add(new Option('No routes scheduled for this date',''));showPlannedRoute('');return;}
+    plans.forEach(([id,p])=>plannedRouteEl.add(new Option((p.time||'Time not set')+' · '+(p.label||'Santa route'),id)));
+    plannedRouteEl.value=plans[0][0];showPlannedRoute(plans[0][0]);
+  }
+  function showPlannedRoute(id){
+    plannedLayer.clearLayers();
+    if(!id){plannedNoteEl.textContent='No planned Santa route is available for this date. Choose another date to check.';return;}
+    const p=plannedTracks[id];if(!p||!Array.isArray(p.points)||p.points.length<2)return;
+    const latlngs=p.points.filter(pt=>Number.isFinite(pt.lat)&&Number.isFinite(pt.lng)).map(pt=>[pt.lat,pt.lng]);
+    if(latlngs.length<2)return;
+    const line=L.polyline(latlngs,{color:'#f2bd45',weight:9,opacity:.95,lineCap:'round',lineJoin:'round',dashArray:'2 9'}).addTo(plannedLayer);
+    L.circleMarker(latlngs[0],{radius:7,color:'#fff',weight:2,fillColor:'#2eaa69',fillOpacity:1}).bindTooltip('Planned start').addTo(plannedLayer);
+    L.circleMarker(latlngs[latlngs.length-1],{radius:8,color:'#fff',weight:2,fillColor:'#c83d3d',fillOpacity:1}).bindTooltip('Planned destination').addTo(plannedLayer);
+    plannedNoteEl.innerHTML='<span class="planned-route-line">Gold line = scheduled route.</span> '+(p.label||'Santa route')+' · '+(p.date||'')+' at '+(p.time||'')+' Central time.';
+    map.fitBounds(line.getBounds().pad(.12),{maxZoom:15});
+  }
+  plannedDateEl.addEventListener('change',refreshPlanChoices);
+  plannedRouteEl.addEventListener('change',()=>showPlannedRoute(plannedRouteEl.value));
   try {
     if(!window.firebase || !window.SANTA_FIREBASE_CONFIG) throw new Error('Firebase configuration did not load.');
     firebase.initializeApp(window.SANTA_FIREBASE_CONFIG);
     const db = firebase.database();
     db.ref('santa/current').on('value',s=>updateCurrent(s.val()),err=>{statusEl.textContent='Unable to read Santa’s location: '+err.message;});
     db.ref('santa/history').on('value',s=>updateRoute(s.val()),err=>{statusEl.textContent='Unable to read Santa’s route: '+err.message;});
+    db.ref('santa/plannedTracks').on('value',s=>{plannedTracks=s.val()||{};refreshPlanDates();},err=>{plannedNoteEl.textContent='Unable to load scheduled routes: '+err.message;});
   } catch(err) { statusEl.textContent = err.message; }
 })();
 </script>

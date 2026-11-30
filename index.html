@@ -64,7 +64,7 @@
     #map{position:relative;z-index:1}
     .map-snow{position:absolute;top:2px;right:2px;bottom:2px;left:2px;z-index:650;overflow:hidden;border-radius:12px;pointer-events:none;display:none;mix-blend-mode:screen}
     .map-snow.active{display:block}
-    .map-snow span{position:absolute;display:block;top:-24px;left:var(--snow-left);color:#fff;font-size:var(--snow-size);line-height:1;opacity:0;text-shadow:0 0 4px #fff,0 0 10px #8edaff;animation:snow-fall var(--snow-duration) linear var(--snow-delay) infinite;will-change:transform,opacity}
+    .map-snow span{position:absolute;display:block;top:-24px;left:var(--snow-left);color:#fff;font-size:var(--snow-size);line-height:1;opacity:0;-webkit-text-stroke:.35px rgba(35,75,105,.8);text-shadow:0 1px 2px rgba(20,45,65,.8),0 0 4px rgba(255,255,255,.85),0 0 8px rgba(142,218,255,.55);animation:snow-fall var(--snow-duration) linear var(--snow-delay) infinite;will-change:transform,opacity}
     @keyframes snow-fall{0%{transform:translate3d(0,-30px,0) rotate(0deg);opacity:0}8%{opacity:1}88%{opacity:.95}100%{transform:translate3d(var(--snow-drift),calc(85vh + 80px),0) rotate(360deg);opacity:0}}
     .santa-head-marker{background:transparent;border:0;overflow:visible}
     .santa-magical{position:relative;width:68px;height:62px;overflow:visible;animation:santa-wave 1.35s ease-in-out infinite;transform-origin:50% 85%;filter:drop-shadow(0 0 5px #ffd76a88)}

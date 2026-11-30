@@ -132,7 +132,7 @@
   });
   function setMapEffects(active){if(mapSnow)mapSnow.classList.toggle('active',!!active);}
   let santaMarker = null, routeLine = null, hasCentered = false;
-  const santaFollowZoom = 19;
+  const santaFollowZoom = 18.5;
   function followSanta(latlng){
     if(map.getZoom()<santaFollowZoom) map.setZoom(santaFollowZoom,{animate:true});
     map.panTo(latlng,{animate:true,duration:0.65});

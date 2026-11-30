@@ -132,6 +132,11 @@
   });
   function setMapEffects(active){if(mapSnow)mapSnow.classList.toggle('active',!!active);}
   let santaMarker = null, routeLine = null, hasCentered = false;
+  const santaFollowZoom = 16;
+  function followSanta(latlng){
+    if(map.getZoom()<santaFollowZoom) map.setZoom(santaFollowZoom,{animate:true});
+    map.panTo(latlng,{animate:true,duration:0.65});
+  }
   const statusEl = document.getElementById('status');
   const timeEl = document.getElementById('lastSeen');
   const dot = document.getElementById('liveDot');
@@ -171,14 +176,16 @@
       if(!santaMarker) santaMarker=L.marker(snapped,{icon:santaIcon,keyboard:false,interactive:false}).addTo(map);
       else santaMarker.setLatLng(snapped);
       updateStreet(snapped[0],snapped[1]);
-      if(!hasCentered){map.setView(snapped,13);hasCentered=true;}
+      followSanta(snapped);
+      hasCentered=true;
     }catch(error){
       console.warn('Santa marker road snapping failed; using GPS position.',error);
       const raw=[lat,lng];
       if(!santaMarker) santaMarker=L.marker(raw,{icon:santaIcon,keyboard:false,interactive:false}).addTo(map);
       else santaMarker.setLatLng(raw);
       updateStreet(lat,lng);
-      if(!hasCentered){map.setView(raw,13);hasCentered=true;}
+      followSanta(raw);
+      hasCentered=true;
     }finally{snapBusy=false;}
   }
   function updateCurrent(current){
@@ -195,6 +202,7 @@
       return;
     }
     setMapEffects(true);
+    followSanta([current.lat,current.lng]);
     snapCurrentToRoad(current.lat,current.lng);
     statusEl.textContent='Santa’s location is updating live.';
     timeEl.textContent='Last update: '+displayTime(current.updatedAt);

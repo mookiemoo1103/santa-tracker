@@ -75,7 +75,29 @@
     @keyframes santa-bob{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg)}}
     @keyframes twinkle{0%,100%{opacity:.25;transform:scale(.55) rotate(0)}50%{opacity:1;transform:scale(1.25) rotate(35deg)}}
 
-    a{color:#f5d477}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#102b25;color:#fff}.leaflet-control-attribution{font-size:10px}
+
+    /* Christmas dashboard styling — all existing tracker data and controls remain intact. */
+    header{padding:22px 18px 24px;min-height:230px;background:radial-gradient(ellipse at 50% 0%,#174b85 0%,#082b56 58%,#061b39 100%);border-bottom:8px solid #e6b74f}
+    .header-inner{max-width:1400px;min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 30px}
+    .eyebrow{display:inline-block;padding:8px 22px;border:2px solid #f6d17a;border-radius:12px;background:linear-gradient(180deg,#a92529,#68131b);font-size:clamp(.66rem,1.2vw,.9rem);letter-spacing:.1em;box-shadow:0 3px 0 #4d1018,0 5px 12px #0009}
+    .title-ribbon{margin:10px auto 4px;padding:3px clamp(14px,3vw,38px) 8px;background:linear-gradient(180deg,#ed3439,#a50f24 55%,#690d1b);border:3px solid #ffe19a;border-radius:18px 18px 28px 28px;box-shadow:0 5px 0 #4d1018,0 10px 22px #0009,inset 0 2px 4px #fff9}
+    h1{font-size:clamp(3.1rem,7vw,6rem);color:#fff9e9;text-shadow:0 3px 0 #8e1d2a,0 6px 9px #000b}
+    .sub{display:inline-block;margin:7px 0 0;padding:7px 20px;border-radius:24px;background:linear-gradient(90deg,#12612e,#0c7836,#12612e);border:2px solid #f4d16d;color:#fff;font-size:clamp(.72rem,1.5vw,1rem);letter-spacing:.07em}
+    main{max-width:1500px;padding:18px}
+    .schedule-panel{background:linear-gradient(145deg,#fff6dc,#f3dba2 70%,#fff1ce);border:3px solid #e9b94f!important;border-radius:18px;color:#18251e;box-shadow:0 5px 16px #0007;padding:16px 18px}
+    .schedule-panel h2{margin:-2px -2px 12px;padding:12px 16px;border:2px solid #ffdf8a;border-radius:12px;background:linear-gradient(180deg,#dc3035,#8f1320);color:#fff;font-size:clamp(1rem,2vw,1.35rem);text-shadow:0 2px 3px #39080d;box-shadow:0 3px 0 #64111a}
+    .schedule-hint{color:#8c1d21}.schedule-note{color:#193c2c;font-weight:650}
+    .date-chip,.route-chip{background:linear-gradient(180deg,#fff,#f3e5c4);border:2px solid #c9a45b;color:#17271f;box-shadow:0 2px 4px #0002}
+    .date-chip.active{background:linear-gradient(180deg,#e43c3c,#a50f20);border-color:#ffcf80;color:#fff}
+    .route-chip.active{background:linear-gradient(180deg,#2ba84b,#12612e);border-color:#f6d17a;color:#fff}
+    #map{border:4px solid #e9bd62;border-radius:16px;box-shadow:0 5px 18px #0008}
+    .map-status-card,.map-street-card{background:rgba(7,48,35,.95);border:2px solid #f2c96e;border-radius:14px;box-shadow:0 4px 12px #0008}
+    .media-submit-panel{background:linear-gradient(135deg,#17683b,#073a27)!important;border:3px solid #e7bd60!important;border-radius:16px;box-shadow:0 4px 14px #0007}
+    .media-submit-panel h2{color:#ffe49a;font-size:clamp(1rem,1.8vw,1.3rem)}
+    .media-submit-button{background:linear-gradient(180deg,#e33a3f,#a10e21);border:1px solid #ffda8b;box-shadow:0 3px 0 #650e1b}
+    footer{color:#e8dfc9}
+    @media(max-width:640px){header{min-height:190px;padding:15px 10px 18px}.header-inner{min-height:155px;padding:0 4px}.eyebrow{font-size:.55rem;letter-spacing:.04em;padding:6px 8px}h1{font-size:clamp(2.7rem,12vw,4rem)}.sub{font-size:.58rem;letter-spacing:.025em;padding:6px 9px}.title-ribbon{padding:4px 10px 7px}main{padding:10px}.schedule-panel{padding:12px}}
+\n    a{color:#f5d477}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#102b25;color:#fff}.leaflet-control-attribution{font-size:10px}
     footer{text-align:center;padding:20px;color:#9fb6ad;font-size:.8rem}
     @media(max-width:600px){.telemetry{grid-template-columns:1fr}.schedule-controls{grid-template-columns:1fr}main{padding:10px}#map{min-height:58vh}.statusbar{align-items:flex-start;flex-direction:column}.telemetry{grid-template-columns:1fr}.telemetry-card{padding:10px}.telemetry-card strong{font-size:1.1rem}.street-card strong{font-size:.98rem}}
   </style>

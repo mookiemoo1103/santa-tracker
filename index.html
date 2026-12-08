@@ -286,7 +286,6 @@
       applySantaDirectionIcon();
       updateSantaRadarScale();
       if(santaMarker.getElement())santaMarker.getElement().classList.toggle('santa-reverse',santaReverse);
-      updateStreet(snapped[0],snapped[1]);
       followSanta(snapped);
       hasCentered=true;
     }catch(error){
@@ -297,7 +296,6 @@
       applySantaDirectionIcon();
       updateSantaRadarScale();
       if(santaMarker.getElement())santaMarker.getElement().classList.toggle('santa-reverse',santaReverse);
-      updateStreet(requested.lat,requested.lng);
       followSanta(raw);
       hasCentered=true;
     }finally{
@@ -326,6 +324,7 @@
     setMapEffects(true);
     setSantaDirection(current.lat,current.lng);
     followSanta([current.lat,current.lng]);
+    updateStreet(current.lat,current.lng);
     snapCurrentToRoad(current.lat,current.lng);
     statusEl.textContent='Santa’s location is updating live.';
     timeEl.textContent='Last update: '+displayTime(current.updatedAt);

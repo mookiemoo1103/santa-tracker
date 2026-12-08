@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:io' show Platform;
+import 'firebase_options.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
@@ -11,19 +13,9 @@ const allowedUids = <String>{
   'Gk7Daes314crTYlF2ZUgixd3Aww1',
 };
 
-const firebaseOptions = FirebaseOptions(
-  apiKey: 'AIzaSyAQzbJMMKQn-JQkvh6cqplPAjhWpg7aez0',
-  appId: '1:178298448066:web:1e928d3043a658eaeaf35b',
-  messagingSenderId: '178298448066',
-  projectId: 'santa-tracker-c6acf',
-  authDomain: 'santa-tracker-c6acf.firebaseapp.com',
-  databaseURL: 'https://santa-tracker-c6acf-default-rtdb.firebaseio.com',
-  storageBucket: 'santa-tracker-c6acf.firebasestorage.app',
-);
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: firebaseOptions);
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const SantaTransmitterApp());
 }
 
@@ -175,13 +167,15 @@ class _TransmitterHomeState extends State<TransmitterHome> {
       pausesLocationUpdatesAutomatically: false,
     );
 
-    await _location.changeNotificationOptions(
-      channelName: 'Santa GPS Tracking',
-      title: 'Santa GPS is active',
-      subtitle: 'Sharing Santa’s live location',
-      description: 'Location tracking is running in the background.',
-      onTapBringToFront: true,
-    );
+    if (Platform.isAndroid) {
+      await _location.changeNotificationOptions(
+        channelName: 'Santa GPS Tracking',
+        title: 'Santa GPS is active',
+        subtitle: 'Sharing Santa’s live location',
+        description: 'Location tracking is running in the background.',
+        onTapBringToFront: true,
+      );
+    }
     return true;
   }
 

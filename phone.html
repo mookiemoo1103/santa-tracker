@@ -102,7 +102,7 @@
     } else {stopTrackingLocal();message('Sign in with the Firebase account authorized for Santa tracking.');}
   });
   async function startTracking(){
-    if(watchId!==null)return;
+    if(watchId!==null||trackingRequested)return;
     if(!auth.currentUser || !window.SANTA_TRACKER_ALLOWED_UIDS.includes(auth.currentUser.uid)){message('Please sign in with the authorized tracking account.');return;}
     if(!navigator.geolocation){message('This browser does not support geolocation.');return;}
     trackingRequested=true;
@@ -118,7 +118,7 @@
         if(moved||timestamp-lastHistoryAt>=30000){await db.ref('santa/history').push({lat,lng,accuracy,timestamp});lastHistoryAt=timestamp;lastHistoryPosition={lat,lng};}
         message('GPS is sending Santa’s location. Keep this page open and your phone awake.');
       }catch(e){message('Could not send GPS update: '+e.message);}
-    },error=>{watchId=null;setTracking(false);message('GPS error: '+error.message+'. If started remotely, open this page and tap START SANTA TRACKING to grant location permission.');},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+    },error=>{watchId=null;trackingRequested=false;setTracking(false);releaseScreenWakeLock();message('GPS error: '+error.message+'. If started remotely, open this page and tap START SANTA TRACKING to grant location permission.');},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
   }
   function stopTrackingLocal(){trackingRequested=false;if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}setTracking(false);releaseScreenWakeLock();}
   $('startBtn').onclick=async()=>{try{await requestScreenWakeLock();await db.ref('santa/control/trackingEnabled').set(true);startTracking();}catch(e){message('Could not start tracking: '+e.message);}};

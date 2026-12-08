@@ -263,40 +263,52 @@
     }
   }
   function displayTime(value){ if(!value) return '—'; const d = new Date(value); return isNaN(d) ? '—' : d.toLocaleString(); }
-  let lastSnapAt=0,lastSnapLat=null,lastSnapLng=null,snapBusy=false,snapRequestId=0;
+  let lastSnapAt=0,lastSnapLat=null,lastSnapLng=null,snapBusy=false,snapRequestId=0,pendingSnapPosition=null,snapRetryTimer=null;
   async function snapCurrentToRoad(lat,lng){
+    pendingSnapPosition={lat,lng};
+    if(snapBusy)return;
     const now=Date.now();
-    if(snapBusy || (now-lastSnapAt<10000 && lastSnapLat!==null && distanceMeters(lastSnapLat,lastSnapLng,lat,lng)<20)) return;
-    snapBusy=true; lastSnapAt=now; lastSnapLat=lat; lastSnapLng=lng;
+    if(lastSnapLat!==null && now-lastSnapAt<10000 && distanceMeters(lastSnapLat,lastSnapLng,lat,lng)<20){pendingSnapPosition=null;return;}
+    const requested=pendingSnapPosition;
+    pendingSnapPosition=null;
+    snapBusy=true;lastSnapAt=now;lastSnapLat=requested.lat;lastSnapLng=requested.lng;
     const requestId=++snapRequestId;
     try{
-      const response=await fetch('https://router.project-osrm.org/nearest/v1/driving/'+lng+','+lat+'?number=1');
-      if(!response.ok) throw new Error('Road snap unavailable');
+      const response=await fetch('https://router.project-osrm.org/nearest/v1/driving/'+requested.lng+','+requested.lat+'?number=1');
+      if(!response.ok)throw new Error('Road snap unavailable');
       const data=await response.json();
       const location=data.waypoints&&data.waypoints[0]&&data.waypoints[0].location;
-      if(data.code!=='Ok'||!location) throw new Error('No nearby mapped road');
+      if(data.code!=='Ok'||!location)throw new Error('No nearby mapped road');
       if(requestId!==snapRequestId) return;
       const snapped=[location[1],location[0]];
-      if(!santaMarker) santaMarker=L.marker(snapped,{icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:10000}).addTo(map);
+      if(!santaMarker)santaMarker=L.marker(snapped,{icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:10000}).addTo(map);
       else santaMarker.setLatLng(snapped);
       applySantaDirectionIcon();
       updateSantaRadarScale();
-      if(santaMarker.getElement()) santaMarker.getElement().classList.toggle('santa-reverse',santaReverse);
+      if(santaMarker.getElement())santaMarker.getElement().classList.toggle('santa-reverse',santaReverse);
       updateStreet(snapped[0],snapped[1]);
       followSanta(snapped);
       hasCentered=true;
     }catch(error){
       console.warn('Santa marker road snapping failed; using GPS position.',error);
-      const raw=[lat,lng];
-      if(!santaMarker) santaMarker=L.marker(raw,{icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:10000}).addTo(map);
+      const raw=[requested.lat,requested.lng];
+      if(!santaMarker)santaMarker=L.marker(raw,{icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:10000}).addTo(map);
       else santaMarker.setLatLng(raw);
       applySantaDirectionIcon();
       updateSantaRadarScale();
-      if(santaMarker.getElement()) santaMarker.getElement().classList.toggle('santa-reverse',santaReverse);
-      updateStreet(lat,lng);
+      if(santaMarker.getElement())santaMarker.getElement().classList.toggle('santa-reverse',santaReverse);
+      updateStreet(requested.lat,requested.lng);
       followSanta(raw);
       hasCentered=true;
-    }finally{snapBusy=false;}
+    }finally{
+      snapBusy=false;
+      if(pendingSnapPosition){
+        const p=pendingSnapPosition;
+        const delay=Math.max(0,10000-(Date.now()-lastSnapAt));
+        if(snapRetryTimer)clearTimeout(snapRetryTimer);
+        snapRetryTimer=setTimeout(()=>{snapRetryTimer=null;snapCurrentToRoad(p.lat,p.lng);},delay);
+      }
+    }
   }
   function updateCurrent(current){
     const age=current&&Number(current.updatedAt)?Date.now()-Number(current.updatedAt):Infinity;

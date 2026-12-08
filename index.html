@@ -99,6 +99,7 @@
   </style>
 </head>
 <body>
+<audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>
 <header>
   <div class="header-inner">
     <div class="eyebrow">St. Tammany Fire Protection District No. 11 · Pearl River, Louisiana</div>
@@ -337,6 +338,10 @@
 
   } catch(err) { statusEl.textContent = err.message; }
 })();
+
+  const santaThemeSong=document.getElementById('santaThemeSong');
+  const santaPageHeader=document.querySelector('header');
+  if(santaThemeSong&&santaPageHeader){santaPageHeader.addEventListener('click',()=>{if(santaThemeSong.paused){if(santaThemeSong.ended)santaThemeSong.currentTime=0;const playback=santaThemeSong.play();if(playback&&typeof playback.catch==='function')playback.catch(err=>console.warn('Santa theme playback could not start:',err));}});}
 </script>
 </body>
 </html>

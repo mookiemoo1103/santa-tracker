@@ -54,7 +54,7 @@
   let auth, db, watchId = null, lastHistoryAt = 0, lastHistoryPosition = null;
   let wakeLock = null, trackingRequested = false;
   let lastGpsFixAt = 0, lastFirebaseSuccessAt = 0, firebaseConnected = false, healthTimer = null, connectionRef = null, connectionHandler = null;
-  let gpsRetryTimer = null, gpsRetryDelay = 5000, gpsWatchGeneration = 0;
+  let gpsRetryTimer = null, gpsRetryDelay = 5000, gpsWatchGeneration = 0, gpsStartedAt = 0;
   const message = text => $('message').textContent = text;
   function setTracking(active){$('startBtn').disabled=active;$('stopBtn').disabled=!active;$('gpsState').textContent=active?'Active':'Stopped';}
   async function requestScreenWakeLock(){
@@ -86,6 +86,7 @@
   function updateHealth(){
     if(!trackingRequested){$('healthState').textContent='Stopped';return;}
     const now=Date.now(), gpsAge=lastGpsFixAt?now-lastGpsFixAt:Infinity, sendAge=lastFirebaseSuccessAt?now-lastFirebaseSuccessAt:Infinity;
+    if(document.visibilityState==='visible'&&!gpsRetryTimer&&((lastGpsFixAt&&gpsAge>45000)||(!lastGpsFixAt&&gpsStartedAt&&now-gpsStartedAt>45000)))scheduleGpsRestart('No GPS fix has arrived recently.');
     if(!lastGpsFixAt){$('healthState').textContent='Waiting for GPS';$('gpsState').textContent='Acquiring…';}
     else if(gpsAge>45000){$('healthState').textContent='GPS STALE';$('gpsState').textContent='No recent fix';}
     else if(!firebaseConnected){$('healthState').textContent='No Firebase connection';$('gpsState').textContent='GPS receiving';}
@@ -142,7 +143,7 @@
     if(!auth.currentUser || !window.SANTA_TRACKER_ALLOWED_UIDS.includes(auth.currentUser.uid)){message('Please sign in with the authorized tracking account.');return;}
     if(!navigator.geolocation){message('This browser does not support geolocation.');return;}
     trackingRequested=true;
-    lastGpsFixAt=0;lastFirebaseSuccessAt=0;gpsRetryDelay=5000;
+    lastGpsFixAt=0;lastFirebaseSuccessAt=0;gpsRetryDelay=5000;gpsStartedAt=Date.now();
     $('gpsFixTime').textContent='Waiting…';$('firebaseTime').textContent='Waiting…';
     setTracking(true);startHealthMonitor();updateHealth();
     await requestScreenWakeLock();
@@ -152,7 +153,7 @@
   function startGpsWatch(){
     if(!trackingRequested||watchId!==null||!navigator.geolocation)return;
     clearGpsRetry();
-    const generation=++gpsWatchGeneration;
+    const generation=++gpsWatchGeneration;gpsStartedAt=Date.now();
     watchId=navigator.geolocation.watchPosition(async position=>{
       if(generation!==gpsWatchGeneration||!trackingRequested)return;
       const {latitude:lat,longitude:lng,accuracy,speed}=position.coords,timestamp=Date.now();

@@ -234,39 +234,74 @@
     }
 
 
-    /* Keep the date selector below the absolutely positioned countdown and photo button. */
-    @media(min-width:761px){
-      .schedule-panel>#plannedDates{margin-top:150px!important}
-      .schedule-panel>#plannedRouteChoices{margin-top:8px!important}
+    /* Stable schedule layout: reserve real grid space for every element so nothing can overlap. */
+    .schedule-panel{
+      display:grid!important;
+      grid-template-columns:minmax(0,1fr) 300px;
+      grid-template-areas:
+        "heading countdown"
+        "hint photo"
+        "dates dates"
+        "routes routes"
+        "note note";
+      column-gap:16px;
+      row-gap:0;
+      align-items:start;
+      padding:14px 16px!important;
+      min-height:0!important;
+      box-sizing:border-box;
     }
-    /* Desktop/tablet: remove the reserved right gutter from the schedule content itself.
-       Keep the countdown in its top-right overlay; let the location buttons use the full panel below it. */
-    @media(min-width:761px){
-      .schedule-panel{padding-right:16px!important}
-      .schedule-panel>h2,.schedule-panel>.schedule-hint{max-width:calc(100% - 315px)!important}
-      .schedule-panel>#plannedRouteChoices{
-        width:100%!important;
-        max-width:none!important;
-        margin-right:0!important;
-        box-sizing:border-box!important;
+    .schedule-panel>h2{grid-area:heading;min-width:0;max-width:none!important;margin:0 0 8px}
+    .schedule-panel>.schedule-hint{grid-area:hint;min-width:0;max-width:none!important;margin:0 0 10px}
+    .schedule-panel>.christmas-countdown{
+      grid-area:countdown;position:relative!important;top:auto!important;right:auto!important;
+      width:100%!important;max-width:300px;min-width:0;min-height:82px;
+      margin:0 0 8px auto!important;box-sizing:border-box;
+    }
+    .schedule-panel>.countdown-photo-link{
+      grid-area:photo;position:relative!important;top:auto!important;right:auto!important;
+      width:100%!important;max-width:300px;min-width:0;
+      margin:0 0 10px auto!important;white-space:normal!important;
+      box-sizing:border-box;
+    }
+    .schedule-panel>#plannedDates{
+      grid-area:dates;width:100%;max-width:100%;min-width:0;
+      margin:0 0 8px!important;box-sizing:border-box;
+    }
+    .schedule-panel>#plannedRouteChoices{
+      grid-area:routes;width:100%!important;max-width:100%!important;min-width:0;
+      margin:0!important;box-sizing:border-box!important;
+      display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))!important;
+      align-items:stretch!important;
+    }
+    .schedule-panel>#plannedRouteChoices>.route-choice-item{
+      width:100%!important;max-width:none!important;min-width:0!important;
+      box-sizing:border-box;
+    }
+    .schedule-panel>#plannedRouteChoices>.route-choice-item>.route-chip{
+      width:100%!important;max-width:none!important;min-width:0!important;
+      box-sizing:border-box!important;white-space:normal;overflow-wrap:anywhere;
+    }
+    .schedule-panel>#plannedNote{
+      grid-area:note;min-width:0;max-width:100%;margin:9px 0 0!important;
+      overflow-wrap:anywhere;
+    }
+    @media(max-width:760px){
+      .schedule-panel{
+        grid-template-columns:minmax(0,1fr);
+        grid-template-areas:"heading" "hint" "countdown" "photo" "dates" "routes" "note";
+        column-gap:0;row-gap:0;padding:12px!important;
       }
-      .schedule-panel>#plannedRouteChoices:not(:has(> .route-choice-item:only-child)){
-        display:grid!important;
-        grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))!important;
-        align-items:stretch!important;
+      .schedule-panel>.christmas-countdown,
+      .schedule-panel>.countdown-photo-link{
+        width:100%!important;max-width:none;margin:8px 0 10px!important;
       }
-      .schedule-panel>#plannedRouteChoices:not(:has(> .route-choice-item:only-child))>.route-choice-item{
-        width:100%!important;
-        max-width:none!important;
-        min-width:0!important;
-      }
-      .schedule-panel>#plannedRouteChoices:not(:has(> .route-choice-item:only-child))>.route-choice-item>.route-chip{
-        width:100%!important;
-        max-width:none!important;
-        min-width:0!important;
-        flex:1 1 100%!important;
-        box-sizing:border-box!important;
-      }
+      .schedule-panel>#plannedDates{margin:0 0 8px!important}
+      .schedule-panel>#plannedRouteChoices{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))!important}
+    }
+    @media(max-width:420px){
+      .schedule-panel{padding:10px!important}
+      .schedule-panel>#plannedRouteChoices{grid-template-columns:minmax(0,1fr)!important}
     }
   </style>
 </head>

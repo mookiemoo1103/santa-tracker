@@ -234,6 +234,11 @@
     }
 
 
+    /* Keep the date selector below the absolutely positioned countdown and photo button. */
+    @media(min-width:761px){
+      .schedule-panel>#plannedDates{margin-top:150px!important}
+      .schedule-panel>#plannedRouteChoices{margin-top:8px!important}
+    }
     /* Desktop/tablet: remove the reserved right gutter from the schedule content itself.
        Keep the countdown in its top-right overlay; let the location buttons use the full panel below it. */
     @media(min-width:761px){

@@ -314,6 +314,8 @@
     setMapEffects(true);
     setSantaDirection(current.lat,current.lng);
     followSanta([current.lat,current.lng]);
+    // Resolve the street directly from each live GPS update; do not wait for OSRM road snapping.
+    updateStreet(current.lat,current.lng);
     snapCurrentToRoad(current.lat,current.lng);
     statusEl.textContent='Santa’s location is updating live.';
     timeEl.textContent='Last update: '+displayTime(current.updatedAt);

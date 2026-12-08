@@ -14,6 +14,7 @@
     #message{background:#071b16;border-radius:9px;padding:12px;color:var(--muted);margin:16px 0;min-height:48px;font-size:.92rem}
     .hidden{display:none!important}.small{font-size:.82rem;color:var(--muted);line-height:1.5}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#071b16;padding:12px;border-radius:9px}.stat b{display:block;color:var(--gold);font-size:1.1rem}
     .brand{text-align:center;color:#f8dda0;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
+    .screen-status{text-align:center;margin:10px 0;color:var(--muted);font-size:.82rem}
   </style>
 </head>
 <body>
@@ -34,9 +35,10 @@
     <button id="startBtn">START SANTA TRACKING</button>
     <button id="stopBtn" class="stop" disabled>STOP TRACKING</button>
     <button id="logoutBtn" class="secondary">Sign out</button>
+    <div id="screenState" class="screen-status">Screen keep-awake: not active</div>
   </div>
   <div id="message" role="status">Sign in with the Firebase account authorized for Santa tracking.</div>
-  <p class="small">Keep this page open, in the foreground, and your phone awake while tracking. Browser and operating-system power settings may pause GPS when the screen locks or the page is backgrounded. Location access requires HTTPS and your permission.</p>
+  <p class="small">While tracking, this page will ask your browser to keep the screen awake so automatic screen timeout is less likely to interrupt GPS. This cannot prevent a manual screen lock or guarantee background tracking; the browser or operating system may still pause location updates. For best results, keep this page visible, leave the phone plugged in, and disable battery-saving restrictions for your browser. Location access requires HTTPS and your permission.</p>
 </section>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -46,8 +48,34 @@
 (() => {
   const $ = id => document.getElementById(id);
   let auth, db, watchId = null, lastHistoryAt = 0, lastHistoryPosition = null;
+  let wakeLock = null, trackingRequested = false;
   const message = text => $('message').textContent = text;
   function setTracking(active){$('startBtn').disabled=active;$('stopBtn').disabled=!active;$('gpsState').textContent=active?'Active':'Stopped';}
+  async function requestScreenWakeLock(){
+    if(!('wakeLock' in navigator)){ $('screenState').textContent='Screen keep-awake: not supported by this browser'; return false; }
+    if(document.visibilityState!=='visible'){ $('screenState').textContent='Screen keep-awake: page must be visible'; return false; }
+    try{
+      const lock=await navigator.wakeLock.request('screen');
+      wakeLock=lock;
+      $('screenState').textContent='Screen keep-awake: active';
+      lock.addEventListener('release',()=>{
+        if(wakeLock===lock) wakeLock=null;
+        $('screenState').textContent=document.visibilityState==='visible'?'Screen keep-awake: released by device':'Screen keep-awake: page in background';
+      });
+      return true;
+    }catch(e){
+      $('screenState').textContent='Screen keep-awake: unavailable ('+e.name+')';
+      return false;
+    }
+  }
+  async function releaseScreenWakeLock(){
+    if(wakeLock){const lock=wakeLock;wakeLock=null;try{await lock.release();}catch(e){}}
+    $('screenState').textContent='Screen keep-awake: off';
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='visible' && trackingRequested && wakeLock===null) requestScreenWakeLock();
+    else if(document.visibilityState==='hidden' && trackingRequested) $('screenState').textContent='Screen keep-awake: page hidden; GPS may pause';
+  });
   try {
     firebase.initializeApp(window.SANTA_FIREBASE_CONFIG);
     auth = firebase.auth(); db = firebase.database();
@@ -73,11 +101,14 @@
       db.ref('santa/control/trackingEnabled').on('value',controlListener);
     } else {stopTrackingLocal();message('Sign in with the Firebase account authorized for Santa tracking.');}
   });
-  function startTracking(){
+  async function startTracking(){
     if(watchId!==null)return;
     if(!auth.currentUser || !window.SANTA_TRACKER_ALLOWED_UIDS.includes(auth.currentUser.uid)){message('Please sign in with the authorized tracking account.');return;}
     if(!navigator.geolocation){message('This browser does not support geolocation.');return;}
-    setTracking(true);message('Requesting GPS permission…');
+    trackingRequested=true;
+    setTracking(true);
+    await requestScreenWakeLock();
+    message('Requesting GPS permission…');
     watchId=navigator.geolocation.watchPosition(async position=>{
       const {latitude:lat,longitude:lng,accuracy,speed}=position.coords,timestamp=Date.now();
       $('accuracy').textContent=Math.round(accuracy)+' m';
@@ -89,8 +120,8 @@
       }catch(e){message('Could not send GPS update: '+e.message);}
     },error=>{watchId=null;setTracking(false);message('GPS error: '+error.message+'. If started remotely, open this page and tap START SANTA TRACKING to grant location permission.');},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
   }
-  function stopTrackingLocal(){if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}setTracking(false);}
-  $('startBtn').onclick=async()=>{try{await db.ref('santa/control/trackingEnabled').set(true);startTracking();}catch(e){message('Could not start tracking: '+e.message);}};
+  function stopTrackingLocal(){trackingRequested=false;if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}setTracking(false);releaseScreenWakeLock();}
+  $('startBtn').onclick=async()=>{try{await requestScreenWakeLock();await db.ref('santa/control/trackingEnabled').set(true);startTracking();}catch(e){message('Could not start tracking: '+e.message);}};
 
   function distanceMeters(a,b,c,d){const r=6371000,rad=x=>x*Math.PI/180,dl=rad(c-a),dn=rad(d-b);const x=Math.sin(dl/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dn/2)**2;return 2*r*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
   $('stopBtn').onclick=async()=>{try{await db.ref('santa/control/trackingEnabled').set(false);stopTrackingLocal();await db.ref('santa/current/status').set('stopped');message('Tracking stopped. The public map will continue showing Santa’s last location and route.');}catch(e){message('Tracking stopped locally, but status update failed: '+e.message);}};

@@ -92,7 +92,7 @@
     .santa-radar-marker .radar-core{position:relative;z-index:2;width:26px;height:26px;border-radius:50%;background:#f01820;border:3px solid #fff;box-shadow:0 0 0 2px rgba(70,35,35,.28),0 0 12px rgba(255,0,0,.95),0 2px 5px rgba(0,0,0,.45)}
     @-webkit-keyframes santa-radar-ping{0%{-webkit-transform:scale(.8);opacity:.95}75%{opacity:.25}100%{-webkit-transform:scale(3.5);opacity:0}}
     @keyframes santa-radar-ping{0%{transform:scale(.8);opacity:.95}75%{opacity:.25}100%{transform:scale(3.5);opacity:0}}
-    .santa-radar-marker .radar-ring{-webkit-animation:santa-radar-ping 2.4s ease-out infinite!important;animation:santa-radar-ping 2.4s ease-out infinite!important;-webkit-animation-play-state:running!important;animation-play-state:running!important;will-change:transform,opacity;transform-origin:center center}.santa-radar-marker .radar-ring:nth-child(2){-webkit-animation-delay:.8s!important;animation-delay:.8s!important}.santa-radar-marker .radar-ring:nth-child(3){-webkit-animation-delay:1.6s!important;animation-delay:1.6s!important}
+    .santa-radar-marker .radar-ring{-webkit-animation:santa-radar-ping 2.8s ease-out infinite!important;animation:santa-radar-ping 2.8s ease-out infinite!important;-webkit-animation-play-state:running!important;animation-play-state:running!important;will-change:transform,opacity;transform-origin:center center}.santa-radar-marker .radar-ring:nth-child(2){-webkit-animation-delay:.93s!important;animation-delay:.93s!important}.santa-radar-marker .radar-ring:nth-child(3){-webkit-animation-delay:1.86s!important;animation-delay:1.86s!important}
     .santa-sparkle{position:absolute;color:#ffe58a;font-size:15px;line-height:1;text-shadow:0 0 5px #fff,0 0 12px #ffd34f;pointer-events:none;animation:twinkle 1.4s ease-in-out infinite}
     .sparkle-one{left:0;top:10px}.sparkle-two{right:0;top:0;font-size:13px;animation-delay:.45s}.sparkle-three{right:5px;bottom:5px;font-size:11px;animation-delay:.85s}
     @keyframes santa-wave{0%,100%{transform:rotate(-3deg) translateY(0)}25%{transform:rotate(4deg) translateY(-2px)}50%{transform:rotate(-2deg) translateY(0)}75%{transform:rotate(3deg) translateY(-1px)}}
@@ -171,6 +171,14 @@
   }).addTo(map);
   // Live GPS position marker: red center with white outline and expanding radar rings.
   const santaIcon = L.divIcon({className:'santa-head-marker',html:'<div class="santa-radar-marker" aria-label="Santa live GPS location"><span class="radar-ring"></span><span class="radar-ring"></span><span class="radar-ring"></span><span class="radar-core"></span></div>',iconSize:[90,90],iconAnchor:[45,45]});
+  // Gradually enlarge the live radar marker as visitors zoom in, capped at a subtle 20% increase.
+  function updateSantaRadarScale(){
+    const radar=santaMarker&&santaMarker.getElement()&&santaMarker.getElement().querySelector('.santa-radar-marker');
+    if(!radar)return;
+    const scale=Math.min(1.2,Math.max(1,1+(map.getZoom()-12)*0.028));
+    radar.style.transform='scale('+scale.toFixed(3)+')';
+  }
+  map.on('zoomend',updateSantaRadarScale);
   const mapSnow = document.getElementById('mapSnow');
   const snowFlakes = mapSnow ? Array.from(mapSnow.children) : [];
   snowFlakes.forEach((flake,i)=>{
@@ -250,6 +258,7 @@
       if(!santaMarker) santaMarker=L.marker(snapped,{icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:10000}).addTo(map);
       else santaMarker.setLatLng(snapped);
       applySantaDirectionIcon();
+      updateSantaRadarScale();
       if(santaMarker.getElement()) santaMarker.getElement().classList.toggle('santa-reverse',santaReverse);
       updateStreet(snapped[0],snapped[1]);
       followSanta(snapped);
@@ -260,6 +269,7 @@
       if(!santaMarker) santaMarker=L.marker(raw,{icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:10000}).addTo(map);
       else santaMarker.setLatLng(raw);
       applySantaDirectionIcon();
+      updateSantaRadarScale();
       if(santaMarker.getElement()) santaMarker.getElement().classList.toggle('santa-reverse',santaReverse);
       updateStreet(lat,lng);
       followSanta(raw);

@@ -20,6 +20,15 @@
     .card{width:min(100%,820px);margin:0 auto;padding:clamp(14px,2.4vw,26px)}
     h1{font-size:clamp(1.45rem,4vw,2rem)}
     .hint{margin-bottom:16px}
+    
+    .santa-head-marker{background:transparent;border:0;overflow:visible}
+    .santa-radar-marker{position:relative;width:90px;height:90px;overflow:visible;display:grid;place-items:center;pointer-events:none}
+    .santa-radar-marker .radar-ring{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid rgba(255,35,35,.95);border-radius:50%;opacity:0;transform:scale(.8);animation:mini-santa-ping 2.8s ease-out infinite;box-shadow:0 0 8px rgba(255,0,0,.65),inset 0 0 5px rgba(255,0,0,.3)}
+    .santa-radar-marker .radar-ring:nth-child(2){animation-delay:.93s}
+    .santa-radar-marker .radar-ring:nth-child(3){animation-delay:1.86s}
+    .santa-radar-marker .radar-core{position:relative;z-index:2;width:26px;height:26px;border-radius:50%;background:#f01820;border:3px solid #fff;box-shadow:0 0 0 2px rgba(70,35,35,.28),0 0 12px rgba(255,0,0,.95),0 2px 5px rgba(0,0,0,.45)}
+    @keyframes mini-santa-ping{0%{transform:scale(.8);opacity:.95}75%{opacity:.25}100%{transform:scale(3.5);opacity:0}}
+
     .tracking-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
     .tracking-icon-btn{width:100%;height:72px;margin:0;padding:0;display:grid;place-items:center;background:rgba(34,180,91,.08);border:2px solid rgba(54,210,113,.48);border-radius:12px;color:#36d273;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
     .tracking-icon-btn.stop{background:rgba(220,54,64,.08);border-color:rgba(239,72,80,.48);color:#ff555d}
@@ -146,7 +155,7 @@
     message('Transmitter recovered. GPS location is sending to Firebase again.');
   }
   function initMiniMap(){
-    if(miniMap||!window.L||!window.maplibreGLLeaflet)return;
+    if(miniMap||!window.L||typeof L.maplibreGL!=='function')return;
     miniMap=L.map('miniMap',{scrollWheelZoom:true,zoomControl:true,attributionControl:true}).setView([30.376,-89.748],10);
     L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',maxZoom:22,attribution:'© OpenFreeMap © OpenMapTiles © OpenStreetMap contributors'}).addTo(miniMap);
     const icon=L.divIcon({className:'santa-head-marker',html:'<div class="santa-radar-marker" aria-label="Santa live GPS location"><span class="radar-ring"></span><span class="radar-ring"></span><span class="radar-ring"></span><span class="radar-core"></span></div>',iconSize:[90,90],iconAnchor:[45,45]});
@@ -287,6 +296,7 @@
   initMiniMap();
   auth.onAuthStateChanged(user => {
     const allowed = user && window.SANTA_TRACKER_ALLOWED_UIDS.includes(user.uid);
+    setTracking(!!(allowed&&trackingRequested));
     if(controlListener){db.ref('santa/control/trackingEnabled').off('value',controlListener);controlListener=null;}
     $('loginPanel').classList.toggle('hidden',!!allowed);
     $('trackerPanel').classList.toggle('hidden',!allowed);

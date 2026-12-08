@@ -346,7 +346,7 @@
           <label for="photoTakenAt">Date and time photo was taken (optional)</label><div class="photo-datetime-row"><input id="photoTakenAt" type="datetime-local"><button type="button" id="photoTakenNow">NOW</button></div>
           <div class="photo-actions"><button type="button" id="photoUseLocation">📍 ADD MY LOCATION</button><button type="button" id="photoChooseMap">🗺️ SELECT LOCATION ON MAP</button></div>
           <div id="photoLocationStatus" class="small">Location is optional. You can share your current location or select an approximate spot on the map.</div>
-          <label class="photo-waiver"><input id="photoWaiver" type="checkbox" required><span>I give St. Tammany Fire Protection District No. 11 "Pearl River Fire Department" permission to share this photo publicly, including permission from a parent or guardian for any children shown. No private addresses, identifying information or inappropriate content.</span></label>
+          <label class="photo-waiver"><input id="photoWaiver" type="checkbox" required><span>I give St. Tammany Fire Protection District No. 11 "Pearl River Fire Department" permission to share photo(s) publicly, including permission from a parent or guardian for any children shown. No private addresses, identifying information or inappropriate content.</span></label>
           <button class="photo-submit" id="photoSubmitButton" type="submit">SUBMIT PHOTO(S)</button><div id="photoSubmitStatus" class="photo-status" role="status"></div>
         </form>
       </div>
@@ -700,7 +700,7 @@
       try{
         const images=[];
         for(let i=0;i<files.length;i++){status.textContent='Preparing photo '+(i+1)+' of '+files.length+'…';images.push(await compressPhoto(files[i]));}
-        const baseRecord={caption:document.getElementById('photoCaption').value.trim(),takenAt:document.getElementById('photoTakenAt').value||null,location:photoLocation||null,status:'pending',submittedAt:Date.now(),waiverAccepted:true,waiverText:'I give St. Tammany Fire Protection District No. 11 "Pearl River Fire Department" permission to share this photo publicly, including permission from a parent or guardian for any children shown. No private addresses, identifying information or inappropriate content.'};
+        const baseRecord={caption:document.getElementById('photoCaption').value.trim(),takenAt:document.getElementById('photoTakenAt').value||null,location:photoLocation||null,status:'pending',submittedAt:Date.now(),waiverAccepted:true,waiverText:'I give St. Tammany Fire Protection District No. 11 "Pearl River Fire Department" permission to share photo(s) publicly, including permission from a parent or guardian for any children shown. No private addresses, identifying information or inappropriate content.'};
         const updates={};images.forEach(image=>{updates[photoSubmissionsRef.push().key]={...baseRecord,image};});
         await photoSubmissionsRef.update(updates);
         e.target.reset();photoLocation=null;photoLocationStatus.textContent='Location is optional. You can share your current location or select an approximate spot on the map.';photoSelectionStatus.textContent='You can select up to 5 photos at once.';

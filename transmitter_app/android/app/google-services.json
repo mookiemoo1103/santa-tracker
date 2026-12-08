@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "178298448066",
+    "firebase_url": "https://santa-tracker-c6acf-default-rtdb.firebaseio.com",
+    "project_id": "santa-tracker-c6acf",
+    "storage_bucket": "santa-tracker-c6acf.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:178298448066:android:0db7e7010c1e0d7aeaf35b",
+        "android_client_info": {
+          "package_name": "org.sttammanyfire.santa_gps_transmitter"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDYkAOQf-HCCw3WfMx_MeKeYOUNxb4G1DU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

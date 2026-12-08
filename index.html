@@ -25,10 +25,10 @@
     .live{display:flex;align-items:center;gap:9px;font-weight:800}.dot{width:10px;height:10px;border-radius:50%;background:#89958f}.dot.live{background:#4ee28a;box-shadow:0 0 12px #4ee28a;animation:santa-gps-light 1s steps(1,end) infinite}@keyframes santa-gps-light{0%,49.99%{background:#4ee28a;box-shadow:0 0 12px #4ee28a}50%,100%{background:#ff3030;box-shadow:0 0 12px #ff3030}}
     #status{color:var(--muted);font-size:.92rem}#map{height:min(60vh,680px);min-height:380px;border:2px solid #31584a;border-radius:14px;overflow:hidden;background:#dce8df}
     .map-wrap{position:relative;margin:0}
-    .map-status-card{position:absolute;top:14px;left:54px;z-index:800;width:min(390px,calc(100% - 390px));min-width:190px;margin:0;padding:10px 12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;background:rgba(10,35,29,.94);backdrop-filter:blur(5px);border:1px solid #a8843d;border-radius:10px;box-shadow:0 3px 14px #0008}
+    .map-status-card{position:absolute;top:14px;left:54px;z-index:800;width:min(320px,calc(50% - 35px));min-width:0;margin:0;padding:10px 12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;background:rgba(10,35,29,.94);backdrop-filter:blur(5px);border:1px solid #a8843d;border-radius:10px;box-shadow:0 3px 14px #0008}
     .map-status-card .live{gap:7px;font-size:1.14rem}
     .map-status-card #status{font-size:1.02rem;line-height:1.3;white-space:nowrap}
-    .map-street-card{position:absolute;top:14px;right:14px;z-index:810;width:min(310px,calc(100% - 28px));min-width:0;background:rgba(10,35,29,.94);backdrop-filter:blur(5px);border:1px solid #a8843d;border-radius:10px;padding:10px 13px;box-shadow:0 3px 14px #0008;display:flex;flex-direction:column;gap:4px}
+    .map-street-card{position:absolute;top:14px;right:14px;z-index:820;width:min(300px,calc(50% - 35px));min-width:0;background:rgba(10,35,29,.94);backdrop-filter:blur(5px);border:1px solid #a8843d;border-radius:10px;padding:10px 13px;box-shadow:0 3px 14px #0008;display:flex;flex-direction:column;gap:4px}
     .map-street-card .telemetry-label{font-size:.936rem}.map-street-card strong{font-size:1.296rem;line-height:1.3;color:#fff;overflow-wrap:anywhere}
     .media-submit-below{margin:12px 0 0}
     .media-submit-panel{min-width:0;box-sizing:border-box;padding:11px 14px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:linear-gradient(135deg,rgba(22,83,57,.96),rgba(13,40,34,.98));display:flex;flex-direction:column;justify-content:center;gap:7px}
@@ -103,7 +103,7 @@
     footer{text-align:center;padding:20px;color:#9fb6ad;font-size:.8rem}
     @media(max-width:600px){.telemetry{grid-template-columns:1fr}.schedule-controls{grid-template-columns:1fr}main{padding:10px}#map{min-height:50vh}.statusbar{align-items:flex-start;flex-direction:column}.telemetry{grid-template-columns:1fr}.telemetry-card{padding:10px}.telemetry-card strong{font-size:1.1rem}.street-card strong{font-size:.98rem}}
   
-    @media(max-width:600px){.map-status-card{width:min(390px,calc(100% - 28px));max-width:none}.map-status-card #status{white-space:nowrap}.map-street-card{top:130px;left:14px;right:14px;width:auto;z-index:810}}
+    @media(max-width:600px){.map-status-card{left:54px;top:10px;width:calc(40% - 10px);max-width:none;min-width:0;padding:8px}.map-status-card .live{font-size:clamp(.72rem,2.8vw,1rem);gap:4px}.map-status-card #status{font-size:clamp(.68rem,2.5vw,.9rem);white-space:normal;overflow-wrap:anywhere}.map-street-card{top:10px;left:auto;right:8px;width:calc(43% - 14px);max-width:none;min-width:0;padding:8px;z-index:820}.map-street-card .telemetry-label{font-size:clamp(.58rem,2.3vw,.8rem)}.map-street-card strong{font-size:clamp(.72rem,2.8vw,1rem);overflow-wrap:anywhere}}
     /* Christmas countdown plaque in the upper-right of the schedule panel */
     .schedule-panel{position:relative;padding-right:370px;min-height:132px}
     .schedule-panel>h2,.schedule-panel>.schedule-hint{max-width:100%}

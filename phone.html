@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102b25">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102b25"><meta name="color-scheme" content="dark"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <title>Santa GPS Transmitter</title>
   <style>
     :root{color-scheme:dark;--bg:#081b18;--panel:#102b25;--gold:#f5c65b;--muted:#b8cbc4}
@@ -15,6 +15,58 @@
     .hidden{display:none!important}.small{font-size:.82rem;color:var(--muted);line-height:1.5}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#071b16;padding:12px;border-radius:9px;min-width:0}.stat b{display:block;color:var(--gold);font-size:1rem;overflow-wrap:anywhere}.stat .small{display:block}
     .brand{text-align:center;color:#f8dda0;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
     .screen-status{text-align:center;margin:10px 0;color:var(--muted);font-size:.82rem}
+
+    body{display:block;padding:clamp(8px,2vw,22px);min-width:320px}
+    .card{width:min(100%,820px);margin:0 auto;padding:clamp(14px,2.4vw,26px)}
+    h1{font-size:clamp(1.45rem,4vw,2rem)}
+    .hint{margin-bottom:16px}
+    .tracking-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+    .tracking-icon-btn{width:100%;height:72px;margin:0;padding:0;display:grid;place-items:center;background:rgba(34,180,91,.08);border:2px solid rgba(54,210,113,.48);border-radius:12px;color:#36d273;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+    .tracking-icon-btn.stop{background:rgba(220,54,64,.08);border-color:rgba(239,72,80,.48);color:#ff555d}
+    .tracking-icon-btn.active-start{background:rgba(40,205,103,.2);border-color:#35df79;box-shadow:0 0 0 2px rgba(53,223,121,.17),0 0 22px rgba(53,223,121,.24);color:#48f18a}
+    .tracking-icon-btn.active-stop{background:rgba(230,45,55,.2);border-color:#ff4b54;box-shadow:0 0 0 2px rgba(255,75,84,.16),0 0 22px rgba(255,75,84,.22);color:#ff555d}
+    .tracking-icon-btn:disabled{opacity:1;cursor:default}
+    .tracking-icon-btn svg{width:34px;height:34px;display:block}
+    .tracking-icon-btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+    .mini-map-wrap{position:relative;margin:0 0 14px}
+    #miniMap{width:100%;height:clamp(210px,34vw,300px);min-height:190px;border:1px solid #426453;border-radius:12px;overflow:hidden;background:#e9e6df}
+    .mini-map-street{position:absolute;z-index:800;top:9px;right:9px;width:min(235px,62%);padding:8px 10px;display:flex;flex-direction:column;gap:3px;background:rgba(10,35,29,.95);backdrop-filter:blur(5px);border:1px solid #a8843d;border-radius:9px;box-shadow:0 3px 12px #0008;pointer-events:none}
+    .mini-map-street span{color:var(--gold);font-size:.72rem;font-weight:900;letter-spacing:.08em}
+    .mini-map-street strong{font-size:1rem;line-height:1.25;overflow-wrap:anywhere}
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .stat{padding:10px}
+    #logoutBtn{margin-top:16px}
+    #message{margin:12px 0;overflow-wrap:anywhere}
+    .screen-status{margin:8px 0}
+    @media(min-width:700px){
+      .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+      #miniMap{height:320px}
+    }
+    @media(max-width:420px){
+      body{padding:7px}
+      .card{padding:12px;border-radius:13px}
+      .brand{font-size:.66rem}
+      .tracking-controls{gap:8px;margin:10px 0}
+      .tracking-icon-btn{height:62px}
+      .tracking-icon-btn svg{width:29px;height:29px}
+      #miniMap{height:230px}
+      .mini-map-street{top:7px;right:7px;padding:6px 8px;width:min(205px,68%)}
+      .mini-map-street span{font-size:.64rem}
+      .mini-map-street strong{font-size:.88rem}
+      .stats{gap:7px}
+      .stat{padding:8px}
+      .stat b{font-size:.9rem}
+    }
+    @media(max-height:520px) and (orientation:landscape){
+      body{padding:8px}
+      .card{max-width:900px}
+      #miniMap{height:190px;min-height:160px}
+      .tracking-icon-btn{height:54px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{transition:none!important}
+    }
+
   </style>
 </head>
 <body>
@@ -27,6 +79,18 @@
     <button id="loginBtn">Sign in</button>
   </div>
   <div id="trackerPanel" class="hidden">
+    <div class="tracking-controls" role="group" aria-label="Santa tracking controls">
+      <button id="startBtn" class="tracking-icon-btn" type="button" aria-label="Start Santa Tracking" title="Start Santa Tracking">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 25.5 19.5 35 38 13" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="stopBtn" class="tracking-icon-btn stop" type="button" aria-label="Stop Tracking" title="Stop Tracking">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="m13 13 22 22M35 13 13 35" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="mini-map-wrap">
+      <div id="miniMap" role="application" aria-label="Map showing Santa's current GPS location"></div>
+      <div class="mini-map-street" aria-live="polite"><span>CURRENT STREET</span><strong id="miniMapStreet">Waiting for live GPS location…</strong></div>
+    </div>
     <div class="stats">
       <div class="stat"><span class="small">GPS status</span><b id="gpsState">Not started</b></div>
       <div class="stat"><span class="small">Accuracy</span><b id="accuracy">—</b></div>
@@ -37,14 +101,13 @@
       <div class="stat"><span class="small">Last interruption</span><b id="interruptionTime">—</b></div>
       <div class="stat"><span class="small">Last recovery</span><b id="recoveryTime">—</b></div>
     </div>
-    <button id="startBtn">START SANTA TRACKING</button>
-    <button id="stopBtn" class="stop" disabled>STOP TRACKING</button>
     <button id="logoutBtn" class="secondary">Sign out</button>
     <div id="screenState" class="screen-status">Screen keep-awake: not active</div>
   </div>
   <div id="message" role="status">Sign in with the Firebase account authorized for Santa tracking.</div>
   <p class="small">While tracking, this page will ask your browser to keep the screen awake so automatic screen timeout is less likely to interrupt GPS. This cannot prevent a manual screen lock or guarantee background tracking; the browser or operating system may still pause location updates. For best results, keep this page visible, leave the phone plugged in, and disable battery-saving restrictions for your browser. Location access requires HTTPS and your permission.</p>
 </section>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script><script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -52,7 +115,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  let auth, db, watchId = null, lastHistoryAt = 0, lastHistoryPosition = null;
+  let auth, db, watchId = null, lastHistoryAt = 0, lastHistoryPosition = null, miniMap = null, miniSantaMarker = null, miniMapCentered = false, miniStreetTimer = null, miniStreetBusy = false, miniStreetLastAt = 0, miniStreetLastPosition = null;
   let wakeLock = null, trackingRequested = false;
   let lastGpsFixAt = 0, lastFirebaseSuccessAt = 0, firebaseConnected = false, healthTimer = null, connectionRef = null, connectionHandler = null;
   let gpsRetryTimer = null, gpsRetryDelay = 5000, gpsWatchGeneration = 0, gpsStartedAt = 0;
@@ -82,8 +145,58 @@
     $('recoveryTime').textContent=clockTime(timestamp);saveDiagnostic('recoveryAt',timestamp);
     message('Transmitter recovered. GPS location is sending to Firebase again.');
   }
+  function initMiniMap(){
+    if(miniMap||!window.L||!window.maplibreGLLeaflet)return;
+    miniMap=L.map('miniMap',{scrollWheelZoom:true,zoomControl:true,attributionControl:true}).setView([30.376,-89.748],10);
+    L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',maxZoom:22,attribution:'© OpenFreeMap © OpenMapTiles © OpenStreetMap contributors'}).addTo(miniMap);
+    const icon=L.divIcon({className:'santa-head-marker',html:'<div class="santa-radar-marker" aria-label="Santa live GPS location"><span class="radar-ring"></span><span class="radar-ring"></span><span class="radar-ring"></span><span class="radar-core"></span></div>',iconSize:[90,90],iconAnchor:[45,45]});
+    miniSantaMarker=L.marker([30.376,-89.748],{icon,keyboard:false,interactive:false,zIndexOffset:10000}).addTo(miniMap);
+    setTimeout(()=>miniMap.invalidateSize(),150);
+  }
+  function updateMiniMap(current){
+    if(!miniMap||!current)return;
+    const lat=Number(current.lat),lng=Number(current.lng);
+    if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat > 90||lng < -180||lng > 180)return;
+    const updatedAt=Number(current.updatedAt??current.timestamp),age=Date.now()-updatedAt;
+    const live=current.status!=='stopped'&&Number.isFinite(updatedAt)&&age>=-30000&&age<120000;
+    if(miniSantaMarker)miniSantaMarker.setLatLng([lat,lng]);
+    if(!miniMapCentered){miniMap.setView([lat,lng],15,{animate:false});miniMapCentered=true;}
+    else if(live)miniMap.panTo([lat,lng],{animate:true,duration:.55});
+    if(live)updateMiniStreet(lat,lng);
+  }
+  function miniDistance(a,b,c,d){
+    const rad=x=>x*Math.PI/180,dl=rad(c-a),dn=rad(d-b),x=Math.sin(dl/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dn/2)**2;
+    return 12742000*Math.atan2(Math.sqrt(x),Math.sqrt(Math.max(0,1-x)));
+  }
+  async function updateMiniStreet(lat,lng){
+    miniStreetLastPosition={lat,lng};
+    if(miniStreetBusy)return;
+    const now=Date.now();
+    if(miniStreetLastAt&&miniStreetLastPosition&&miniDistance(miniStreetLastPosition.lat,miniStreetLastPosition.lng,lat,lng)<25&&now-miniStreetLastAt<30000)return;
+    const wait=Math.max(0,12000-(now-miniStreetLastAt));
+    if(wait>0){if(miniStreetTimer)clearTimeout(miniStreetTimer);miniStreetTimer=setTimeout(()=>{miniStreetTimer=null;const p=miniStreetLastPosition;if(p)updateMiniStreet(p.lat,p.lng);},wait);return;}
+    const requested={lat,lng};miniStreetBusy=true;miniStreetLastAt=now;
+    try{
+      const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lng)+'&zoom=18&addressdetails=1';
+      const response=await fetch(url,{headers:{Accept:'application/json'}});
+      if(!response.ok)throw new Error('Street lookup unavailable');
+      const data=await response.json(),a=data.address||{};
+      const road=a.road||a.residential||a.pedestrian||a.living_street||a.service||a.unclassified||a.tertiary||a.secondary||a.primary||a.footway||a.path;
+      const latest=miniStreetLastPosition;
+      if(!latest||miniDistance(requested.lat,requested.lng,latest.lat,latest.lng)<25)$('miniMapStreet').textContent=road||data.name||'Street name unavailable at this location';
+    }catch(e){$('miniMapStreet').textContent='Street name temporarily unavailable';}
+    finally{miniStreetBusy=false;}
+  }
+
   const message = text => $('message').textContent = text;
-  function setTracking(active){$('startBtn').disabled=active;$('stopBtn').disabled=!active;$('gpsState').textContent=active?'Active':'Stopped';}
+  function setTracking(active){
+    $('startBtn').disabled=active;$('stopBtn').disabled=!active;
+    $('startBtn').classList.toggle('active-start',!!active);
+    $('stopBtn').classList.toggle('active-stop',!active);
+    $('startBtn').setAttribute('aria-pressed',String(!!active));
+    $('stopBtn').setAttribute('aria-pressed',String(!active));
+    $('gpsState').textContent=active?'Active':'Stopped';
+  }
   async function requestScreenWakeLock(){
     if(!('wakeLock' in navigator)){ $('screenState').textContent='Screen keep-awake: not supported by this browser'; return false; }
     if(document.visibilityState!=='visible'){ $('screenState').textContent='Screen keep-awake: page must be visible'; return false; }
@@ -171,6 +284,7 @@
     finally{$('loginBtn').disabled=false;}
   };
   let controlListener=null;
+  initMiniMap();
   auth.onAuthStateChanged(user => {
     const allowed = user && window.SANTA_TRACKER_ALLOWED_UIDS.includes(user.uid);
     if(controlListener){db.ref('santa/control/trackingEnabled').off('value',controlListener);controlListener=null;}
@@ -179,7 +293,8 @@
     if(user && !allowed){stopTrackingLocal();auth.signOut();message('This account is not authorized to transmit Santa’s location.');}
     else if(allowed){
       message('Authenticated. You can start tracking here or use the Admin Control page.');
-      controlListener=s=>{if(s.val()===true){if(watchId===null)startTracking();}else if(s.val()===false&&watchId!==null){stopTrackingLocal();message('Tracking was turned off from Admin Control.');}};
+      controlListener=s=>{if(s.val()===true){if(watchId===null)startTracking();}else if(s.val()===false&&trackingRequested){stopTrackingLocal();message('Tracking was turned off from Admin Control.');}};
+      db.ref('santa/current').on('value',s=>updateMiniMap(s.val()));
       db.ref('santa/control/trackingEnabled').on('value',controlListener);
     } else {stopTrackingLocal();message('Sign in with the Firebase account authorized for Santa tracking.');}
   });

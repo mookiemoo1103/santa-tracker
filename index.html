@@ -132,6 +132,103 @@
     .route-choices:has(> .route-choice-item:only-child) > .route-choice-item .route-chip{width:auto;max-width:100%;flex:0 1 auto;text-align:left}
 
 
+  
+    /* Responsive and cross-browser refinements */
+    html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth}
+    body{min-width:320px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+    img,video,canvas,svg{max-width:100%}
+    button,input,select,textarea{font:inherit}
+    button,a,[role="button"],summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+    button,a,.date-chip,.route-chip,.media-submit-button,.photo-submit,.photo-actions button,.photo-datetime-row button{min-height:44px}
+    :focus-visible{outline:3px solid #ffe18c;outline-offset:3px}
+    #map{height:60vh;height:clamp(380px,60svh,680px);touch-action:pan-x pan-y}
+    .map-wrap,.schedule-panel,.media-submit-panel,.photo-submit-accordion{min-width:0}
+    .schedule-panel h2,.schedule-hint,.schedule-note,.route-chip,.date-chip{overflow-wrap:anywhere}
+    .date-chip,.route-chip{display:inline-flex;align-items:center;justify-content:center;text-align:center}
+    .photo-form input[type=file],.photo-form input[type=text],.photo-form textarea,.photo-datetime-row input{font-size:16px}
+    .map-status-card,.map-street-card{-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+    .photo-gallery-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))}
+    .gallery-photo-modal{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+    @media(max-width:900px){
+      main{padding:12px}
+      .schedule-panel{padding-right:340px}
+      .christmas-countdown,.countdown-photo-link{right:12px;width:280px}
+      .map-legend{gap:5px 8px;padding:7px 9px}
+      .legend-item{gap:5px}
+    }
+    @media(max-width:760px){
+      main{padding:10px}
+      header{padding:18px 12px 16px}
+      .eyebrow{font-size:clamp(10px,2vw,12px);letter-spacing:.12em;line-height:1.5}
+      h1{font-size:clamp(2.7rem,10vw,4.2rem)}
+      .sub{letter-spacing:.045em;line-height:1.5}
+      .schedule-panel{padding:12px}
+      .schedule-panel h2{font-size:1.12rem;line-height:1.3}
+      .schedule-hint{font-size:.9rem;line-height:1.4}
+      .date-chips,.route-choices{gap:7px}
+      .date-chip,.route-chip{padding:10px 11px;white-space:normal}
+      .map-legend{left:6px;right:6px;bottom:7px;display:flex;flex-wrap:wrap;justify-content:center;gap:5px 10px;padding:7px 8px;font-size:clamp(11px,1.8vw,14px);line-height:1.2;white-space:normal;overflow:visible}
+      .legend-item{flex:0 1 auto;white-space:nowrap}
+      .legend-route{width:28px;height:8px}
+      .legend-arrow{width:20px;height:24px;flex-basis:20px}
+      .legend-arrow svg{width:19px;height:19px}
+      .legend-camera{width:28px;height:28px;flex-basis:28px}
+      .legend-camera.camera-pin-key span{font-size:16px}
+      .legend-santa{flex:0 0 28px}
+      .legend-santa img{max-width:28px}
+      .map-status-card{left:50px;top:9px;width:calc(50% - 62px);padding:8px 9px;gap:4px}
+      .map-street-card{top:9px;right:8px;width:calc(50% - 62px);padding:8px 9px;gap:3px}
+      .map-status-card .live{font-size:clamp(.68rem,2.1vw,.95rem);line-height:1.2}
+      .map-status-card #status{font-size:clamp(.68rem,1.9vw,.86rem);line-height:1.25}
+      .map-street-card .telemetry-label{font-size:clamp(.62rem,1.8vw,.78rem)}
+      .map-street-card strong{font-size:clamp(.8rem,2.2vw,1.05rem);line-height:1.2}
+      .media-submit-panel h2,.photo-submit-toggle span:first-child{font-size:clamp(19px,4vw,24px)}
+      .photo-gallery-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:9px}
+      .gallery-photo-box{width:min(900px,96vw);max-height:94vh;max-height:94svh}
+      .gallery-photo-box img{max-height:calc(94vh - 110px);max-height:calc(94svh - 110px)}
+    }
+    @media(max-width:420px){
+      main{padding:7px}
+      header{padding:15px 9px}
+      .title-ribbon{padding:7px 15px 10px}
+      h1{font-size:clamp(2.45rem,11vw,3.2rem)}
+      .eyebrow{font-size:9px;letter-spacing:.08em}
+      .sub{font-size:10px}
+      .schedule-panel{padding:10px}
+      .schedule-panel h2{font-size:1rem}
+      .date-chip,.route-chip{font-size:.82rem;padding:9px 10px}
+      #map{height:55vh;height:clamp(360px,58svh,560px);min-height:360px}
+      .map-status-card{left:47px;width:calc(50% - 57px);padding:7px}
+      .map-street-card{right:6px;width:calc(50% - 57px);padding:7px}
+      .map-status-card .live{font-size:clamp(.62rem,2.5vw,.78rem)}
+      .map-status-card #status{font-size:clamp(.62rem,2.3vw,.76rem)}
+      .map-street-card .telemetry-label{font-size:clamp(.55rem,2vw,.68rem)}
+      .map-street-card strong{font-size:clamp(.7rem,2.6vw,.9rem)}
+      .map-legend{gap:4px 7px;padding:6px 5px;font-size:10px}
+      .legend-item{gap:4px}
+      .legend-route{width:22px}
+      .legend-arrow{width:17px;flex-basis:17px}
+      .legend-arrow svg{width:16px;height:16px}
+      .legend-camera{width:25px;height:25px;flex-basis:25px}
+      .legend-santa{flex-basis:25px}
+      footer{padding:14px 8px}
+    }
+    @media(max-height:500px) and (orientation:landscape){
+      header{padding:10px 12px}
+      h1{font-size:clamp(2.2rem,7vh,3.4rem)}
+      main{padding:8px}
+      #map{height:72vh;height:72svh;min-height:260px}
+      .map-legend{flex-wrap:wrap;justify-content:center}
+    }
+    @media(hover:none){
+      .media-submit-button:hover,.countdown-photo-link:hover{filter:none}
+      button,a,.date-chip,.route-chip{touch-action:manipulation}
+    }
+    @media(prefers-reduced-motion:reduce){
+      html{scroll-behavior:auto}
+      *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+    }
+
   </style>
 </head>
 <body>

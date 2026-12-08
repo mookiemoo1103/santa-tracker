@@ -12,7 +12,7 @@
     button{width:100%;padding:14px;border:0;border-radius:10px;font-weight:800;font-size:1rem;cursor:pointer;margin-top:12px;background:var(--gold);color:#241b08}
     button.secondary{background:#31584a;color:#fff}button.stop{background:#a52e35;color:#fff}button:disabled{opacity:.5;cursor:not-allowed}
     #message{background:#071b16;border-radius:9px;padding:12px;color:var(--muted);margin:16px 0;min-height:48px;font-size:.92rem}
-    .hidden{display:none!important}.small{font-size:.82rem;color:var(--muted);line-height:1.5}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#071b16;padding:12px;border-radius:9px}.stat b{display:block;color:var(--gold);font-size:1.1rem}
+    .hidden{display:none!important}.small{font-size:.82rem;color:var(--muted);line-height:1.5}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#071b16;padding:12px;border-radius:9px;min-width:0}.stat b{display:block;color:var(--gold);font-size:1rem;overflow-wrap:anywhere}.stat .small{display:block}
     .brand{text-align:center;color:#f8dda0;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px}
     .screen-status{text-align:center;margin:10px 0;color:var(--muted);font-size:.82rem}
   </style>
@@ -31,6 +31,10 @@
     <div class="stats">
       <div class="stat"><span class="small">GPS status</span><b id="gpsState">Not started</b></div>
       <div class="stat"><span class="small">Accuracy</span><b id="accuracy">—</b></div>
+      <div class="stat"><span class="small">Last GPS fix</span><b id="gpsFixTime">—</b></div>
+      <div class="stat"><span class="small">Last Firebase update</span><b id="firebaseTime">—</b></div>
+      <div class="stat"><span class="small">Firebase connection</span><b id="connectionState">Checking…</b></div>
+      <div class="stat"><span class="small">Transmitter health</span><b id="healthState">Waiting</b></div>
     </div>
     <button id="startBtn">START SANTA TRACKING</button>
     <button id="stopBtn" class="stop" disabled>STOP TRACKING</button>
@@ -49,6 +53,7 @@
   const $ = id => document.getElementById(id);
   let auth, db, watchId = null, lastHistoryAt = 0, lastHistoryPosition = null;
   let wakeLock = null, trackingRequested = false;
+  let lastGpsFixAt = 0, lastFirebaseSuccessAt = 0, firebaseConnected = false, healthTimer = null, connectionRef = null, connectionHandler = null;
   const message = text => $('message').textContent = text;
   function setTracking(active){$('startBtn').disabled=active;$('stopBtn').disabled=!active;$('gpsState').textContent=active?'Active':'Stopped';}
   async function requestScreenWakeLock(){
@@ -76,9 +81,30 @@
     if(document.visibilityState==='visible' && trackingRequested && wakeLock===null) requestScreenWakeLock();
     else if(document.visibilityState==='hidden' && trackingRequested) $('screenState').textContent='Screen keep-awake: page hidden; GPS may pause';
   });
+  function clockTime(value){return value?new Date(value).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'}):'—';}
+  function updateHealth(){
+    if(!trackingRequested){$('healthState').textContent='Stopped';return;}
+    const now=Date.now(), gpsAge=lastGpsFixAt?now-lastGpsFixAt:Infinity, sendAge=lastFirebaseSuccessAt?now-lastFirebaseSuccessAt:Infinity;
+    if(!lastGpsFixAt){$('healthState').textContent='Waiting for GPS';$('gpsState').textContent='Acquiring…';}
+    else if(gpsAge>30000){$('healthState').textContent='GPS STALE';$('gpsState').textContent='No recent fix';}
+    else if(!firebaseConnected){$('healthState').textContent='No Firebase connection';$('gpsState').textContent='GPS receiving';}
+    else if(sendAge>30000){$('healthState').textContent='Upload delayed';$('gpsState').textContent='GPS receiving';}
+    else{$('healthState').textContent='Transmitting';$('gpsState').textContent='Active';}
+  }
+  function startHealthMonitor(){
+    if(healthTimer)clearInterval(healthTimer);
+    healthTimer=setInterval(updateHealth,5000);
+  }
+  function stopHealthMonitor(){
+    if(healthTimer){clearInterval(healthTimer);healthTimer=null;}
+    $('healthState').textContent='Stopped';
+  }
   try {
     firebase.initializeApp(window.SANTA_FIREBASE_CONFIG);
     auth = firebase.auth(); db = firebase.database();
+    connectionRef=db.ref('.info/connected');
+    connectionHandler=s=>{firebaseConnected=s.val()===true;$('connectionState').textContent=firebaseConnected?'Connected':'Offline';updateHealth();};
+    connectionRef.on('value',connectionHandler);
   } catch(e) { message('Firebase setup error: '+e.message); return; }
   $('loginBtn').onclick = async () => {
     const email=$('email').value.trim(), password=$('password').value;
@@ -106,21 +132,30 @@
     if(!auth.currentUser || !window.SANTA_TRACKER_ALLOWED_UIDS.includes(auth.currentUser.uid)){message('Please sign in with the authorized tracking account.');return;}
     if(!navigator.geolocation){message('This browser does not support geolocation.');return;}
     trackingRequested=true;
-    setTracking(true);
+    lastGpsFixAt=0;lastFirebaseSuccessAt=0;
+    $('gpsFixTime').textContent='Waiting…';$('firebaseTime').textContent='Waiting…';
+    setTracking(true);startHealthMonitor();updateHealth();
     await requestScreenWakeLock();
     message('Requesting GPS permission…');
     watchId=navigator.geolocation.watchPosition(async position=>{
       const {latitude:lat,longitude:lng,accuracy,speed}=position.coords,timestamp=Date.now();
+      lastGpsFixAt=timestamp;
+      $('gpsFixTime').textContent=clockTime(timestamp);
       $('accuracy').textContent=Math.round(accuracy)+' m';
+      updateHealth();
       try{
         await db.ref('santa/current').set({lat,lng,accuracy,speedMps:Number.isFinite(speed)&&speed>=0?speed:null,updatedAt:timestamp,status:'live'});
+        lastFirebaseSuccessAt=Date.now();$('firebaseTime').textContent=clockTime(lastFirebaseSuccessAt);updateHealth();
         const moved=!lastHistoryPosition||distanceMeters(lastHistoryPosition.lat,lastHistoryPosition.lng,lat,lng)>=20;
         if(moved||timestamp-lastHistoryAt>=30000){await db.ref('santa/history').push({lat,lng,accuracy,timestamp});lastHistoryAt=timestamp;lastHistoryPosition={lat,lng};}
         message('GPS is sending Santa’s location. Keep this page open and your phone awake.');
       }catch(e){message('Could not send GPS update: '+e.message);}
-    },error=>{watchId=null;trackingRequested=false;setTracking(false);releaseScreenWakeLock();message('GPS error: '+error.message+'. If started remotely, open this page and tap START SANTA TRACKING to grant location permission.');},{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+    },error=>{
+      if(error.code===1){watchId=null;trackingRequested=false;setTracking(false);stopHealthMonitor();releaseScreenWakeLock();message('GPS permission denied. Allow location access for this site, then start tracking again.');}
+      else{message('GPS temporarily unavailable: '+error.message+'. Waiting for the next location fix.');updateHealth();}
+    },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
   }
-  function stopTrackingLocal(){trackingRequested=false;if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}setTracking(false);releaseScreenWakeLock();}
+  function stopTrackingLocal(){trackingRequested=false;if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}setTracking(false);stopHealthMonitor();releaseScreenWakeLock();}
   $('startBtn').onclick=async()=>{try{await requestScreenWakeLock();await db.ref('santa/control/trackingEnabled').set(true);startTracking();}catch(e){message('Could not start tracking: '+e.message);}};
 
   function distanceMeters(a,b,c,d){const r=6371000,rad=x=>x*Math.PI/180,dl=rad(c-a),dn=rad(d-b);const x=Math.sin(dl/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dn/2)**2;return 2*r*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}

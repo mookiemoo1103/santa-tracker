@@ -30,7 +30,7 @@
     @keyframes mini-santa-ping{0%{transform:scale(.8);opacity:.95}75%{opacity:.25}100%{transform:scale(3.5);opacity:0}}
 
     .tracking-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
-    .tracking-icon-btn{width:100%;height:72px;margin:0;padding:0;display:grid;place-items:center;background:rgba(34,180,91,.08);border:2px solid rgba(54,210,113,.48);border-radius:12px;color:#36d273;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+    .tracking-icon-btn{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;width:100%;height:72px;margin:0;padding:0;display:grid;place-items:center;background:rgba(34,180,91,.08);border:2px solid rgba(54,210,113,.48);border-radius:12px;color:#36d273;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
     .tracking-icon-btn.stop{background:rgba(220,54,64,.08);border-color:rgba(239,72,80,.48);color:#ff555d}
     .tracking-icon-btn.active-start{background:linear-gradient(135deg,rgba(20,125,64,.62),rgba(27,190,91,.42));border:4px solid #42ff91;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 0 0 3px rgba(53,223,121,.28),0 0 30px rgba(53,255,130,.55);color:#75ffad;transform:scale(1.012)}
     .tracking-icon-btn.active-stop{background:linear-gradient(135deg,rgba(150,24,34,.62),rgba(220,42,52,.4));border:4px solid #ff4652;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 0 0 3px rgba(255,75,84,.25),0 0 30px rgba(255,55,65,.5);color:#ff6871;transform:scale(1.012)}
@@ -91,7 +91,7 @@
     .tracking-controls{gap:9px;margin:9px 0}
     .tracking-icon-btn{height:56px;border-radius:10px}
     .tracking-icon-btn svg{width:29px;height:29px}
-    #miniMap{height:clamp(145px,22vh,190px);min-height:145px;border-radius:10px}
+    #miniMap{height:clamp(165px,25vh,215px);min-height:160px;border-radius:10px}
     .mini-map-wrap{margin-bottom:9px}
     .mini-map-street{top:7px;right:7px;width:min(205px,68%);padding:6px 8px}
     .mini-map-street span{font-size:.64rem}
@@ -118,7 +118,7 @@
       .card{padding:10px;border-radius:11px}
       .tracking-controls{gap:7px;margin:7px 0}
       .tracking-icon-btn{height:50px}
-      #miniMap{height:155px;min-height:140px}
+      #miniMap{height:175px;min-height:155px}
       .stats{gap:5px}
       .stat{padding:6px 7px}
       .stat .small{font-size:.66rem}
@@ -133,7 +133,7 @@
       .hint{margin-bottom:6px}
       .tracking-controls{margin:6px 0}
       .tracking-icon-btn{height:44px}
-      #miniMap{height:125px;min-height:115px}
+      #miniMap{height:140px;min-height:125px}
       .mini-map-wrap{margin-bottom:6px}
       .stat{padding:5px 7px}
       #logoutBtn{margin-top:6px;padding:7px}
@@ -155,7 +155,7 @@
   </div>
   <div id="trackerPanel" class="hidden">
     <div class="tracking-controls" role="group" aria-label="Santa tracking controls">
-      <button id="startBtn" class="tracking-icon-btn" type="button" aria-label="Press and hold for 3 seconds to start tracking" title="Press and hold for 3 seconds to start tracking">
+      <button id="startBtn" class="tracking-icon-btn start" type="button aria-label="Press and hold for 3 seconds to start tracking" title="Press and hold for 3 seconds to start tracking">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 25.5 19.5 35 38 13" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
       <button id="stopBtn" class="tracking-icon-btn stop" type="button" aria-label="Press and hold for 3 seconds to stop tracking" title="Press and hold for 3 seconds to stop tracking">

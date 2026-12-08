@@ -115,9 +115,13 @@
     .christmas-countdown .countdown-number{font-size:clamp(28px,2.6vw,36px);color:#e52f35;font-variant-numeric:tabular-nums;text-shadow:0 1px 5px #000}
     .christmas-countdown .countdown-word{font-size:clamp(14px,1.2vw,18px);color:#fff}
     .christmas-countdown .countdown-footer{font-size:9px;color:#c8dfcf;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+    .countdown-photo-link{position:absolute;top:102px;right:16px;width:300px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 10px;border:1px solid #e0bd67;border-radius:8px;background:linear-gradient(180deg,#b82b34,#821820);color:#fff;text-decoration:none;text-align:center;font-size:13px;font-weight:900;line-height:1.2;box-shadow:0 2px 5px #0006;white-space:nowrap}
+    .countdown-photo-link:hover{filter:brightness(1.12)}
+    .countdown-photo-link:focus-visible{outline:3px solid #ffe18c;outline-offset:2px}
     @media(max-width:760px){
       .schedule-panel{padding-right:16px;padding-top:14px}
       .christmas-countdown{position:relative;top:auto;right:auto;width:100%;min-height:82px;margin:10px 0 12px}
+      .countdown-photo-link{position:relative;top:auto;right:auto;width:100%;margin:-4px 0 12px;white-space:normal}
       .christmas-countdown .countdown-number{font-size:32px}
       .schedule-panel>h2,.schedule-panel>.schedule-hint{max-width:none}
     }
@@ -134,7 +138,7 @@
   </div>
 </header>
 <main>
-  <section class="schedule-panel" aria-label="Scheduled Santa routes or visits"><div class="christmas-countdown" role="status" aria-live="off" aria-label="Countdown to Christmas in Central Time"><div class="countdown-kicker">✦ Countdown to Christmas ✦</div><div class="countdown-days"><span class="countdown-number" id="christmasDays">17</span><span class="countdown-word" id="christmasDaysLabel">DAYS LEFT</span></div><div class="countdown-footer">Christmas Day · December 25</div></div><h2>🎄 SANTA'S SCHEDULED ROUTES OR VISITS</h2><p class="schedule-hint">Click location for additional information.</p><div id="plannedDates" class="date-chips" aria-label="Dates with scheduled routes"></div><div id="plannedRouteChoices" class="route-choices" aria-live="polite"></div><p class="schedule-note" id="plannedNote">Dates with scheduled Santa routes or visits will appear here. Select a date to see scheduled times and locations.</p></section>
+  <section class="schedule-panel" aria-label="Scheduled Santa routes or visits"><div class="christmas-countdown" role="status" aria-live="off" aria-label="Countdown to Christmas in Central Time"><div class="countdown-kicker">✦ Countdown to Christmas ✦</div><div class="countdown-days"><span class="countdown-number" id="christmasDays">17</span><span class="countdown-word" id="christmasDaysLabel">DAYS LEFT</span></div><div class="countdown-footer">Christmas Day · December 25</div></div><a class="countdown-photo-link" href="#photoSubmitDetails" onclick="document.getElementById('photoSubmitDetails').open=true">🎅 Submit Your Photos of Santa!</a><h2>🎄 SANTA'S SCHEDULED ROUTES OR VISITS</h2><p class="schedule-hint">Click location for additional information.</p><div id="plannedDates" class="date-chips" aria-label="Dates with scheduled routes"></div><div id="plannedRouteChoices" class="route-choices" aria-live="polite"></div><p class="schedule-note" id="plannedNote">Dates with scheduled Santa routes or visits will appear here. Select a date to see scheduled times and locations.</p></section>
   <div class="map-wrap">
     <div id="map" role="application" aria-label="Live map showing Santa's current location and traveled route"></div>
     <div id="mapSnow" class="map-snow" aria-hidden="true"><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span></div>

@@ -44,9 +44,13 @@
     .tracking-icon-btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     .mini-map-wrap{position:relative;margin:0 0 14px}
     #miniMap{width:100%;height:clamp(210px,34vw,300px);min-height:190px;border:1px solid #426453;border-radius:12px;overflow:hidden;background:#e9e6df}
-    .mini-map-street{position:absolute;z-index:800;top:9px;right:9px;width:min(235px,62%);padding:8px 10px;display:flex;flex-direction:column;gap:3px;background:rgba(10,35,29,.95);backdrop-filter:blur(5px);border:1px solid #a8843d;border-radius:9px;box-shadow:0 3px 12px #0008;pointer-events:none}
-    .mini-map-street span{color:var(--gold);font-size:.72rem;font-weight:900;letter-spacing:.08em}
-    .mini-map-street strong{font-size:1rem;line-height:1.25;overflow-wrap:anywhere}
+    .mini-map-street{position:absolute;z-index:800;top:7px;right:7px;width:min(195px,54%);padding:6px 8px;display:flex;flex-direction:column;gap:2px;background:rgba(10,35,29,.95);backdrop-filter:blur(5px);border:1px solid #a8843d;border-radius:9px;box-shadow:0 3px 12px #0008;pointer-events:none}
+    .mini-map-street span{color:var(--gold);font-size:.62rem;font-weight:900;letter-spacing:.07em}
+    .mini-map-street strong{font-size:.88rem;line-height:1.2;overflow-wrap:anywhere}
+    .mini-traffic-link{position:absolute;z-index:800;left:8px;bottom:8px;padding:6px 9px;border:1px solid #b58a3c;border-radius:8px;background:rgba(10,35,29,.94);color:#ffe08a;font-size:.72rem;font-weight:800;text-decoration:none;box-shadow:0 2px 8px #0006}
+    .mini-traffic-link:focus-visible,.transmitter-footer-links a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+    .transmitter-footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:10px 0 2px}
+    .transmitter-footer-links a{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border:1px solid #527766;border-radius:8px;background:#183b31;color:#ffe08a;font-size:.78rem;font-weight:800;text-decoration:none}
     .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     .stat{padding:10px}
     #logoutBtn{margin-top:16px}
@@ -70,9 +74,9 @@
       .tracking-icon-btn{height:62px}
       .tracking-icon-btn svg{width:29px;height:29px}
       #miniMap{height:230px}
-      .mini-map-street{top:7px;right:7px;padding:6px 8px;width:min(205px,68%)}
-      .mini-map-street span{font-size:.64rem}
-      .mini-map-street strong{font-size:.88rem}
+      .mini-map-street{top:6px;right:6px;padding:5px 7px;width:min(180px,62%)}
+      .mini-map-street span{font-size:.58rem}
+      .mini-map-street strong{font-size:.8rem}
       .stats{gap:7px}
       .stat{padding:8px}
       .stat b{font-size:.9rem}
@@ -99,9 +103,9 @@
     .tracking-icon-btn svg{width:29px;height:29px}
     #miniMap{height:clamp(165px,25vh,215px);min-height:160px;border-radius:10px}
     .mini-map-wrap{margin-bottom:9px}
-    .mini-map-street{top:7px;right:7px;width:min(205px,68%);padding:6px 8px}
-    .mini-map-street span{font-size:.64rem}
-    .mini-map-street strong{font-size:.88rem}
+    .mini-map-street{top:6px;right:6px;width:min(180px,62%);padding:5px 7px}
+    .mini-map-street span{font-size:.58rem}
+    .mini-map-street strong{font-size:.8rem}
     .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
     .stat{padding:7px 8px;border-radius:7px}
     .stat .small{font-size:.7rem;line-height:1.25}
@@ -171,6 +175,7 @@
     <div class="mini-map-wrap">
       <div id="miniMap" role="application" aria-label="Map showing Santa's current GPS location"></div>
       <div id="miniMapStreetCard" class="mini-map-street" aria-live="polite" style="display:none"><span>CURRENT STREET</span><strong id="miniMapStreet">Waiting for live GPS location…</strong></div>
+      <a class="mini-traffic-link" href="https://511la.org/" target="_blank" rel="noopener noreferrer" aria-label="Open Louisiana 511 live traffic map">🚦 Live Traffic · 511LA ↗</a>
     </div>
     <div class="stats">
       <div class="stat"><span class="small">GPS status</span><b id="gpsState">Not started</b></div>
@@ -186,7 +191,10 @@
     <div id="screenState" class="screen-status">Screen keep-awake: not active</div>
   </div>
   <div id="message" role="status">Sign in with the Firebase account authorized for Santa tracking.</div>
-  
+  <nav class="transmitter-footer-links" aria-label="Santa Tracker links">
+    <a href="index.html">🎅 Public Santa Tracker ↗</a>
+    <a href="admin.html">⚙ Santa Admin Control ↗</a>
+  </nav>
 </section>
 <script src="https://unpkg.com/nosleep.js@0.12.0/dist/NoSleep.min.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script><script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>

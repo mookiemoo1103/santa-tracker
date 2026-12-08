@@ -121,6 +121,7 @@
   function updateHealth(){
     if(!trackingRequested){$('healthState').textContent='Stopped';return;}
     const now=Date.now(), gpsAge=lastGpsFixAt?now-lastGpsFixAt:Infinity, sendAge=lastFirebaseSuccessAt?now-lastFirebaseSuccessAt:Infinity;
+    if(lastGpsFixAt&&gpsAge<=45000&&sendAge>30000)recordInterruption('Firebase uploads have been delayed or interrupted.',lastFirebaseSuccessAt||now);
     if(document.visibilityState==='visible'&&!gpsRetryTimer&&((lastGpsFixAt&&gpsAge>45000)||(!lastGpsFixAt&&gpsStartedAt&&now-gpsStartedAt>45000))){
       if(lastGpsFixAt)recordInterruption('GPS updates stopped arriving.',lastGpsFixAt);
       scheduleGpsRestart('No GPS fix has arrived recently.');

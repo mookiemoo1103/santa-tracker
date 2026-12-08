@@ -85,8 +85,8 @@
     .map-snow span{position:absolute;display:block;top:-24px;left:var(--snow-left);color:#bfe8ff;font-size:var(--snow-size);line-height:1;opacity:0;-webkit-text-stroke:.65px rgba(10,35,65,.95);text-shadow:0 2px 3px rgba(0,0,0,.95),0 0 5px rgba(30,90,130,.9),0 0 8px rgba(185,230,255,.65);animation:snow-fall var(--snow-duration) linear var(--snow-delay) infinite;will-change:transform,opacity}
     @keyframes snow-fall{0%{transform:translate3d(0,-30px,0) rotate(0deg);opacity:0}8%{opacity:1}88%{opacity:.95}100%{transform:translate3d(var(--snow-drift),calc(85vh + 80px),0) rotate(360deg);opacity:0}}
     .santa-head-marker{background:transparent;border:0;overflow:visible}
-    .santa-magical{position:relative;width:76px;height:76px;overflow:visible;animation:none;transform:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
-    .santa-magical img{position:absolute;z-index:2;left:0;top:0;width:76px;height:76px;object-fit:contain;overflow:visible;animation:none;transform:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+    .santa-magical{position:relative;width:68px;height:68px;overflow:visible;animation:none;transform:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+    .santa-magical img{position:absolute;z-index:2;left:0;top:0;width:68px;height:68px;object-fit:contain;overflow:visible;animation:none;transform:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));border-radius:50%;-webkit-mask-image:radial-gradient(circle,#000 99.55%,transparent 99.85%);mask-image:radial-gradient(circle,#000 99.55%,transparent 99.85%)}
     .santa-sparkle{position:absolute;color:#ffe58a;font-size:15px;line-height:1;text-shadow:0 0 5px #fff,0 0 12px #ffd34f;pointer-events:none;animation:twinkle 1.4s ease-in-out infinite}
     .sparkle-one{left:0;top:10px}.sparkle-two{right:0;top:0;font-size:13px;animation-delay:.45s}.sparkle-three{right:5px;bottom:5px;font-size:11px;animation-delay:.85s}
     @keyframes santa-wave{0%,100%{transform:rotate(-3deg) translateY(0)}25%{transform:rotate(4deg) translateY(-2px)}50%{transform:rotate(-2deg) translateY(0)}75%{transform:rotate(3deg) translateY(-1px)}}
@@ -118,7 +118,7 @@
       <span class="legend-item"><i class="legend-completed-route"></i> Completed Route</span>
       
       
-      <span class="legend-item"><i class="legend-santa" aria-hidden="true"><img alt="Live Santa" src="https://mookiemoo1103.github.io/santa-tracker/live-santa-supplied.webp?v=1" style="width:32px;height:32px;object-fit:contain"></i> Live Santa</span><span class="legend-item"><i class="legend-santa" aria-hidden="true"><img alt="Santa Visit" src="https://mookiemoo1103.github.io/santa-tracker/santa-visit-supplied.webp?v=2" style="width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))"></i> Santa Visit</span>
+      <span class="legend-item"><i class="legend-santa" aria-hidden="true"><img alt="Live Santa" src="https://mookiemoo1103.github.io/santa-tracker/live-santa-supplied.webp?v=1" style="width:32px;height:32px;object-fit:contain;border-radius:50%;-webkit-mask-image:radial-gradient(circle,#000 99.55%,transparent 99.85%);mask-image:radial-gradient(circle,#000 99.55%,transparent 99.85%)"></i> Live Santa</span><span class="legend-item"><i class="legend-santa" aria-hidden="true"><img alt="Santa Visit" src="https://mookiemoo1103.github.io/santa-tracker/santa-visit-supplied.webp?v=2" style="width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))"></i> Santa Visit</span>
       <span class="legend-item"><i class="legend-camera">📷</i> Santa Photo (Click)</span>
     </div>
     <section class="statusbar map-status-card" aria-live="polite">
@@ -164,7 +164,7 @@
     attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   }).addTo(map);
   // Simple, friendly Santa portrait marker — Santa only, no sleigh or reindeer.
-  const santaIcon = L.divIcon({className:'santa-head-marker',html:'<div class="santa-magical"><img alt="Live Santa" src="https://mookiemoo1103.github.io/santa-tracker/live-santa-supplied.webp?v=1"></div>',iconSize:[76,76],iconAnchor:[38,38]});
+  const santaIcon = L.divIcon({className:'santa-head-marker',html:'<div class="santa-magical"><img alt="Live Santa" src="https://mookiemoo1103.github.io/santa-tracker/live-santa-supplied.webp?v=1"></div>',iconSize:[68,68],iconAnchor:[34,34]});
   const mapSnow = document.getElementById('mapSnow');
   const snowFlakes = mapSnow ? Array.from(mapSnow.children) : [];
   snowFlakes.forEach((flake,i)=>{

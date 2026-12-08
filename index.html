@@ -91,7 +91,7 @@
     .santa-radar-marker .radar-ring:nth-child(3){animation-delay:1.6s}
     .santa-radar-marker .radar-core{position:relative;z-index:2;width:22px;height:22px;border-radius:50%;background:#f01820;border:3px solid #fff;box-shadow:0 0 0 2px rgba(120,0,0,.8),0 0 12px rgba(255,0,0,.95),0 2px 5px rgba(0,0,0,.7)}
     @keyframes santa-radar-ping{0%{transform:scale(.8);opacity:.95}75%{opacity:.25}100%{transform:scale(3.5);opacity:0}}
-    @media(prefers-reduced-motion:reduce){.santa-radar-marker .radar-ring{animation:none;opacity:.35;transform:scale(2.1)}}
+    .santa-radar-marker .radar-ring{animation-name:santa-radar-ping!important;animation-duration:2.4s!important;animation-timing-function:ease-out!important;animation-iteration-count:infinite!important;animation-play-state:running!important;will-change:transform,opacity;transform-origin:center center}
     .santa-sparkle{position:absolute;color:#ffe58a;font-size:15px;line-height:1;text-shadow:0 0 5px #fff,0 0 12px #ffd34f;pointer-events:none;animation:twinkle 1.4s ease-in-out infinite}
     .sparkle-one{left:0;top:10px}.sparkle-two{right:0;top:0;font-size:13px;animation-delay:.45s}.sparkle-three{right:5px;bottom:5px;font-size:11px;animation-delay:.85s}
     @keyframes santa-wave{0%,100%{transform:rotate(-3deg) translateY(0)}25%{transform:rotate(4deg) translateY(-2px)}50%{transform:rotate(-2deg) translateY(0)}75%{transform:rotate(3deg) translateY(-1px)}}

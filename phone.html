@@ -32,8 +32,8 @@
     .tracking-controls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
     .tracking-icon-btn{width:100%;height:72px;margin:0;padding:0;display:grid;place-items:center;background:rgba(34,180,91,.08);border:2px solid rgba(54,210,113,.48);border-radius:12px;color:#36d273;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease}
     .tracking-icon-btn.stop{background:rgba(220,54,64,.08);border-color:rgba(239,72,80,.48);color:#ff555d}
-    .tracking-icon-btn.active-start{background:rgba(40,205,103,.2);border-color:#35df79;box-shadow:0 0 0 2px rgba(53,223,121,.17),0 0 22px rgba(53,223,121,.24);color:#48f18a}
-    .tracking-icon-btn.active-stop{background:rgba(230,45,55,.2);border-color:#ff4b54;box-shadow:0 0 0 2px rgba(255,75,84,.16),0 0 22px rgba(255,75,84,.22);color:#ff555d}
+    .tracking-icon-btn.active-start{background:linear-gradient(135deg,rgba(20,125,64,.62),rgba(27,190,91,.42));border:4px solid #42ff91;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 0 0 3px rgba(53,223,121,.28),0 0 30px rgba(53,255,130,.55);color:#75ffad;transform:scale(1.012)}
+    .tracking-icon-btn.active-stop{background:linear-gradient(135deg,rgba(150,24,34,.62),rgba(220,42,52,.4));border:4px solid #ff4652;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 0 0 3px rgba(255,75,84,.25),0 0 30px rgba(255,55,65,.5);color:#ff6871;transform:scale(1.012)}
     .tracking-icon-btn:disabled{opacity:1;cursor:default}
     .tracking-icon-btn svg{width:34px;height:34px;display:block}
     .tracking-icon-btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
@@ -98,7 +98,7 @@
     </div>
     <div class="mini-map-wrap">
       <div id="miniMap" role="application" aria-label="Map showing Santa's current GPS location"></div>
-      <div class="mini-map-street" aria-live="polite"><span>CURRENT STREET</span><strong id="miniMapStreet">Waiting for live GPS location…</strong></div>
+      <div id="miniMapStreetCard" class="mini-map-street" aria-live="polite" style="display:none"><span>CURRENT STREET</span><strong id="miniMapStreet">Waiting for live GPS location…</strong></div>
     </div>
     <div class="stats">
       <div class="stat"><span class="small">GPS status</span><b id="gpsState">Not started</b></div>
@@ -116,7 +116,7 @@
   <div id="message" role="status">Sign in with the Firebase account authorized for Santa tracking.</div>
   <p class="small">While tracking, this page will ask your browser to keep the screen awake so automatic screen timeout is less likely to interrupt GPS. This cannot prevent a manual screen lock or guarantee background tracking; the browser or operating system may still pause location updates. For best results, keep this page visible, leave the phone plugged in, and disable battery-saving restrictions for your browser. Location access requires HTTPS and your permission.</p>
 </section>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script><script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
+<script src="https://unpkg.com/nosleep.js@0.12.0/dist/NoSleep.min.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script><script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -125,7 +125,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   let auth, db, watchId = null, lastHistoryAt = 0, lastHistoryPosition = null, miniMap = null, miniSantaMarker = null, miniMapCentered = false, miniStreetTimer = null, miniStreetBusy = false, miniStreetLastAt = 0, miniStreetLastPosition = null;
-  let wakeLock = null, trackingRequested = false;
+  let wakeLock = null, noSleep = null, noSleepEnabled = false, trackingRequested = false;
   let lastGpsFixAt = 0, lastFirebaseSuccessAt = 0, firebaseConnected = false, healthTimer = null, connectionRef = null, connectionHandler = null;
   let gpsRetryTimer = null, gpsRetryDelay = 5000, gpsWatchGeneration = 0, gpsStartedAt = 0;
   let interruptionPending = false;
@@ -158,20 +158,21 @@
     if(miniMap||!window.L||typeof L.maplibreGL!=='function')return;
     miniMap=L.map('miniMap',{scrollWheelZoom:true,zoomControl:true,attributionControl:true}).setView([30.376,-89.748],10);
     L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',maxZoom:22,attribution:'© OpenFreeMap © OpenMapTiles © OpenStreetMap contributors'}).addTo(miniMap);
-    const icon=L.divIcon({className:'santa-head-marker',html:'<div class="santa-radar-marker" aria-label="Santa live GPS location"><span class="radar-ring"></span><span class="radar-ring"></span><span class="radar-ring"></span><span class="radar-core"></span></div>',iconSize:[90,90],iconAnchor:[45,45]});
-    miniSantaMarker=L.marker([30.376,-89.748],{icon,keyboard:false,interactive:false,zIndexOffset:10000}).addTo(miniMap);
     setTimeout(()=>miniMap.invalidateSize(),150);
   }
   function updateMiniMap(current){
-    if(!miniMap||!current)return;
-    const lat=Number(current.lat),lng=Number(current.lng);
-    if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat < -90||lat > 90||lng < -180||lng > 180)return;
-    const updatedAt=Number(current.updatedAt??current.timestamp),age=Date.now()-updatedAt;
-    const live=current.status!=='stopped'&&Number.isFinite(updatedAt)&&age>=-30000&&age<120000;
-    if(miniSantaMarker)miniSantaMarker.setLatLng([lat,lng]);
+    if(!miniMap)return;
+    const lat=Number(current&&current.lat),lng=Number(current&&current.lng);
+    const valid=!!current&&Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180;
+    const updatedAt=Number(current&&(current.updatedAt??current.timestamp)),age=Date.now()-updatedAt;
+    const live=valid&&current.status!=='stopped'&&Number.isFinite(updatedAt)&&age>=-30000&&age<120000;
+    const streetCard=$('miniMapStreetCard');if(streetCard)streetCard.style.display=live?'flex':'none';
+    if(!live){if(miniSantaMarker){miniMap.removeLayer(miniSantaMarker);miniSantaMarker=null;}miniMapCentered=false;$('miniMapStreet').textContent='Waiting for live GPS location…';return;}
+    if(!miniSantaMarker){const icon=L.divIcon({className:'santa-head-marker',html:'<div class="santa-radar-marker" aria-label="Santa live GPS location"><span class="radar-ring"></span><span class="radar-ring"></span><span class="radar-ring"></span><span class="radar-core"></span></div>',iconSize:[90,90],iconAnchor:[45,45]});miniSantaMarker=L.marker([lat,lng],{icon,keyboard:false,interactive:false,zIndexOffset:10000}).addTo(miniMap);}
+    else miniSantaMarker.setLatLng([lat,lng]);
     if(!miniMapCentered){miniMap.setView([lat,lng],15,{animate:false});miniMapCentered=true;}
-    else if(live)miniMap.panTo([lat,lng],{animate:true,duration:.55});
-    if(live)updateMiniStreet(lat,lng);
+    else miniMap.panTo([lat,lng],{animate:true,duration:.55});
+    updateMiniStreet(lat,lng);
   }
   function miniDistance(a,b,c,d){
     const rad=x=>x*Math.PI/180,dl=rad(c-a),dn=rad(d-b),x=Math.sin(dl/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dn/2)**2;
@@ -207,24 +208,29 @@
     $('gpsState').textContent=active?'Active':'Stopped';
   }
   async function requestScreenWakeLock(){
-    if(!('wakeLock' in navigator)){ $('screenState').textContent='Screen keep-awake: not supported by this browser'; return false; }
-    if(document.visibilityState!=='visible'){ $('screenState').textContent='Screen keep-awake: page must be visible'; return false; }
-    try{
-      const lock=await navigator.wakeLock.request('screen');
-      wakeLock=lock;
-      $('screenState').textContent='Screen keep-awake: active';
-      lock.addEventListener('release',()=>{
-        if(wakeLock===lock) wakeLock=null;
-        $('screenState').textContent=document.visibilityState==='visible'?'Screen keep-awake: released by device':'Screen keep-awake: page in background';
-      });
-      return true;
-    }catch(e){
-      $('screenState').textContent='Screen keep-awake: unavailable ('+e.name+')';
-      return false;
+    if(document.visibilityState!=='visible'){$('screenState').textContent='Screen keep-awake: page must be visible';return false;}
+    // NoSleep is enabled first while the Start button still carries a user gesture;
+    // it provides a video-based fallback for browsers without the Screen Wake Lock API.
+    if(!noSleep&&typeof window.NoSleep==='function')noSleep=new NoSleep();
+    if(noSleep&&!noSleepEnabled){try{noSleep.enable();noSleepEnabled=true;}catch(e){noSleepEnabled=false;}}
+    if('wakeLock' in navigator){
+      try{
+        if(wakeLock&&!wakeLock.released){$('screenState').textContent='Screen keep-awake: active';return true;}
+        const lock=await navigator.wakeLock.request('screen');wakeLock=lock;
+        $('screenState').textContent='Screen keep-awake: active';
+        lock.addEventListener('release',()=>{if(wakeLock===lock)wakeLock=null;if(trackingRequested&&document.visibilityState==='visible')$('screenState').textContent=noSleepEnabled?'Screen keep-awake: fallback active':'Screen keep-awake: reacquiring…';});
+        return true;
+      }catch(e){
+        if(noSleepEnabled){$('screenState').textContent='Screen keep-awake: fallback active';return true;}
+        $('screenState').textContent='Screen keep-awake: unavailable ('+e.name+')';return false;
+      }
     }
+    if(noSleepEnabled){$('screenState').textContent='Screen keep-awake: fallback active';return true;}
+    $('screenState').textContent='Screen keep-awake: unavailable in this browser';return false;
   }
   async function releaseScreenWakeLock(){
     if(wakeLock){const lock=wakeLock;wakeLock=null;try{await lock.release();}catch(e){}}
+    if(noSleep&&noSleepEnabled){try{noSleep.disable();}catch(e){}noSleepEnabled=false;}
     $('screenState').textContent='Screen keep-awake: off';
   }
   document.addEventListener('visibilitychange',()=>{

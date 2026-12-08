@@ -175,7 +175,7 @@
   function updateSantaRadarScale(){
     const radar=santaMarker&&santaMarker.getElement()&&santaMarker.getElement().querySelector('.santa-radar-marker');
     if(!radar)return;
-    const scale=Math.min(1.2,Math.max(1,1+(map.getZoom()-12)*0.028));
+    const scale=Math.min(1.5,Math.max(1,1+(map.getZoom()-12)*0.07));
     radar.style.transform='scale('+scale.toFixed(3)+')';
   }
   map.on('zoomend',updateSantaRadarScale);

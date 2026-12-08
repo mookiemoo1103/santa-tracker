@@ -124,7 +124,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  let auth, db, watchId = null, lastHistoryAt = 0, lastHistoryPosition = null, miniMap = null, miniSantaMarker = null, miniMapCentered = false, miniStreetTimer = null, miniStreetBusy = false, miniStreetLastAt = 0, miniStreetLastPosition = null;
+  let auth, db, watchId = null, lastHistoryAt = 0, lastHistoryPosition = null, miniMap = null, miniSantaMarker = null, miniMapCentered = false, miniStreetTimer = null, miniStreetBusy = false, miniStreetLastAt = 0, miniStreetLastPosition = null, remoteTrackingEnabled = false;
   let wakeLock = null, noSleep = null, noSleepEnabled = false, trackingRequested = false;
   let lastGpsFixAt = 0, lastFirebaseSuccessAt = 0, firebaseConnected = false, healthTimer = null, connectionRef = null, connectionHandler = null;
   let gpsRetryTimer = null, gpsRetryDelay = 5000, gpsWatchGeneration = 0, gpsStartedAt = 0;
@@ -165,7 +165,7 @@
     const lat=Number(current&&current.lat),lng=Number(current&&current.lng);
     const valid=!!current&&Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180;
     const updatedAt=Number(current&&(current.updatedAt??current.timestamp)),age=Date.now()-updatedAt;
-    const live=valid&&current.status!=='stopped'&&Number.isFinite(updatedAt)&&age>=-30000&&age<120000;
+    const live=remoteTrackingEnabled&&valid&&current.status!=='stopped'&&Number.isFinite(updatedAt)&&age>=-30000&&age<120000;
     const streetCard=$('miniMapStreetCard');if(streetCard)streetCard.style.display=live?'flex':'none';
     if(!live){if(miniSantaMarker){miniMap.removeLayer(miniSantaMarker);miniSantaMarker=null;}miniMapCentered=false;$('miniMapStreet').textContent='Waiting for live GPS location…';return;}
     if(!miniSantaMarker){const icon=L.divIcon({className:'santa-head-marker',html:'<div class="santa-radar-marker" aria-label="Santa live GPS location"><span class="radar-ring"></span><span class="radar-ring"></span><span class="radar-ring"></span><span class="radar-core"></span></div>',iconSize:[90,90],iconAnchor:[45,45]});miniSantaMarker=L.marker([lat,lng],{icon,keyboard:false,interactive:false,zIndexOffset:10000}).addTo(miniMap);}
@@ -212,7 +212,7 @@
     // NoSleep is enabled first while the Start button still carries a user gesture;
     // it provides a video-based fallback for browsers without the Screen Wake Lock API.
     if(!noSleep&&typeof window.NoSleep==='function')noSleep=new NoSleep();
-    if(noSleep&&!noSleepEnabled){try{noSleep.enable();noSleepEnabled=true;}catch(e){noSleepEnabled=false;}}
+    if(noSleep&&!noSleepEnabled){try{await noSleep.enable();noSleepEnabled=true;}catch(e){noSleepEnabled=false;}}
     if('wakeLock' in navigator){
       try{
         if(wakeLock&&!wakeLock.released){$('screenState').textContent='Screen keep-awake: active';return true;}
@@ -310,7 +310,7 @@
     if(user && !allowed){stopTrackingLocal();auth.signOut();message('This account is not authorized to transmit Santa’s location.');}
     else if(allowed){
       message('Authenticated. You can start tracking here or use the Admin Control page.');
-      controlListener=s=>{if(s.val()===true){if(watchId===null)startTracking();}else if(s.val()===false&&trackingRequested){stopTrackingLocal();message('Tracking was turned off from Admin Control.');}};
+      controlListener=s=>{remoteTrackingEnabled=s.val()===true;if(remoteTrackingEnabled){db.ref('santa/current').once('value').then(current=>updateMiniMap(current.val()));if(watchId===null)startTracking();}else{updateMiniMap(null);if(trackingRequested){stopTrackingLocal();message('Tracking was turned off from Admin Control.');}}};
       db.ref('santa/current').on('value',s=>updateMiniMap(s.val()));
       db.ref('santa/control/trackingEnabled').on('value',controlListener);
     } else {stopTrackingLocal();message('Sign in with the Firebase account authorized for Santa tracking.');}

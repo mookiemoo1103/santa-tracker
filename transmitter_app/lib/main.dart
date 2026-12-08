@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
@@ -207,13 +208,13 @@ class _TransmitterHomeState extends State<TransmitterHome> {
         cancelOnError: false,
       );
 
-      await _db.ref('santa/control/trackingEnabled').set(true);
       if (mounted) {
         setState(() {
           _tracking = true;
           _gpsStatus = 'Acquiring GPS…';
         });
       }
+      await _db.ref('santa/control/trackingEnabled').set(true);
       _setMessage(fromAdmin
           ? 'Admin Control requested tracking. Acquiring GPS…'
           : 'Background GPS started. Keep the persistent notification enabled.');
@@ -280,10 +281,10 @@ class _TransmitterHomeState extends State<TransmitterHome> {
     double rad(double x) => x * 3.141592653589793 / 180;
     final dLat = rad(lat2 - lat1);
     final dLon = rad(lon2 - lon1);
-    final a = (Math.sin(dLat / 2) * Math.sin(dLat / 2)) +
-        Math.cos(rad(lat1)) * Math.cos(rad(lat2)) *
-            Math.sin(dLon / 2) * Math.sin(dLon / 2);
-    return radius * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    final a = (math.sin(dLat / 2) * math.sin(dLat / 2)) +
+        math.cos(rad(lat1)) * math.cos(rad(lat2)) *
+            math.sin(dLon / 2) * math.sin(dLon / 2);
+    return radius * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
   }
 
   Future<void> _stopTracking({bool writeStopped = true}) async {
@@ -408,12 +409,4 @@ class _TransmitterHomeState extends State<TransmitterHome> {
           Flexible(child: Text(value, textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.bold))),
         ],
       );
-}
-
-// Small math helpers kept local to avoid another package dependency.
-class Math {
-  static double sin(double x) => _sin(x);
-  static double cos(double x) => _cos(x);
-  static double atan2(double y, double x) => _atan2(y, x);
-  static double sqrt(double x) => _sqrt(x);
 }

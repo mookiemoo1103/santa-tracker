@@ -116,7 +116,8 @@
     .christmas-countdown .countdown-word{font-size:clamp(14px,1.2vw,18px);color:#fff}
     .christmas-countdown .countdown-footer{font-size:9px;color:#c8dfcf;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
     .countdown-photo-link{position:absolute;top:102px;right:16px;width:300px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 10px;border:1px solid #e0bd67;border-radius:8px;background:linear-gradient(180deg,#b82b34,#821820);color:#fff;text-decoration:none;text-align:center;font-size:13px;font-weight:900;line-height:1.2;box-shadow:0 2px 5px #0006;white-space:nowrap}
-    .countdown-photo-link:hover{filter:brightness(1.12)}
+    .countdown-photo-link{cursor:pointer;font-family:inherit}.countdown-photo-link:hover{filter:brightness(1.12)}
+    #photoSubmitDetails{scroll-margin-top:18px}
     .countdown-photo-link:focus-visible{outline:3px solid #ffe18c;outline-offset:2px}
     @media(min-width:761px){
       /* Let scheduled time/location buttons use the area reserved beside the countdown plaque. */
@@ -314,7 +315,7 @@
   </div>
 </header>
 <main>
-  <section class="schedule-panel" aria-label="Scheduled Santa routes or visits"><div class="christmas-countdown" role="status" aria-live="off" aria-label="Countdown to Christmas in Central Time"><div class="countdown-kicker">✦ Countdown to Christmas ✦</div><div class="countdown-days"><span class="countdown-number" id="christmasDays">17</span><span class="countdown-word" id="christmasDaysLabel">DAYS LEFT</span></div><div class="countdown-footer">Christmas Day · December 25</div></div><a class="countdown-photo-link" href="#photoSubmitDetails" onclick="event.preventDefault();const d=document.getElementById('photoSubmitDetails');d.open=true;requestAnimationFrame(()=>d.scrollIntoView({behavior:'smooth',block:'start'}));">🎅 Submit Your Photos of Santa!</a><h2><span class="schedule-tree-icon">🎄</span> SANTA'S SCHEDULED ROUTES OR VISITS</h2><p class="schedule-hint">Click date, then location for additional details.</p><div id="plannedDates" class="date-chips" aria-label="Dates with scheduled routes"></div><div id="plannedRouteChoices" class="route-choices" aria-live="polite"></div><p class="schedule-note" id="plannedNote">Dates with scheduled Santa routes or visits will appear here. Select a date to see scheduled times and locations.</p></section>
+  <section class="schedule-panel" aria-label="Scheduled Santa routes or visits"><div class="christmas-countdown" role="status" aria-live="off" aria-label="Countdown to Christmas in Central Time"><div class="countdown-kicker">✦ Countdown to Christmas ✦</div><div class="countdown-days"><span class="countdown-number" id="christmasDays">17</span><span class="countdown-word" id="christmasDaysLabel">DAYS LEFT</span></div><div class="countdown-footer">Christmas Day · December 25</div></div><a class="countdown-photo-link" id="photoSubmitJump" href="#photoSubmitDetails">🎅 Submit Your Photos of Santa!</a><h2><span class="schedule-tree-icon">🎄</span> SANTA'S SCHEDULED ROUTES OR VISITS</h2><p class="schedule-hint">Click date, then location for additional details.</p><div id="plannedDates" class="date-chips" aria-label="Dates with scheduled routes"></div><div id="plannedRouteChoices" class="route-choices" aria-live="polite"></div><p class="schedule-note" id="plannedNote">Dates with scheduled Santa routes or visits will appear here. Select a date to see scheduled times and locations.</p></section>
   <div class="map-wrap">
     <div id="map" role="application" aria-label="Live map showing Santa's current location and traveled route"></div>
     
@@ -364,6 +365,18 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script><link href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css" rel="stylesheet"><script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script><script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script><script src="https://unpkg.com/leaflet-polylinedecorator@1.6.0/dist/leaflet.polylineDecorator.js"></script>
 <script>
 (() => {
+  const photoSubmitJump=document.getElementById('photoSubmitJump');
+  photoSubmitJump?.addEventListener('click',event=>{
+    event.preventDefault();
+    const details=document.getElementById('photoSubmitDetails');
+    if(!details)return;
+    details.open=true;
+    history.replaceState(null,'','#photoSubmitDetails');
+    window.setTimeout(()=>{
+      details.scrollIntoView({behavior:'smooth',block:'start'});
+      details.focus({preventScroll:true});
+    },80);
+  });
   const map = L.map('map', {scrollWheelZoom:true}).setView([30.376, -89.748], 10);
   // OpenFreeMap Positron vector basemap; free public style with no API key.
   L.maplibreGL({

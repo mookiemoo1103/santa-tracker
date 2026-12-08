@@ -80,6 +80,67 @@
       *,*::before,*::after{transition:none!important}
     }
 
+
+    /* Compact transmitter dashboard: phone-first and comfortable in tablet split view */
+    body{padding:8px;min-height:100svh;min-height:100dvh;display:flex;align-items:flex-start;justify-content:center}
+    .card{width:min(100%,540px);max-width:540px;margin:0 auto;padding:14px;border-radius:14px}
+    .brand{margin-bottom:5px;font-size:.66rem}
+    h1{font-size:clamp(1.22rem,3.6vw,1.55rem);line-height:1.2;margin-bottom:3px}
+    .hint{font-size:.86rem;margin:0 0 10px}
+    .tracking-controls{gap:9px;margin:9px 0}
+    .tracking-icon-btn{height:56px;border-radius:10px}
+    .tracking-icon-btn svg{width:29px;height:29px}
+    #miniMap{height:clamp(145px,22vh,190px);min-height:145px;border-radius:10px}
+    .mini-map-wrap{margin-bottom:9px}
+    .mini-map-street{top:7px;right:7px;width:min(205px,68%);padding:6px 8px}
+    .mini-map-street span{font-size:.64rem}
+    .mini-map-street strong{font-size:.88rem}
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+    .stat{padding:7px 8px;border-radius:7px}
+    .stat .small{font-size:.7rem;line-height:1.25}
+    .stat b{font-size:.86rem;line-height:1.25}
+    #logoutBtn{margin-top:9px;padding:9px 12px;font-size:.88rem}
+    .screen-status{font-size:.72rem;margin:6px 0}
+    #message{padding:8px 10px;margin:8px 0;min-height:0;font-size:.8rem}
+    #trackerPanel>.small{font-size:.7rem;line-height:1.35;margin:7px 0 0}
+    #loginPanel label{margin:8px 0 4px}
+    #loginPanel input{padding:10px}
+    #loginPanel button{padding:10px;margin-top:8px}
+    @media(min-width:700px){
+      body{padding:10px}
+      .card{width:min(100%,540px);padding:15px}
+      #miniMap{height:190px;min-height:170px}
+      .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+    @media(max-width:420px){
+      body{padding:5px}
+      .card{padding:10px;border-radius:11px}
+      .tracking-controls{gap:7px;margin:7px 0}
+      .tracking-icon-btn{height:50px}
+      #miniMap{height:155px;min-height:140px}
+      .stats{gap:5px}
+      .stat{padding:6px 7px}
+      .stat .small{font-size:.66rem}
+      .stat b{font-size:.8rem}
+      #message{font-size:.76rem}
+    }
+    @media(max-height:700px) and (orientation:landscape){
+      body{padding:5px}
+      .card{max-width:500px;padding:9px}
+      .brand{display:none}
+      h1{font-size:1.18rem}
+      .hint{margin-bottom:6px}
+      .tracking-controls{margin:6px 0}
+      .tracking-icon-btn{height:44px}
+      #miniMap{height:125px;min-height:115px}
+      .mini-map-wrap{margin-bottom:6px}
+      .stat{padding:5px 7px}
+      #logoutBtn{margin-top:6px;padding:7px}
+      #message{margin:5px 0;padding:6px 8px}
+      #trackerPanel>.small{font-size:.65rem;line-height:1.25}
+    }
+    @media(prefers-reduced-motion:reduce){.tracking-icon-btn{transform:none!important}}
+
   </style>
 </head>
 <body>

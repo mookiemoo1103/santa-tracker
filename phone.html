@@ -300,6 +300,7 @@
     if(controlListener){db.ref('santa/control/trackingEnabled').off('value',controlListener);controlListener=null;}
     $('loginPanel').classList.toggle('hidden',!!allowed);
     $('trackerPanel').classList.toggle('hidden',!allowed);
+    if(allowed&&miniMap)setTimeout(()=>miniMap.invalidateSize(),220);
     if(user && !allowed){stopTrackingLocal();auth.signOut();message('This account is not authorized to transmit Santa’s location.');}
     else if(allowed){
       message('Authenticated. You can start tracking here or use the Admin Control page.');

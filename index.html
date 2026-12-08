@@ -167,6 +167,7 @@
   // OpenFreeMap Positron vector basemap; free public style with no API key.
   L.maplibreGL({
     style:'https://tiles.openfreemap.org/styles/positron',
+    maxZoom:22,
     attribution:'© <a href="https://openfreemap.org/">OpenFreeMap</a> © <a href="https://openmaptiles.org/">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   }).addTo(map);
   // Live GPS position marker: red center with white outline and expanding radar rings.
@@ -212,7 +213,7 @@
     previousSantaGps={lat,lng};
     applySantaDirectionIcon();
   }
-  const santaFollowZoom = 20;
+  const santaFollowZoom = 16;
   let santaInitialZoomSet = false;
   function followSanta(latlng){
     // Set the familiar starting zoom once; afterward let viewers zoom freely.

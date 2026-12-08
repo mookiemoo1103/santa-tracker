@@ -23,8 +23,7 @@
   <h1>🎅 Santa GPS Transmitter</h1>
   <p class="hint">Private location control panel</p>
   <div id="loginPanel">
-    <label for="email">Firebase account email</label><input id="email" type="email" autocomplete="username" placeholder="Email address">
-    <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+    <label for="password">Access password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter password">
     <button id="loginBtn">Sign in</button>
   </div>
   <div id="trackerPanel" class="hidden">
@@ -158,11 +157,17 @@
     connectionRef.on('value',connectionHandler);
   } catch(e) { message('Firebase setup error: '+e.message); return; }
   $('loginBtn').onclick = async () => {
-    const email=$('email').value.trim(), password=$('password').value;
-    if(!email || !password){message('Enter the tracking account email and password.');return;}
+    const password=$('password').value;
+    if(!password){message('Enter the access password.');return;}
     $('loginBtn').disabled=true;
-    try { await auth.signInWithEmailAndPassword(email,password); message('Signed in. You can start tracking.'); }
-    catch(e){message('Sign-in failed: '+e.message);}
+    try {
+      const response=await fetch('https://santa-tracker-auth.mitchellgeissler.workers.dev/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password})});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||'Authentication failed.');
+      await auth.signInWithCustomToken(result.token);
+      $('password').value='';
+      message('Signed in. You can start tracking.');
+    } catch(e){message('Sign-in failed: '+e.message);}
     finally{$('loginBtn').disabled=false;}
   };
   let controlListener=null;

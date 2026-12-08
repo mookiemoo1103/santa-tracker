@@ -344,10 +344,13 @@
   const santaFollowZoom = 16;
   let santaInitialZoomSet = false;
   function followSanta(latlng){
-    // Keep a selected scheduled route or visit in view until the selection is cleared.
-    if(typeof selectedPlanId!=='undefined'&&selectedPlanId)return;
-    // Set the familiar starting zoom once; afterward let viewers zoom freely.
-    if(!santaInitialZoomSet){map.setZoom(santaFollowZoom,{animate:true});santaInitialZoomSet=true;}
+    // On the first fresh GPS fix, center Santa and show nearby streets and neighborhoods.
+    if(!santaInitialZoomSet){
+      map.setView(latlng,santaFollowZoom,{animate:true});
+      santaInitialZoomSet=true;
+      return;
+    }
+    // Keep Santa centered as each new live GPS position arrives.
     map.panTo(latlng,{animate:true,duration:0.65});
   }
   const statusEl = document.getElementById('status');
@@ -444,6 +447,7 @@
     santaGpsLive=trackingOn;
     if(streetCardEl)streetCardEl.style.display=trackingOn?'flex':'none';
     if(!trackingOn){
+      santaInitialZoomSet=false;
       setMapEffects(false);
       if(santaMarker){map.removeLayer(santaMarker);santaMarker=null;}
       statusEl.textContent='Santa’s live location is currently unavailable.';

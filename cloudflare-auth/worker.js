@@ -1,6 +1,7 @@
 const ALLOWED_ORIGINS = new Set([
   "https://www.pearlriverfire.org",
-  "https://pearlriverfire.org"
+  "https://pearlriverfire.org",
+  "https://mookiemoo1103.github.io"
 ]);
 
 const FIREBASE_UID = "lJ7TrZpzC1Mh33jGtoq0lfDlMsr2";

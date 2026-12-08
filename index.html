@@ -235,6 +235,44 @@
     }
 
 
+    /* Paired photo actions sit together beside the countdown; the camera action shares the same form workflow. */
+    .schedule-panel>.countdown-photo-actions{
+      float:right;clear:right;position:relative!important;top:auto!important;right:auto!important;
+      display:flex;align-items:stretch;gap:7px;width:300px!important;max-width:42%;min-width:0;
+      margin:0 0 10px 16px!important;box-sizing:border-box;
+    }
+    .schedule-panel>.countdown-photo-actions>.countdown-photo-link,
+    .schedule-panel>.countdown-photo-actions>.countdown-photo-camera{
+      position:relative!important;top:auto!important;right:auto!important;float:none!important;
+      display:flex;flex:1 1 0;align-items:center;justify-content:center;gap:5px;
+      width:auto!important;min-width:0;max-width:none;min-height:42px;margin:0!important;
+      padding:7px 6px;box-sizing:border-box;border:1px solid #e0bd67;border-radius:8px;
+      color:#fff;text-decoration:none;text-align:center;font-family:inherit;
+      font-size:12px;font-weight:900;line-height:1.15;white-space:normal;
+      overflow-wrap:anywhere;cursor:pointer;box-shadow:0 2px 5px #0006;
+    }
+    .schedule-panel>.countdown-photo-actions>.countdown-photo-link{
+      background:linear-gradient(180deg,#b82b34,#821820);
+    }
+    .schedule-panel>.countdown-photo-actions>.countdown-photo-camera{
+      background:linear-gradient(180deg,#315f4d,#173b30);
+    }
+    .schedule-panel>.countdown-photo-actions>.countdown-photo-link:hover,
+    .schedule-panel>.countdown-photo-actions>.countdown-photo-camera:hover{filter:brightness(1.12)}
+    .schedule-panel>.countdown-photo-actions>.countdown-photo-link:focus-visible,
+    .schedule-panel>.countdown-photo-actions>.countdown-photo-camera:focus-visible{
+      outline:3px solid #ffe18c;outline-offset:2px;
+    }
+    @media(max-width:760px){
+      .schedule-panel>.countdown-photo-actions{
+        float:none;clear:both;position:relative!important;top:auto!important;right:auto!important;
+        width:100%!important;max-width:100%;margin:8px 0 12px!important;
+      }
+      .schedule-panel>.countdown-photo-actions>.countdown-photo-link,
+      .schedule-panel>.countdown-photo-actions>.countdown-photo-camera{
+        width:auto!important;max-width:none;min-height:44px;
+      }
+    }
     /* Let schedule content flow beside the countdown and photo button instead of pushing it down. */
     .schedule-panel{
       display:block!important;
@@ -315,7 +353,10 @@
   </div>
 </header>
 <main>
-  <section class="schedule-panel" aria-label="Scheduled Santa routes or visits"><div class="christmas-countdown" role="status" aria-live="off" aria-label="Countdown to Christmas in Central Time"><div class="countdown-kicker">✦ Countdown to Christmas ✦</div><div class="countdown-days"><span class="countdown-number" id="christmasDays">17</span><span class="countdown-word" id="christmasDaysLabel">DAYS LEFT</span></div><div class="countdown-footer">Christmas Day · December 25</div></div><a class="countdown-photo-link" id="photoSubmitJump" href="#photoSubmitDetails">🎅 Submit Your Photos of Santa!</a><h2><span class="schedule-tree-icon">🎄</span> SANTA'S SCHEDULED ROUTES OR VISITS</h2><p class="schedule-hint">Click date, then location for additional details.</p><div id="plannedDates" class="date-chips" aria-label="Dates with scheduled routes"></div><div id="plannedRouteChoices" class="route-choices" aria-live="polite"></div><p class="schedule-note" id="plannedNote">Dates with scheduled Santa routes or visits will appear here. Select a date to see scheduled times and locations.</p></section>
+  <section class="schedule-panel" aria-label="Scheduled Santa routes or visits"><div class="christmas-countdown" role="status" aria-live="off" aria-label="Countdown to Christmas in Central Time"><div class="countdown-kicker">✦ Countdown to Christmas ✦</div><div class="countdown-days"><span class="countdown-number" id="christmasDays">17</span><span class="countdown-word" id="christmasDaysLabel">DAYS LEFT</span></div><div class="countdown-footer">Christmas Day · December 25</div></div><div class="countdown-photo-actions" aria-label="Santa photo actions">
+      <a class="countdown-photo-link" id="photoSubmitJump" href="#photoSubmitDetails">🎅 Submit Photo(s)</a>
+      <button class="countdown-photo-camera" id="photoCameraJump" type="button"><span aria-hidden="true">📷</span> Snap a photo</button>
+    </div><h2><span class="schedule-tree-icon">🎄</span> SANTA'S SCHEDULED ROUTES OR VISITS</h2><p class="schedule-hint">Click date, then location for additional details.</p><div id="plannedDates" class="date-chips" aria-label="Dates with scheduled routes"></div><div id="plannedRouteChoices" class="route-choices" aria-live="polite"></div><p class="schedule-note" id="plannedNote">Dates with scheduled Santa routes or visits will appear here. Select a date to see scheduled times and locations.</p></section>
   <div class="map-wrap">
     <div id="map" role="application" aria-label="Live map showing Santa's current location and traveled route"></div>
     
@@ -684,12 +725,16 @@
       return true;
     }
     document.getElementById('photoTakePicture').addEventListener('click',()=>photoCameraInput.click());
+    document.getElementById('photoCameraJump').addEventListener('click',()=>photoCameraInput.click());
     photoFileInput.addEventListener('change',()=>{if(!setSelectedPhotoFiles(photoFileInput.files))photoFileInput.value='';});
     photoCameraInput.addEventListener('change',()=>{
       if(!photoCameraInput.files||!photoCameraInput.files.length)return;
       const combined=[...Array.from(photoFileInput.files),...Array.from(photoCameraInput.files)];
       if(!setSelectedPhotoFiles(combined))photoSelectionStatus.textContent='You can submit up to 5 photos total. Remove some selected photos before taking another.';
       photoCameraInput.value='';
+      const details=document.getElementById('photoSubmitDetails');
+      details.open=true;
+      window.setTimeout(()=>details.scrollIntoView({behavior:'smooth',block:'start'}),100);
     });
     document.getElementById('photoSubmissionForm').addEventListener('submit',async e=>{
       e.preventDefault();

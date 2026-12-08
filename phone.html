@@ -47,8 +47,7 @@
     .mini-map-street{position:absolute;z-index:800;top:7px;right:7px;width:min(195px,54%);padding:6px 8px;display:flex;flex-direction:column;gap:2px;background:rgba(10,35,29,.95);backdrop-filter:blur(5px);border:1px solid #a8843d;border-radius:9px;box-shadow:0 3px 12px #0008;pointer-events:none}
     .mini-map-street span{color:var(--gold);font-size:.62rem;font-weight:900;letter-spacing:.07em}
     .mini-map-street strong{font-size:.88rem;line-height:1.2;overflow-wrap:anywhere}
-    .mini-traffic-link{position:absolute;z-index:800;left:8px;bottom:8px;padding:6px 9px;border:1px solid #b58a3c;border-radius:8px;background:rgba(10,35,29,.94);color:#ffe08a;font-size:.72rem;font-weight:800;text-decoration:none;box-shadow:0 2px 8px #0006}
-    .mini-traffic-link:focus-visible,.transmitter-footer-links a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+    .transmitter-footer-links a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     .transmitter-footer-links{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:10px 0 2px}
     .transmitter-footer-links a{display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border:1px solid #527766;border-radius:8px;background:#183b31;color:#ffe08a;font-size:.78rem;font-weight:800;text-decoration:none}
     .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -175,7 +174,7 @@
     <div class="mini-map-wrap">
       <div id="miniMap" role="application" aria-label="Map showing Santa's current GPS location"></div>
       <div id="miniMapStreetCard" class="mini-map-street" aria-live="polite" style="display:none"><span>CURRENT STREET</span><strong id="miniMapStreet">Waiting for live GPS location…</strong></div>
-      <a class="mini-traffic-link" href="https://511la.org/" target="_blank" rel="noopener noreferrer" aria-label="Open Louisiana 511 live traffic map">🚦 Live Traffic · 511LA ↗</a>
+      
     </div>
     <div class="stats">
       <div class="stat"><span class="small">GPS status</span><b id="gpsState">Not started</b></div>

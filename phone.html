@@ -203,7 +203,7 @@
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  let auth, db, watchId = null, lastHistoryAt = 0, lastHistoryPosition = null, miniMap = null, miniSantaMarker = null, miniMapCentered = false, miniStreetTimer = null, miniStreetBusy = false, miniStreetLastAt = 0, miniStreetLastPosition = null, remoteTrackingEnabled = false;
+  let auth, db, watchId = null, lastHistoryAt = 0, lastHistoryPosition = null, miniMap = null, miniSantaMarker = null, miniMapCentered = false, miniStreetTimer = null, miniStreetBusy = false, miniStreetLastAt = 0, miniStreetLastPosition = null, miniStreetLookupLat = null, miniStreetLookupLng = null, remoteTrackingEnabled = false;
   let wakeLock = null, noSleep = null, noSleepEnabled = false, trackingRequested = false;
   let lastGpsFixAt = 0, lastFirebaseSuccessAt = 0, firebaseConnected = false, healthTimer = null, connectionRef = null, connectionHandler = null;
   let gpsRetryTimer = null, gpsRetryDelay = 5000, gpsWatchGeneration = 0, gpsStartedAt = 0;
@@ -261,10 +261,16 @@
     miniStreetLastPosition={lat,lng};
     if(miniStreetBusy)return;
     const now=Date.now();
-    if(miniStreetLastAt&&miniStreetLastPosition&&miniDistance(miniStreetLastPosition.lat,miniStreetLastPosition.lng,lat,lng)<25&&now-miniStreetLastAt<30000)return;
-    const wait=Math.max(0,12000-(now-miniStreetLastAt));
-    if(wait>0){if(miniStreetTimer)clearTimeout(miniStreetTimer);miniStreetTimer=setTimeout(()=>{miniStreetTimer=null;const p=miniStreetLastPosition;if(p)updateMiniStreet(p.lat,p.lng);},wait);return;}
-    const requested={lat,lng};miniStreetBusy=true;miniStreetLastAt=now;
+    if(miniStreetLookupLat!==null&&miniDistance(miniStreetLookupLat,miniStreetLookupLng,lat,lng)<12&&now-miniStreetLastAt<30000){miniStreetLastPosition=null;return;}
+    const wait=Math.max(0,5000-(now-miniStreetLastAt));
+    if(wait>0){
+      if(miniStreetTimer)clearTimeout(miniStreetTimer);
+      miniStreetTimer=setTimeout(()=>{miniStreetTimer=null;const p=miniStreetLastPosition;if(p)updateMiniStreet(p.lat,p.lng);},wait);
+      return;
+    }
+    const requested={lat,lng};
+    miniStreetLastPosition=null;
+    miniStreetBusy=true;miniStreetLastAt=now;miniStreetLookupLat=lat;miniStreetLookupLng=lng;
     try{
       const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lng)+'&zoom=18&addressdetails=1';
       const response=await fetch(url,{headers:{Accept:'application/json'}});
@@ -272,9 +278,21 @@
       const data=await response.json(),a=data.address||{};
       const road=a.road||a.residential||a.pedestrian||a.living_street||a.service||a.unclassified||a.tertiary||a.secondary||a.primary||a.footway||a.path;
       const latest=miniStreetLastPosition;
-      if(!latest||miniDistance(requested.lat,requested.lng,latest.lat,latest.lng)<25)$('miniMapStreet').textContent=road||data.name||'Street name unavailable at this location';
-    }catch(e){$('miniMapStreet').textContent='Street name temporarily unavailable';}
-    finally{miniStreetBusy=false;}
+      if(!latest||miniDistance(requested.lat,requested.lng,latest.lat,latest.lng)<12){
+        $('miniMapStreet').textContent=road||data.name||'Street name unavailable at this location';
+        miniStreetLastPosition=null;
+      }
+    }catch(e){
+      if(!miniStreetLastPosition)$('miniMapStreet').textContent='Street name temporarily unavailable';
+    }finally{
+      miniStreetBusy=false;
+      if(miniStreetLastPosition&&miniDistance(requested.lat,requested.lng,miniStreetLastPosition.lat,miniStreetLastPosition.lng)>=12){
+        const p=miniStreetLastPosition;
+        const delay=Math.max(0,5000-(Date.now()-miniStreetLastAt));
+        if(miniStreetTimer)clearTimeout(miniStreetTimer);
+        miniStreetTimer=setTimeout(()=>{miniStreetTimer=null;const latest=miniStreetLastPosition||p;updateMiniStreet(latest.lat,latest.lng);},delay);
+      }else if(miniStreetLastPosition){miniStreetLastPosition=null;}
+    }
   }
 
   const message = text => $('message').textContent = text;

@@ -405,8 +405,8 @@
     pendingStreetPosition={lat,lng};
     if(geocodeBusy)return;
     const now=Date.now();
-    if(lastGeocodeLat!==null && distanceMeters(lastGeocodeLat,lastGeocodeLng,lat,lng)<25 && now-lastGeocodeAt<30000)return;
-    const wait=Math.max(0,15000-(now-lastGeocodeAt));
+    if(lastGeocodeLat!==null && distanceMeters(lastGeocodeLat,lastGeocodeLng,lat,lng)<12 && now-lastGeocodeAt<30000)return;
+    const wait=Math.max(0,5000-(now-lastGeocodeAt));
     if(wait>0){
       if(streetRetryTimer)clearTimeout(streetRetryTimer);
       streetRetryTimer=setTimeout(()=>{streetRetryTimer=null;const p=pendingStreetPosition;if(p)updateStreet(p.lat,p.lng);},wait);
@@ -423,17 +423,20 @@
       const road=a.road||a.residential||a.pedestrian||a.living_street||a.service||a.unclassified||a.tertiary||a.secondary||a.primary||a.footway||a.path||a.highway;
       const name=road||data.name||'Street name unavailable at this location';
       const latest=pendingStreetPosition;
-      if(!latest||distanceMeters(requested.lat,requested.lng,latest.lat,latest.lng)<25)streetEl.textContent=name;
+      if(!latest||distanceMeters(requested.lat,requested.lng,latest.lat,latest.lng)<12){
+        streetEl.textContent=name;
+        pendingStreetPosition=null;
+      }
     }catch(e){
-      if(!pendingStreetPosition)streetEl.textContent='Street name temporarily unavailable';
+      if(!pendingStreetPosition&&!streetEl.textContent)streetEl.textContent='Street name temporarily unavailable';
     }finally{
       geocodeBusy=false;
-      if(pendingStreetPosition){
+      if(pendingStreetPosition&&distanceMeters(requested.lat,requested.lng,pendingStreetPosition.lat,pendingStreetPosition.lng)>=12){
         const p=pendingStreetPosition;
-        const delay=Math.max(0,15000-(Date.now()-lastGeocodeAt));
+        const delay=Math.max(0,5000-(Date.now()-lastGeocodeAt));
         if(streetRetryTimer)clearTimeout(streetRetryTimer);
-        streetRetryTimer=setTimeout(()=>{streetRetryTimer=null;updateStreet(p.lat,p.lng);},delay);
-      }
+        streetRetryTimer=setTimeout(()=>{streetRetryTimer=null;const latest=pendingStreetPosition||p;updateStreet(latest.lat,latest.lng);},delay);
+      }else if(pendingStreetPosition){pendingStreetPosition=null;}
     }
   }
     function displayTime(value){ if(!value) return '—'; const d = new Date(value); return isNaN(d) ? '—' : d.toLocaleString(); }

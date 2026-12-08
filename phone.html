@@ -50,6 +50,12 @@
     .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     .stat{padding:10px}
     #logoutBtn{margin-top:16px}
+    #logoutBtn.logout-hold{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+    #logoutBtn.logout-hold::after{content:'';position:absolute;inset:0;background:rgba(255,198,75,.38);transform:scaleX(0);transform-origin:left center;pointer-events:none;z-index:1}
+    #logoutBtn.logout-hold.holding::after{animation:logout-hold-fill 5s linear forwards}
+    #logoutBtn.logout-hold.holding{border:3px solid #ffd36b;box-shadow:0 0 0 2px rgba(255,211,107,.22),0 0 18px rgba(255,190,65,.3)}
+    #logoutBtn.logout-hold>*{position:relative;z-index:2}
+    @keyframes logout-hold-fill{to{transform:scaleX(1)}}
     #message{margin:12px 0;overflow-wrap:anywhere}
     .screen-status{margin:8px 0}
     @media(min-width:700px){
@@ -176,7 +182,7 @@
       <div class="stat"><span class="small">Last interruption</span><b id="interruptionTime">—</b></div>
       <div class="stat"><span class="small">Last recovery</span><b id="recoveryTime">—</b></div>
     </div>
-    <button id="logoutBtn" class="secondary">Sign out</button>
+    <button id="logoutBtn" class="secondary logout-hold" type="button" aria-label="Press and hold for 5 seconds to sign out" title="Press and hold for 5 seconds to sign out">Sign Out</button>
     <div id="screenState" class="screen-status">Screen keep-awake: not active</div>
   </div>
   <div id="message" role="status">Sign in with the Firebase account authorized for Santa tracking.</div>
@@ -512,7 +518,43 @@
     if((event.key===' '||event.key==='Enter')&&stopHoldPointer==='keyboard'&&stopHoldTimer!==null)cancelStopHold(true);
   });
   stopButton.addEventListener('blur',()=>{if(stopHoldTimer!==null)cancelStopHold(true);});
-  $('logoutBtn').onclick=async()=>{try{await db.ref('santa/control/trackingEnabled').set(false);}catch(e){}stopTrackingLocal();await auth.signOut();};
+    let logoutHoldTimer=null,logoutHoldPointer=null;
+  function cancelLogoutHold(showHint){
+    if(logoutHoldTimer!==null){clearTimeout(logoutHoldTimer);logoutHoldTimer=null;}
+    $('logoutBtn').classList.remove('holding');logoutHoldPointer=null;
+    if(showHint)message('Keep holding Sign Out for 5 seconds to sign out.');
+  }
+  async function confirmLogout(){
+    cancelLogoutHold(false);
+    $('logoutBtn').disabled=true;
+    message('Signing out…');
+    try{await db.ref('santa/control/trackingEnabled').set(false);}catch(e){}
+    stopTrackingLocal();
+    try{await auth.signOut();}catch(e){message('Could not sign out: '+e.message);$('logoutBtn').disabled=false;}
+  }
+  function beginLogoutHold(pointerId){
+    if($('logoutBtn').disabled||logoutHoldTimer!==null)return;
+    logoutHoldPointer=pointerId;$('logoutBtn').classList.add('holding');
+    message('Keep holding Sign Out for 5 seconds.');
+    logoutHoldTimer=setTimeout(()=>{logoutHoldTimer=null;confirmLogout();},5000);
+  }
+  const logoutButton=$('logoutBtn');
+  logoutButton.addEventListener('pointerdown',event=>{
+    if(event.pointerType==='mouse'&&event.button!==0)return;
+    event.preventDefault();beginLogoutHold(event.pointerId);
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(type=>logoutButton.addEventListener(type,event=>{
+    if(logoutHoldPointer===null||event.pointerId!==logoutHoldPointer)return;
+    if(logoutHoldTimer!==null)cancelLogoutHold(true);
+  }));
+  logoutButton.addEventListener('contextmenu',event=>event.preventDefault());
+  logoutButton.addEventListener('keydown',event=>{
+    if((event.key===' '||event.key==='Enter')&&!event.repeat){event.preventDefault();beginLogoutHold('keyboard');}
+  });
+  logoutButton.addEventListener('keyup',event=>{
+    if((event.key===' '||event.key==='Enter')&&logoutHoldPointer==='keyboard'&&logoutHoldTimer!==null)cancelLogoutHold(true);
+  });
+  logoutButton.addEventListener('blur',()=>{if(logoutHoldTimer!==null)cancelLogoutHold(true);});
   window.addEventListener('beforeunload',()=>{if(watchId!==null)navigator.geolocation.clearWatch(watchId);});
 })();
 </script>

@@ -118,6 +118,10 @@
     .countdown-photo-link{position:absolute;top:102px;right:16px;width:300px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 10px;border:1px solid #e0bd67;border-radius:8px;background:linear-gradient(180deg,#b82b34,#821820);color:#fff;text-decoration:none;text-align:center;font-size:13px;font-weight:900;line-height:1.2;box-shadow:0 2px 5px #0006;white-space:nowrap}
     .countdown-photo-link:hover{filter:brightness(1.12)}
     .countdown-photo-link:focus-visible{outline:3px solid #ffe18c;outline-offset:2px}
+    @media(min-width:761px){
+      /* Let scheduled time/location buttons use the area reserved beside the countdown plaque. */
+      .schedule-panel>.route-choices{width:calc(100% + 354px);box-sizing:border-box}
+    }
     @media(max-width:760px){
       .schedule-panel{padding-right:16px;padding-top:14px}
       .christmas-countdown{position:relative;top:auto;right:auto;width:100%;min-height:82px;margin:10px 0 12px}

@@ -317,12 +317,10 @@
   function drawRoute(latlngs){
     if(routeLine) map.removeLayer(routeLine);
     if(!latlngs.length){routeLine=null;return;}
-    // Completed GPS trail: candy-cane stripes with screen-spaced direction arrows.
+    // Completed GPS trail: candy-cane stripes only; direction arrows are reserved for scheduled routes.
     const whiteStripe=L.polyline(latlngs,{color:'#fffaf0',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:1.5});
     const redStripe=L.polyline(latlngs,{color:'#d43d35',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'16 16',dashOffset:'0',smoothFactor:1.5});
-    const completedLayers=[whiteStripe,redStripe];
-    if(L.polylineDecorator) completedLayers.push(L.polylineDecorator(whiteStripe,{patterns:[{offset:60,repeat:120,symbol:L.Symbol.arrowHead({pixelSize:8,polygon:false,pathOptions:{color:'#b51f28',weight:2.2,lineCap:'round',lineJoin:'round',opacity:1}})}]}));
-    routeLine=L.layerGroup(completedLayers).addTo(map);
+    routeLine=L.layerGroup([whiteStripe,redStripe]).addTo(map);
   }
   function updateRoute(history){
     const points=Object.values(history||{}).filter(p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&Number.isFinite(p.timestamp)).sort((a,b)=>a.timestamp-b.timestamp);

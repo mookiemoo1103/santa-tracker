@@ -35,6 +35,10 @@
     .tracking-icon-btn.active-start{background:linear-gradient(135deg,rgba(20,125,64,.62),rgba(27,190,91,.42));border:4px solid #42ff91;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 0 0 3px rgba(53,223,121,.28),0 0 30px rgba(53,255,130,.55);color:#75ffad;transform:scale(1.012)}
     .tracking-icon-btn.active-stop{background:linear-gradient(135deg,rgba(150,24,34,.62),rgba(220,42,52,.4));border:4px solid #ff4652;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),0 0 0 3px rgba(255,75,84,.25),0 0 30px rgba(255,55,65,.5);color:#ff6871;transform:scale(1.012)}
     .tracking-icon-btn:disabled{opacity:1;cursor:default}
+    .tracking-icon-btn.stop{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+    .tracking-icon-btn.stop svg{position:relative;z-index:2}
+    .tracking-icon-btn.stop.holding::after{content:'';position:absolute;inset:0;background:rgba(255,65,75,.28);transform:scaleX(0);transform-origin:left center;animation:stop-hold-fill 3s linear forwards;pointer-events:none;z-index:1}
+    @keyframes stop-hold-fill{to{transform:scaleX(1)}}
     .tracking-icon-btn svg{width:34px;height:34px;display:block}
     .tracking-icon-btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
     .mini-map-wrap{position:relative;margin:0 0 14px}
@@ -92,7 +96,7 @@
       <button id="startBtn" class="tracking-icon-btn" type="button" aria-label="Start Santa Tracking" title="Start Santa Tracking">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 25.5 19.5 35 38 13" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
-      <button id="stopBtn" class="tracking-icon-btn stop" type="button" aria-label="Stop Tracking" title="Stop Tracking">
+      <button id="stopBtn" class="tracking-icon-btn stop" type="button" aria-label="Press and hold for 3 seconds to stop tracking" title="Press and hold for 3 seconds to stop tracking">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="m13 13 22 22M35 13 13 35" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/></svg>
       </button>
     </div>
@@ -337,7 +341,7 @@
       if(lastGpsFixAt&&timestamp-lastGpsFixAt>45000)recordInterruption('A long gap between GPS fixes was detected.',lastGpsFixAt);
       lastGpsFixAt=timestamp;gpsRetryDelay=5000;
       $('gpsFixTime').textContent=clockTime(timestamp);
-      $('accuracy').textContent=Math.round(accuracy)+' m';
+      $('accuracy').textContent=Math.round(accuracy*3.28084).toLocaleString()+' ft';
       updateHealth();
       try{
         await db.ref('santa/current').set({lat,lng,accuracy,speedMps:Number.isFinite(speed)&&speed>=0?speed:null,updatedAt:timestamp,status:'live'});
@@ -358,7 +362,50 @@
   function distanceMeters(a,b,c,d){const r=6371000,rad=x=>x*Math.PI/180,dl=rad(c-a),dn=rad(d-b);const x=Math.sin(dl/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dn/2)**2;return 2*r*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
   window.addEventListener('online',()=>{if(trackingRequested)message('Internet connection restored. Firebase is reconnecting…');});
   window.addEventListener('offline',()=>{if(trackingRequested){$('connectionState').textContent='Offline';$('healthState').textContent='Waiting for internet';message('Internet connection lost. GPS may continue locally; Firebase will sync when connection returns.');}});
-  $('stopBtn').onclick=async()=>{try{await db.ref('santa/control/trackingEnabled').set(false);stopTrackingLocal();await db.ref('santa/current/status').set('stopped');message('Tracking stopped. The public map will continue showing Santa’s last location and route.');}catch(e){message('Tracking stopped locally, but status update failed: '+e.message);}};
+    let stopHoldTimer=null,stopHoldPointer=null,stopHoldCompleted=false;
+  function cancelStopHold(showHint){
+    if(stopHoldTimer!==null){clearTimeout(stopHoldTimer);stopHoldTimer=null;}
+    $('stopBtn').classList.remove('holding');stopHoldPointer=null;
+    if(showHint&&trackingRequested)message('Keep holding the red X for 3 seconds to stop Santa tracking.');
+  }
+  async function confirmStopTracking(){
+    if(!trackingRequested)return;
+    stopHoldCompleted=true;cancelStopHold(false);
+    $('stopBtn').disabled=true;
+    message('Stopping Santa tracking…');
+    try{
+      await db.ref('santa/control/trackingEnabled').set(false);
+      stopTrackingLocal();
+      await db.ref('santa/current/status').set('stopped');
+      message('Tracking stopped. The public map will hide Santa’s live marker.');
+    }catch(e){
+      message('Tracking stopped locally, but status update failed: '+e.message);
+    }
+  }
+  function beginStopHold(pointerId){
+    if(!trackingRequested||$('stopBtn').disabled||stopHoldTimer!==null)return;
+    stopHoldPointer=pointerId;stopHoldCompleted=false;
+    $('stopBtn').classList.add('holding');
+    message('Keep holding for 3 seconds to stop Santa tracking.');
+    stopHoldTimer=setTimeout(()=>{stopHoldTimer=null;confirmStopTracking();},3000);
+  }
+  const stopButton=$('stopBtn');
+  stopButton.addEventListener('pointerdown',event=>{
+    if(event.pointerType==='mouse'&&event.button!==0)return;
+    event.preventDefault();beginStopHold(event.pointerId);
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(type=>stopButton.addEventListener(type,event=>{
+    if(stopHoldPointer===null||event.pointerId!==stopHoldPointer)return;
+    if(stopHoldTimer!==null)cancelStopHold(true);
+  }));
+  stopButton.addEventListener('contextmenu',event=>event.preventDefault());
+  stopButton.addEventListener('keydown',event=>{
+    if((event.key===' '||event.key==='Enter')&&!event.repeat){event.preventDefault();beginStopHold('keyboard');}
+  });
+  stopButton.addEventListener('keyup',event=>{
+    if((event.key===' '||event.key==='Enter')&&stopHoldPointer==='keyboard'&&stopHoldTimer!==null)cancelStopHold(true);
+  });
+  stopButton.addEventListener('blur',()=>{if(stopHoldTimer!==null)cancelStopHold(true);});
   $('logoutBtn').onclick=async()=>{try{await db.ref('santa/control/trackingEnabled').set(false);}catch(e){}stopTrackingLocal();await auth.signOut();};
   window.addEventListener('beforeunload',()=>{if(watchId!==null)navigator.geolocation.clearWatch(watchId);});
 })();

@@ -38,6 +38,7 @@
     .tracking-icon-btn.stop{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
     .tracking-icon-btn.stop svg{position:relative;z-index:2}
     .tracking-icon-btn.stop.holding::after{content:'';position:absolute;inset:0;background:rgba(255,65,75,.28);transform:scaleX(0);transform-origin:left center;animation:stop-hold-fill 3s linear forwards;pointer-events:none;z-index:1}
+    .tracking-icon-btn.start.holding::after{content:'';position:absolute;inset:0;background:rgba(65,255,145,.3);transform:scaleX(0);transform-origin:left center;animation:stop-hold-fill 3s linear forwards;pointer-events:none;z-index:1}
     @keyframes stop-hold-fill{to{transform:scaleX(1)}}
     .tracking-icon-btn svg{width:34px;height:34px;display:block}
     .tracking-icon-btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
@@ -154,7 +155,7 @@
   </div>
   <div id="trackerPanel" class="hidden">
     <div class="tracking-controls" role="group" aria-label="Santa tracking controls">
-      <button id="startBtn" class="tracking-icon-btn" type="button" aria-label="Start Santa Tracking" title="Start Santa Tracking">
+      <button id="startBtn" class="tracking-icon-btn" type="button" aria-label="Press and hold for 3 seconds to start tracking" title="Press and hold for 3 seconds to start tracking">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M10 25.5 19.5 35 38 13" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
       <button id="stopBtn" class="tracking-icon-btn stop" type="button" aria-label="Press and hold for 3 seconds to stop tracking" title="Press and hold for 3 seconds to stop tracking">
@@ -418,7 +419,51 @@
     },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
   }
   function stopTrackingLocal(){trackingRequested=false;gpsWatchGeneration++;clearGpsRetry();if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}setTracking(false);stopHealthMonitor();releaseScreenWakeLock();}
-  $('startBtn').onclick=async()=>{try{await requestScreenWakeLock();await db.ref('santa/control/trackingEnabled').set(true);startTracking();}catch(e){message('Could not start tracking: '+e.message);}};
+    let startHoldTimer=null,startHoldPointer=null;
+  function cancelStartHold(showHint){
+    if(startHoldTimer!==null){clearTimeout(startHoldTimer);startHoldTimer=null;}
+    $('startBtn').classList.remove('holding');startHoldPointer=null;
+    if(showHint&&!trackingRequested)message('Keep holding the green check for 3 seconds to start Santa tracking.');
+  }
+  async function confirmStartTracking(){
+    if(trackingRequested)return;
+    cancelStartHold(false);
+    $('startBtn').disabled=true;
+    message('Starting Santa tracking…');
+    try{
+      await requestScreenWakeLock();
+      await db.ref('santa/control/trackingEnabled').set(true);
+      startTracking();
+    }catch(e){
+      message('Could not start tracking: '+e.message);
+    }finally{
+      $('startBtn').disabled=false;
+    }
+  }
+  function beginStartHold(pointerId){
+    if(trackingRequested||$('startBtn').disabled||startHoldTimer!==null)return;
+    startHoldPointer=pointerId;
+    $('startBtn').classList.add('holding');
+    message('Keep holding for 3 seconds to start Santa tracking.');
+    startHoldTimer=setTimeout(()=>{startHoldTimer=null;confirmStartTracking();},3000);
+  }
+  const startButton=$('startBtn');
+  startButton.addEventListener('pointerdown',event=>{
+    if(event.pointerType==='mouse'&&event.button!==0)return;
+    event.preventDefault();beginStartHold(event.pointerId);
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(type=>startButton.addEventListener(type,event=>{
+    if(startHoldPointer===null||event.pointerId!==startHoldPointer)return;
+    if(startHoldTimer!==null)cancelStartHold(true);
+  }));
+  startButton.addEventListener('contextmenu',event=>event.preventDefault());
+  startButton.addEventListener('keydown',event=>{
+    if((event.key===' '||event.key==='Enter')&&!event.repeat){event.preventDefault();beginStartHold('keyboard');}
+  });
+  startButton.addEventListener('keyup',event=>{
+    if((event.key===' '||event.key==='Enter')&&startHoldPointer==='keyboard'&&startHoldTimer!==null)cancelStartHold(true);
+  });
+  startButton.addEventListener('blur',()=>{if(startHoldTimer!==null)cancelStartHold(true);});
 
   function distanceMeters(a,b,c,d){const r=6371000,rad=x=>x*Math.PI/180,dl=rad(c-a),dn=rad(d-b);const x=Math.sin(dl/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dn/2)**2;return 2*r*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
   window.addEventListener('online',()=>{if(trackingRequested)message('Internet connection restored. Firebase is reconnecting…');});

@@ -126,6 +126,10 @@
       .schedule-panel>h2,.schedule-panel>.schedule-hint{max-width:none}
     }
 
+    /* A single scheduled stop should keep a content-sized button instead of filling the row. */
+    .route-choices:has(> .route-choice-item:only-child){display:flex;justify-content:flex-start;align-items:flex-start}
+    .route-choices:has(> .route-choice-item:only-child) > .route-choice-item{width:auto;max-width:100%;flex:0 1 auto}
+    .route-choices:has(> .route-choice-item:only-child) > .route-choice-item .route-chip{width:auto;max-width:100%;flex:0 1 auto;text-align:left}
   </style>
 </head>
 <body>

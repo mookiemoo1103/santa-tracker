@@ -54,6 +54,7 @@
   let auth, db, watchId = null, lastHistoryAt = 0, lastHistoryPosition = null;
   let wakeLock = null, trackingRequested = false;
   let lastGpsFixAt = 0, lastFirebaseSuccessAt = 0, firebaseConnected = false, healthTimer = null, connectionRef = null, connectionHandler = null;
+  let gpsRetryTimer = null, gpsRetryDelay = 5000, gpsWatchGeneration = 0;
   const message = text => $('message').textContent = text;
   function setTracking(active){$('startBtn').disabled=active;$('stopBtn').disabled=!active;$('gpsState').textContent=active?'Active':'Stopped';}
   async function requestScreenWakeLock(){
@@ -78,7 +79,7 @@
     $('screenState').textContent='Screen keep-awake: off';
   }
   document.addEventListener('visibilitychange',()=>{
-    if(document.visibilityState==='visible' && trackingRequested && wakeLock===null) requestScreenWakeLock();
+    if(document.visibilityState==='visible' && trackingRequested){if(wakeLock===null)requestScreenWakeLock();if(lastGpsFixAt&&Date.now()-lastGpsFixAt>45000&&!gpsRetryTimer)scheduleGpsRestart('The transmitter resumed after being in the background.');else if(watchId===null&&!gpsRetryTimer)startGpsWatch();}
     else if(document.visibilityState==='hidden' && trackingRequested) $('screenState').textContent='Screen keep-awake: page hidden; GPS may pause';
   });
   function clockTime(value){return value?new Date(value).toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'}):'—';}
@@ -86,10 +87,19 @@
     if(!trackingRequested){$('healthState').textContent='Stopped';return;}
     const now=Date.now(), gpsAge=lastGpsFixAt?now-lastGpsFixAt:Infinity, sendAge=lastFirebaseSuccessAt?now-lastFirebaseSuccessAt:Infinity;
     if(!lastGpsFixAt){$('healthState').textContent='Waiting for GPS';$('gpsState').textContent='Acquiring…';}
-    else if(gpsAge>30000){$('healthState').textContent='GPS STALE';$('gpsState').textContent='No recent fix';}
+    else if(gpsAge>45000){$('healthState').textContent='GPS STALE';$('gpsState').textContent='No recent fix';}
     else if(!firebaseConnected){$('healthState').textContent='No Firebase connection';$('gpsState').textContent='GPS receiving';}
     else if(sendAge>30000){$('healthState').textContent='Upload delayed';$('gpsState').textContent='GPS receiving';}
     else{$('healthState').textContent='Transmitting';$('gpsState').textContent='Active';}
+  }
+  function clearGpsRetry(){if(gpsRetryTimer){clearTimeout(gpsRetryTimer);gpsRetryTimer=null;}}
+  function scheduleGpsRestart(reason){
+    if(!trackingRequested||gpsRetryTimer)return;
+    if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}
+    const delay=gpsRetryDelay;gpsRetryDelay=Math.min(gpsRetryDelay*2,60000);
+    $('gpsState').textContent='Reconnecting…';$('healthState').textContent='GPS retry in '+Math.ceil(delay/1000)+'s';
+    message(reason+' Retrying GPS automatically in '+Math.ceil(delay/1000)+' seconds.');
+    gpsRetryTimer=setTimeout(()=>{gpsRetryTimer=null;if(trackingRequested&&document.visibilityState==='visible')startGpsWatch();},delay);
   }
   function startHealthMonitor(){
     if(healthTimer)clearInterval(healthTimer);
@@ -132,14 +142,21 @@
     if(!auth.currentUser || !window.SANTA_TRACKER_ALLOWED_UIDS.includes(auth.currentUser.uid)){message('Please sign in with the authorized tracking account.');return;}
     if(!navigator.geolocation){message('This browser does not support geolocation.');return;}
     trackingRequested=true;
-    lastGpsFixAt=0;lastFirebaseSuccessAt=0;
+    lastGpsFixAt=0;lastFirebaseSuccessAt=0;gpsRetryDelay=5000;
     $('gpsFixTime').textContent='Waiting…';$('firebaseTime').textContent='Waiting…';
     setTracking(true);startHealthMonitor();updateHealth();
     await requestScreenWakeLock();
     message('Requesting GPS permission…');
+    startGpsWatch();
+  }
+  function startGpsWatch(){
+    if(!trackingRequested||watchId!==null||!navigator.geolocation)return;
+    clearGpsRetry();
+    const generation=++gpsWatchGeneration;
     watchId=navigator.geolocation.watchPosition(async position=>{
+      if(generation!==gpsWatchGeneration||!trackingRequested)return;
       const {latitude:lat,longitude:lng,accuracy,speed}=position.coords,timestamp=Date.now();
-      lastGpsFixAt=timestamp;
+      lastGpsFixAt=timestamp;gpsRetryDelay=5000;
       $('gpsFixTime').textContent=clockTime(timestamp);
       $('accuracy').textContent=Math.round(accuracy)+' m';
       updateHealth();
@@ -151,14 +168,17 @@
         message('GPS is sending Santa’s location. Keep this page open and your phone awake.');
       }catch(e){message('Could not send GPS update: '+e.message);}
     },error=>{
-      if(error.code===1){watchId=null;trackingRequested=false;setTracking(false);stopHealthMonitor();releaseScreenWakeLock();message('GPS permission denied. Allow location access for this site, then start tracking again.');}
-      else{message('GPS temporarily unavailable: '+error.message+'. Waiting for the next location fix.');updateHealth();}
+      if(generation!==gpsWatchGeneration||!trackingRequested)return;
+      if(error.code===1){gpsWatchGeneration++;watchId=null;trackingRequested=false;clearGpsRetry();setTracking(false);stopHealthMonitor();releaseScreenWakeLock();message('GPS permission denied. Allow location access for this site, then start tracking again.');}
+      else{message('GPS temporarily unavailable: '+error.message+'. Automatic recovery will retry.');scheduleGpsRestart('GPS temporarily unavailable.');}
     },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
   }
-  function stopTrackingLocal(){trackingRequested=false;if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}setTracking(false);stopHealthMonitor();releaseScreenWakeLock();}
+  function stopTrackingLocal(){trackingRequested=false;gpsWatchGeneration++;clearGpsRetry();if(watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null;}setTracking(false);stopHealthMonitor();releaseScreenWakeLock();}
   $('startBtn').onclick=async()=>{try{await requestScreenWakeLock();await db.ref('santa/control/trackingEnabled').set(true);startTracking();}catch(e){message('Could not start tracking: '+e.message);}};
 
   function distanceMeters(a,b,c,d){const r=6371000,rad=x=>x*Math.PI/180,dl=rad(c-a),dn=rad(d-b);const x=Math.sin(dl/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dn/2)**2;return 2*r*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+  window.addEventListener('online',()=>{if(trackingRequested)message('Internet connection restored. Firebase is reconnecting…');});
+  window.addEventListener('offline',()=>{if(trackingRequested){$('connectionState').textContent='Offline';$('healthState').textContent='Waiting for internet';message('Internet connection lost. GPS may continue locally; Firebase will sync when connection returns.');}});
   $('stopBtn').onclick=async()=>{try{await db.ref('santa/control/trackingEnabled').set(false);stopTrackingLocal();await db.ref('santa/current/status').set('stopped');message('Tracking stopped. The public map will continue showing Santa’s last location and route.');}catch(e){message('Tracking stopped locally, but status update failed: '+e.message);}};
   $('logoutBtn').onclick=async()=>{try{await db.ref('santa/control/trackingEnabled').set(false);}catch(e){}stopTrackingLocal();await auth.signOut();};
   window.addEventListener('beforeunload',()=>{if(watchId!==null)navigator.geolocation.clearWatch(watchId);});

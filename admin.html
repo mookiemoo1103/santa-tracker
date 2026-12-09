@@ -125,6 +125,7 @@ $('startDemoBtn').onclick=async()=>{
  const cumulative=[0];for(let i=1;i<path.length;i++)cumulative.push(cumulative[i-1]+demoDistance(path[i-1],path[i]));
  const total=cumulative[cumulative.length-1];if(!Number.isFinite(total)||total<2)return say('The selected planned route is too short to play.');
  const speed=Math.max(5,Math.min(20,Number($('demoSpeed').value)||10))*.44704,runId=++demoPlaybackRunId,startedAt=Date.now(),trail=[],routeName=p.label||'Santa route';
+ let lastFirebaseReadbackAt=0,lastFirebaseReadbackText='Firebase read-back pending';
  function positionAt(distance){if(distance>=total)return {...path[path.length-1]};let i=1;while(i<cumulative.length&&cumulative[i]<distance)i++;const span=cumulative[i]-cumulative[i-1],t=span>0?(distance-cumulative[i-1])/span:0;return {lat:path[i-1].lat+(path[i].lat-path[i-1].lat)*t,lng:path[i-1].lng+(path[i].lng-path[i-1].lng)*t};}
  async function publish(){
   if(runId!==demoPlaybackRunId)return;
@@ -132,7 +133,16 @@ $('startDemoBtn').onclick=async()=>{
   if(!last||demoDistance(last,position)>=0.15)trail.push(position);
   const data={active:true,name:routeName,plannedRouteId:id,lat:position.lat,lng:position.lng,timestamp:Date.now(),startedAt,speedMps:speed,progress:Math.min(1,distance/total),route:path,trail:trail.slice(-2500)};
   try{await db.ref('santa/demo/active').set(data);}catch(e){throw new Error('Firebase rejected the demo update: '+e.message);}
-  $('demoStatus').textContent='Playing "'+routeName+'" · '+Math.round(Math.min(100,distance/total*100))+'% complete · '+(distance/1609.344).toFixed(2)+' / '+(total/1609.344).toFixed(2)+' miles at '+(speed/.44704).toFixed(0)+' mph.';
+  if(Date.now()-lastFirebaseReadbackAt>=5000){
+   const received=(await db.ref('santa/demo/active').once('value')).val();
+   const receivedRoute=received&&received.route,receivedTrail=received&&received.trail;
+   const routeCount=Array.isArray(receivedRoute)?receivedRoute.length:(receivedRoute&&typeof receivedRoute==='object'?Object.keys(receivedRoute).length:0);
+   const trailCount=Array.isArray(receivedTrail)?receivedTrail.length:(receivedTrail&&typeof receivedTrail==='object'?Object.keys(receivedTrail).length:0);
+   if(!received||received.active!==true||received.plannedRouteId!==id||routeCount!==path.length||trailCount!==data.trail.length)throw new Error('Firebase read-back mismatch: expected '+path.length+' route points and '+data.trail.length+' breadcrumbs; received '+routeCount+' route points and '+trailCount+' breadcrumbs.');
+   lastFirebaseReadbackAt=Date.now();lastFirebaseReadbackText='Firebase confirmed '+routeCount+' route points / '+trailCount+' breadcrumbs';
+  }
+  const publishedTrailCount=data.trail.length;
+  $('demoStatus').textContent='DEMO LIVE — "'+routeName+'" · '+Math.round(Math.min(100,distance/total*100))+'% · '+(distance/1609.344).toFixed(2)+' / '+(total/1609.344).toFixed(2)+' mi · Route points: '+path.length+' · Breadcrumbs sent: '+publishedTrailCount+' · '+lastFirebaseReadbackText;
   $('demoStopBtn').disabled=false;
   if(distance>=total)await stopDemoPlayback('Demo completed. Public map returned to normal GPS tracking.');
  }

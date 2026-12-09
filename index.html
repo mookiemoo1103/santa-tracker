@@ -418,14 +418,14 @@
       details.focus({preventScroll:true});
     },80);
   });
-  const map = L.map('map', {scrollWheelZoom:true}).setView([30.376, -89.748], 10);
+  const map = L.map('map', {scrollWheelZoom:true, maxZoom:19}).setView([30.376, -89.748], 10);
   const completedRoutePane=map.createPane('completedRoutePane');
   completedRoutePane.style.zIndex='650';
   completedRoutePane.style.pointerEvents='none';
   // OpenFreeMap Positron vector basemap; free public style with no API key.
   L.maplibreGL({
     style:'https://tiles.openfreemap.org/styles/liberty',
-    maxZoom:22,
+    maxZoom:19,
     attribution:'© <a href="https://openfreemap.org/">OpenFreeMap</a> © <a href="https://openmaptiles.org/">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
   }).addTo(map);
   // Live GPS position marker: red center with white outline and expanding radar rings.
@@ -722,6 +722,7 @@
   function escapeHtml(value){return String(value||'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
   function addNonOverlappingRouteArrows(points,occupiedArrowPoints){
     const zoom=map.getZoom(),spacing=zoom>=18?68:zoom>=17?78:90,minSeparation=38;
+    const maxArrowMarkers=220;
     let nextArrowAt=spacing,total=0;
     const segments=[];
     for(let i=1;i<points.length;i++){
@@ -730,7 +731,8 @@
       if(len>0){segments.push({a,b,dx,dy,len,start:total,end:total+len});total+=len;}
     }
     for(const segment of segments){
-      while(nextArrowAt<=segment.end){
+      if(occupiedArrowPoints.length>=maxArrowMarkers)break;
+      while(nextArrowAt<=segment.end && occupiedArrowPoints.length<maxArrowMarkers){
         if(nextArrowAt>=segment.start){
           const t=(nextArrowAt-segment.start)/segment.len;
           const point=L.point(segment.a.x+segment.dx*t,segment.a.y+segment.dy*t);

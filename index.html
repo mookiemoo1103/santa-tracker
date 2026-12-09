@@ -909,12 +909,14 @@
       demoRouteLayer.eachLayer(layer=>{layer.redraw();layer.bringToFront();});
       const demoRenderer=demoRouteLayer.getLayers()[0].options.renderer;
       const rendererType=demoRenderer&&demoRenderer.constructor?demoRenderer.constructor.name:'unknown';
-      // Leaflet Renderer stores its canvas/SVG DOM element in _container;
-      // it does not expose getContainer().
       const rendererElement=demoRenderer&&demoRenderer._container||null;
       const rendererPane=rendererElement&&rendererElement.parentElement;
       const targetPane=map.getPane('demoCompletedRoutePane');
-      demoDiagnosticEl.textContent='DEMO DIAGNOSTIC · received '+trail.length+' breadcrumbs · layer '+(map.hasLayer(demoRouteLayer)?'on map':'NOT ON MAP')+' · '+rendererType+' '+(rendererElement&&rendererElement.isConnected?'attached':'not attached')+' · pane '+(rendererPane&&rendererPane.className||'none')+' · target '+(targetPane&&targetPane.contains(rendererElement)?'correct':'wrong');
+      const rendererPaths=demoRenderer&&demoRenderer._layers?Object.keys(demoRenderer._layers).length:0;
+      const canvasWidth=rendererElement&&rendererElement.width||0,canvasHeight=rendererElement&&rendererElement.height||0;
+      const canvasContext=demoRenderer&&demoRenderer._ctx?'ctx yes':'ctx no';
+      const pathDetails=demoRouteLayer.getLayers().map(layer=>({registered:!!(layer._renderer===demoRenderer),points:(layer.getLatLngs()||[]).length,style:layer.options.color+'/'+layer.options.weight}));
+      demoDiagnosticEl.textContent='DEMO DIAGNOSTIC · pts '+trail.length+' · paths '+rendererPaths+'/2 · '+rendererType+' '+canvasWidth+'x'+canvasHeight+' '+canvasContext+' · '+(rendererElement&&rendererElement.isConnected?'attached':'detached')+' · pane '+(rendererPane&&rendererPane.className||'none')+' · target '+(targetPane&&targetPane.contains(rendererElement)?'correct':'wrong')+' · '+pathDetails.map(p=>(p.registered?'R':'!')+p.points+' '+p.style).join(' | ');
     }
     if(statusBarEl){statusBarEl.style.display='';statusBarEl.classList.remove('is-off');statusBarEl.classList.add('is-live');}
     if(streetCardEl)streetCardEl.style.display='flex';

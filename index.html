@@ -893,9 +893,9 @@
       if(!demoRouteLayer){
         // Explicitly bind the SVG renderer to the demo pane. A path's pane
         // option alone can leave a shared Leaflet renderer attached elsewhere.
-        const demoTrailRenderer=L.svg({pane:'demoCompletedRoutePane'});
-        const whiteStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',renderer:demoTrailRenderer,color:'#fffaf0',weight:13,opacity:1,lineCap:'round',lineJoin:'round',smoothFactor:0});
-        const redStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',renderer:demoTrailRenderer,color:'#d43d35',weight:13,opacity:1,lineCap:'round',lineJoin:'round',dashArray:'16 16',dashOffset:'0',smoothFactor:0});
+        const demoTrailRenderer=L.canvas({pane:'demoCompletedRoutePane',padding:0.5});
+        const whiteStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',renderer:demoTrailRenderer,color:'#fffaf0',weight:15,opacity:1,lineCap:'round',lineJoin:'round',smoothFactor:0});
+        const redStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',renderer:demoTrailRenderer,color:'#d43d35',weight:9,opacity:1,lineCap:'round',lineJoin:'round',dashArray:'16 16',dashOffset:'0',smoothFactor:0});
         demoRouteLayer=L.layerGroup([whiteStripe,redStripe]).addTo(map);
       }else{
         demoRouteLayer.eachLayer(layer=>layer.setLatLngs(trail));
@@ -904,7 +904,10 @@
       // Keep the completed stripe above the scheduled route while leaving
       // the scheduled route and its original arrows completely untouched.
       demoRouteLayer.eachLayer(layer=>{layer.redraw();layer.bringToFront();});
-      demoDiagnosticEl.textContent='DEMO DIAGNOSTIC · received '+trail.length+' breadcrumbs · layer '+(map.hasLayer(demoRouteLayer)?'visible on map':'NOT ON MAP')+' · pane '+demoRouteLayer.getLayers()[0].options.pane;
+      const demoRenderer=demoRouteLayer.getLayers()[0].options.renderer;
+      const rendererType=demoRenderer&&demoRenderer.constructor?demoRenderer.constructor.name:'unknown';
+      const rendererElement=demoRenderer&&demoRenderer.getContainer?demoRenderer.getContainer():null;
+      demoDiagnosticEl.textContent='DEMO DIAGNOSTIC · received '+trail.length+' breadcrumbs · layer '+(map.hasLayer(demoRouteLayer)?'on map':'NOT ON MAP')+' · '+rendererType+' '+(rendererElement&&rendererElement.isConnected?'attached':'not attached')+' · pane '+demoRouteLayer.getLayers()[0].options.pane;
     }
     if(statusBarEl){statusBarEl.style.display='';statusBarEl.classList.remove('is-off');statusBarEl.classList.add('is-live');}
     if(streetCardEl)streetCardEl.style.display='flex';

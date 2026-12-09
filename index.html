@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#596875">
+  <meta name="theme-color" content="#102b25">
   <title>Santa Tracker | Pearl River Fire District 11</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <style>
@@ -363,123 +363,7 @@
 
     @media(max-width:640px){.map-status-card{left:50%!important;right:auto!important;top:8px!important;transform:translateX(-50%);width:min(560px,calc(100% - 60px))!important;max-width:560px!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:7px 9px!important;border-width:2px!important}.map-status-card .live{font-size:clamp(.66rem,2.4vw,.86rem);gap:5px}.map-status-card .dot{width:12px;height:12px;flex-basis:12px}.map-status-card #status{font-size:clamp(.62rem,2.1vw,.78rem)}.map-status-card .map-street-card{padding:1px 3px!important}.map-status-card .map-street-card .telemetry-label{font-size:clamp(.56rem,2vw,.72rem)}.map-status-card .map-street-card strong{font-size:clamp(.72rem,2.5vw,.94rem)}.map-status-card.is-live .map-status-left .live{font-size:clamp(.82rem,2.8vw,1.02rem);gap:7px}.map-status-card.is-live .map-status-left .dot{width:15px;height:15px;flex-basis:15px}.map-status-card.is-off .map-status-left .live{font-size:clamp(.82rem,2.7vw,1rem)}.map-status-card.is-off .map-status-left #status{font-size:clamp(.72rem,2.3vw,.9rem)}}
     @media(max-width:380px){.map-status-card{width:calc(100% - 54px)!important;max-width:420px!important;gap:4px;padding:6px!important}.map-status-card .live{font-size:.62rem}.map-status-card #status{font-size:.58rem}.map-status-card .map-street-card .telemetry-label{font-size:.54rem}.map-status-card .map-street-card strong{font-size:.68rem}.map-status-card.is-live .map-status-left .live{font-size:.76rem;gap:5px}.map-status-card.is-live .map-status-left .dot{width:13px;height:13px;flex-basis:13px}.map-status-card.is-off .map-status-left .live{font-size:.76rem}.map-status-card.is-off .map-status-left #status{font-size:.68rem}}
-
-    /* Public Santa Tracker: silver / slate blue-gray theme */
-    :root{
-      --bg:#252e36;
-      --panel:#3b4854;
-      --gold:#b8c3cc;
-      --red:#718596;
-      --muted:#c5cdd3;
-    }
-    body{color:#edf1f4;background:#202830}
-    header{
-      background:radial-gradient(ellipse at 50% 0%,#778795 0%,#485763 48%,#29343e 100%)!important;
-      border-bottom-color:#aebbc5!important;
-    }
-    header:before{color:#e2e9ee55!important}
-    header:after{color:#d4dde477!important}
-    .eyebrow,.title-sparkle{color:#e1e8ed!important}
-    .title-ribbon{
-      background:linear-gradient(180deg,#8b9aa6,#667683 55%,#4b5965)!important;
-      border-color:#c2ccd4!important;
-      box-shadow:0 5px 0 #303b44,0 10px 20px #0008,inset 0 2px 2px #ffffff70!important;
-    }
-    .title-ribbon:before{border-color:#e0e6eb88!important}
-    h1{color:#f2f5f7!important;text-shadow:0 3px 0 #45515b,0 5px 8px #000a!important}
-    .sub{color:#e0e6eb!important}
-    .schedule-panel,.media-submit-panel,.photo-submit-accordion{
-      color:#edf1f4!important;
-      background:linear-gradient(145deg,rgba(77,91,104,.97),rgba(43,54,64,.98))!important;
-      border-color:#9eacb7!important;
-      box-shadow:0 5px 20px #0008,inset 0 1px 0 #ffffff20!important;
-    }
-    .schedule-panel h2,.media-submit-panel h2,.photo-submit-toggle span:first-child,
-    .schedule-hint,.schedule-note,.schedule-panel>p{color:#edf1f4!important}
-    .schedule-panel:before,.map-wrap:before,.media-submit-panel:before,
-    footer:before{border-color:#aebbc5!important}
-    .date-chip,.route-chip,.view-route-button,
-    .photo-actions button,.photo-submit,.photo-camera-button,
-    .media-submit-button,.countdown-photo-link,.photo-datetime-row button,
-    .photo-map-box .toolbar button{
-      color:#f0f3f6!important;
-      background:linear-gradient(180deg,#71818e,#536370)!important;
-      border-color:#b6c2cb!important;
-      box-shadow:0 2px 5px #0005,inset 0 1px 0 #ffffff25!important;
-    }
-    .date-chip.active,.route-chip.active{
-      color:#fff!important;
-      background:linear-gradient(180deg,#9aa8b3,#71818e)!important;
-      border-color:#e0e6eb!important;
-      box-shadow:0 0 0 2px #d7dfe555,0 3px 8px #0006!important;
-    }
-    .date-chip:hover,.route-chip:hover,.view-route-button:hover,
-    .photo-actions button:hover,.photo-submit:hover,.photo-camera-button:hover,
-    .media-submit-button:hover,.countdown-photo-link:hover{
-      background:linear-gradient(180deg,#8796a2,#657582)!important;
-      border-color:#d3dbe1!important;
-    }
-    .schedule-panel input,.schedule-panel select,.schedule-controls input,
-    .schedule-controls select,.photo-form input[type=file],
-    .photo-form input[type=text],.photo-form textarea,.photo-datetime-row input{
-      color:#f0f3f6!important;
-      background:#303c46!important;
-      border-color:#8494a1!important;
-    }
-    .schedule-panel input::placeholder,.photo-form input::placeholder,
-    .photo-form textarea::placeholder{color:#b8c3cb!important}
-    .schedule-panel label,.schedule-controls label,.photo-form label,
-    .photo-waiver,.photo-submit-content>p{color:#e0e6eb!important}
-    .christmas-countdown{
-      color:#edf1f4!important;
-      background:linear-gradient(145deg,#596975,#35434e)!important;
-      border-color:#b7c2cb!important;
-      box-shadow:0 3px 12px #0007,inset 0 1px 0 #ffffff30!important;
-    }
-    .christmas-countdown:before,.christmas-countdown:after{border-color:#c4ced6!important}
-    .christmas-countdown .countdown-kicker,
-    .christmas-countdown .countdown-footer{color:#e2e8ed!important}
-    .christmas-countdown .countdown-number{color:#e5edf2!important}
-    .map-status-card,.map-street-card,.telemetry-card{
-      color:#f0f3f6!important;
-      background:rgba(48,61,72,.94)!important;
-      border-color:#aebbc5!important;
-    }
-    .map-status-card .map-street-card .telemetry-label{color:#d0dae1!important}
-    .map-status-card .map-street-card strong,.telemetry-card strong,
-    .street-card strong{color:#f1f4f6!important}
-    .map-legend{color:#edf1f4!important}
-    .legend-item{color:#e2e8ed!important}
-    .photo-gallery-content,.photo-submit-content,.photo-gallery-card,
-    .route-choice-item{
-      color:#edf1f4!important;
-      background-color:rgba(56,68,79,.92)!important;
-      border-color:#8797a3!important;
-    }
-    .photo-gallery-card p,.photo-gallery-date,.gallery-photo-date,
-    .gallery-photo-caption,.photo-gallery-count{color:#e0e6eb!important}
-    .photo-gallery-accordion,.photo-gallery-toggle{
-      background:linear-gradient(145deg,#596975,#394752)!important;
-      border-color:#9eacb7!important;
-      color:#edf1f4!important;
-    }
-    .gallery-photo-modal,.photo-map-modal{background:rgba(17,24,30,.94)!important}
-    .gallery-photo-box,.photo-map-box{
-      background:#35434e!important;
-      border-color:#aebbc5!important;
-      color:#edf1f4!important;
-    }
-    .photo-gallery-close{color:#f0f3f6!important}
-    .photo-status{color:#e1e7ec!important}
-    .map-wrap{border-color:#8999a5!important}
-    a{color:#d5e0e8}
-    @media(max-width:640px){
-      .schedule-panel,.media-submit-panel,.photo-submit-accordion{
-        background:linear-gradient(145deg,rgba(77,91,104,.98),rgba(43,54,64,.99))!important;
-      }
-    }
-
-  </style>
+</style>
 </head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>

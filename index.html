@@ -363,6 +363,105 @@
 
     @media(max-width:640px){.map-status-card{left:50%!important;right:auto!important;top:8px!important;transform:translateX(-50%);width:min(560px,calc(100% - 60px))!important;max-width:560px!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:7px 9px!important;border-width:2px!important}.map-status-card .live{font-size:clamp(.66rem,2.4vw,.86rem);gap:5px}.map-status-card .dot{width:12px;height:12px;flex-basis:12px}.map-status-card #status{font-size:clamp(.62rem,2.1vw,.78rem)}.map-status-card .map-street-card{padding:1px 3px!important}.map-status-card .map-street-card .telemetry-label{font-size:clamp(.56rem,2vw,.72rem)}.map-status-card .map-street-card strong{font-size:clamp(.72rem,2.5vw,.94rem)}.map-status-card.is-live .map-status-left .live{font-size:clamp(.82rem,2.8vw,1.02rem);gap:7px}.map-status-card.is-live .map-status-left .dot{width:15px;height:15px;flex-basis:15px}.map-status-card.is-off .map-status-left .live{font-size:clamp(.82rem,2.7vw,1rem)}.map-status-card.is-off .map-status-left #status{font-size:clamp(.72rem,2.3vw,.9rem)}}
     @media(max-width:380px){.map-status-card{width:calc(100% - 54px)!important;max-width:420px!important;gap:4px;padding:6px!important}.map-status-card .live{font-size:.62rem}.map-status-card #status{font-size:.58rem}.map-status-card .map-street-card .telemetry-label{font-size:.54rem}.map-status-card .map-street-card strong{font-size:.68rem}.map-status-card.is-live .map-status-left .live{font-size:.76rem;gap:5px}.map-status-card.is-live .map-status-left .dot{width:13px;height:13px;flex-basis:13px}.map-status-card.is-off .map-status-left .live{font-size:.76rem}.map-status-card.is-off .map-status-left #status{font-size:.68rem}}
+
+    /* Option C: Pearl River swamp Christmas treatment — schedule panel only */
+    .schedule-panel{
+      background:
+        radial-gradient(ellipse at 8% 0%,rgba(70,132,82,.28),transparent 38%),
+        radial-gradient(ellipse at 96% 100%,rgba(31,105,91,.24),transparent 42%),
+        repeating-linear-gradient(2deg,rgba(255,255,255,.018) 0 2px,transparent 2px 7px),
+        linear-gradient(135deg,#102d27 0%,#173b32 48%,#0b2925 100%)!important;
+      border:1px solid #c59a4d!important;
+      border-radius:15px!important;
+      box-shadow:inset 0 0 0 1px rgba(255,226,163,.12),0 7px 22px rgba(0,0,0,.32);
+      padding:18px 370px 16px 20px;
+    }
+    .schedule-panel:before{
+      background:linear-gradient(135deg,#d8b66c,#79522b 22%,#e5c77e 48%,#79522b 76%,#d8b66c)!important;
+      padding:3px!important;
+      border-radius:15px!important;
+    }
+    .schedule-panel h2{
+      color:#ffe3a0!important;
+      font-size:clamp(1.05rem,1.45vw,1.35rem)!important;
+      letter-spacing:.035em;
+      text-shadow:0 2px 4px #061711,0 0 12px rgba(255,202,91,.16);
+    }
+    .schedule-panel .schedule-hint{
+      color:#f4eee0!important;
+      font-weight:700;
+      letter-spacing:.01em;
+    }
+    .schedule-panel .date-chips{gap:9px;margin-top:12px}
+    .schedule-panel .date-chip{
+      background:linear-gradient(180deg,#254f3d,#123528)!important;
+      border:1px solid #c39a52!important;
+      border-radius:10px!important;
+      color:#fff8e8!important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 7px rgba(0,0,0,.24);
+      transition:filter .16s ease,transform .16s ease,box-shadow .16s ease;
+    }
+    .schedule-panel .date-chip:hover{filter:brightness(1.16);transform:translateY(-1px)}
+    .schedule-panel .date-chip.active{
+      background:linear-gradient(180deg,#c63a36,#8e2025)!important;
+      border:2px solid #f5d58a!important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 2px rgba(246,211,133,.16),0 3px 8px rgba(0,0,0,.3);
+    }
+    .schedule-panel .route-choices{
+      border-top:1px solid rgba(220,190,125,.42)!important;
+      gap:9px;
+      padding-top:10px;
+    }
+    .schedule-panel .route-chip{
+      background:linear-gradient(180deg,#315b48,#1c4035)!important;
+      border:1px solid rgba(203,169,104,.78)!important;
+      border-radius:10px!important;
+      color:#fff8e9!important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 7px rgba(0,0,0,.22);
+      min-height:44px;
+    }
+    .schedule-panel .route-chip.active{
+      background:linear-gradient(180deg,#d4aa55,#9d702e)!important;
+      border:2px solid #fff0c5!important;
+      color:#20180c!important;
+    }
+    .schedule-panel .schedule-note{
+      color:#d7e4d9!important;
+      line-height:1.45;
+    }
+    .schedule-panel .christmas-countdown{
+      background:
+        radial-gradient(ellipse at 50% 0%,rgba(112,159,104,.25),transparent 62%),
+        repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 2px,transparent 2px 6px),
+        linear-gradient(145deg,#4a321e,#1d3429 55%,#10251e)!important;
+      border:2px solid #d9b66d!important;
+      border-radius:13px!important;
+      box-shadow:inset 0 0 0 2px rgba(255,226,163,.13),0 4px 12px rgba(0,0,0,.35)!important;
+    }
+    .schedule-panel .christmas-countdown:before{border-color:rgba(235,205,137,.62)!important}
+    .schedule-panel .countdown-photo-link{
+      border:1px solid #f0d18a!important;
+      border-radius:9px!important;
+      box-shadow:0 3px 8px rgba(0,0,0,.28)!important;
+    }
+    .schedule-panel .countdown-photo-camera{
+      border:1px solid #e3c47e!important;
+      border-radius:9px!important;
+      box-shadow:0 3px 8px rgba(0,0,0,.28)!important;
+    }
+    @media(max-width:760px){
+      .schedule-panel{padding:14px 16px 16px!important}
+      .schedule-panel .christmas-countdown{margin:10px 0 12px!important}
+      .schedule-panel .date-chips{gap:8px}
+      .schedule-panel .date-chip{flex:1 1 auto;min-width:min(100%,145px);text-align:center}
+      .schedule-panel .route-choices{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+    }
+    @media(max-width:420px){
+      .schedule-panel{padding:12px 12px 14px!important}
+      .schedule-panel .date-chip{width:100%;min-width:0}
+      .schedule-panel .route-choices{grid-template-columns:1fr}
+    }
+
 </style>
 </head>
 <body>

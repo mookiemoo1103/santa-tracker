@@ -37,6 +37,9 @@ button.danger{background:#b52e35!important;color:#fff!important;border-color:#e0
 .photo-location-box{border-color:#d4b45e!important}
 .historical-inline-map{background:#071b16!important}
 
+
+.demo-map{height:min(58vh,620px);min-height:360px;border-radius:12px;border:2px solid #527364;overflow:hidden;background:#dce8df}.demo-map[hidden]{display:none}#demoModeAccordion .grid{align-items:end}#demoModeAccordion #demoPinLive{width:auto}#demoStatus{font-weight:800;color:#f5d477!important}
+@media(max-width:650px){.demo-map{height:48vh;min-height:300px}}
 </style></head><body>
 <div class="head"><h1>🎅 Santa Tracker · Admin Control</h1><p>ST. TAMMANY FIRE PROTECTION DISTRICT NO. 11</p></div>
 <main class="wrap">
@@ -48,19 +51,35 @@ button.danger{background:#b52e35!important;color:#fff!important;border-color:#e0
 <details class="panel admin-accordion" id="savedRoutesAccordion"><summary class="accordion-summary"><span>🗓️ Saved scheduled routes</span><span class="accordion-chevron">▼</span></summary><div class="accordion-content"><div id="plansList" class="small">Loading routes…</div></div></details>
 <details class="panel admin-accordion" id="historicalRoutesAccordion"><summary class="accordion-summary"><span>🧭 Historical Completed Routes</span><span class="accordion-chevron">▼</span></summary><div class="accordion-content"><p class="small">Previously recorded Santa routes.</p><div id="historicalRoutesList" class="small">Loading historical GPS routes…</div></div></details>
 <details class="panel admin-accordion" id="photoManagementAccordion"><summary class="accordion-summary"><span>📸 Community Photo Management</span><span class="accordion-chevron">▼</span></summary><div class="accordion-content"><p class="small">Review new community submissions before they appear on the public website. Edit captions, photo dates/times, and map locations before or after publishing.</p><details class="photo-subgroup" id="pendingPhotosAccordion"><summary class="photo-group-heading">🕒 Pending Review <span id="pendingPhotoCount" class="photo-group-count">0</span><span class="accordion-chevron">▼</span></summary><div class="photo-subgroup-content"><div id="pendingPhotoSubmissions" class="small">Loading pending submissions…</div></div></details><details class="photo-subgroup" id="publishedPhotosAccordion"><summary class="photo-group-heading">🌟 Published Photos <span id="publishedPhotoCount" class="photo-group-count">0</span><span class="accordion-chevron">▼</span></summary><div class="photo-subgroup-content"><div id="publishedPhotoSubmissions" class="small">Loading published photos…</div></div></details></div></details><div id="photoLocationModal" class="photo-location-modal"><div class="photo-location-box"><h3>Adjust Photo Map Location</h3><p class="small">Click the map or drag the marker to set the photo location.</p><div id="photoLocationMap"></div><label for="photoLocationLabel">Location label (optional)</label><input id="photoLocationLabel" type="text" placeholder="Location description"><div class="toolbar"><button type="button" class="secondary" id="photoLocationCancel">Cancel</button><button type="button" id="photoLocationSave">Save location</button></div></div></div>
-<section class="panel"><h2>Remove Historical Track</h2><p class="small">Erase the historical breadcrumb trail from the public map. This does not delete scheduled routes or stop the phone's GPS transmitter.</p><button id="eraseHistoryBtn" class="danger">Erase Santa's live track</button><button id="eraseAllBtn" class="danger">Erase live track and current location</button></section>
+<details class="panel admin-accordion" id="removeHistoricalTrackAccordion"><summary class="accordion-summary"><span>🧹 Remove Historical Track</span><span class="accordion-chevron">▼</span></summary><div class="accordion-content"><p class="small">Erase the historical breadcrumb trail from the public map. This does not delete scheduled routes or stop the phone's GPS transmitter.</p><button id="eraseHistoryBtn" class="danger">Erase Santa's live track</button><button id="eraseAllBtn" class="danger">Erase live track and current location</button></div></details>
+<details class="panel admin-accordion" id="demoModeAccordion"><summary class="accordion-summary"><span>🎬 Demo Mode</span><span class="accordion-chevron">▼</span></summary><div class="accordion-content">
+<p class="small">Build and save a demonstration route, or import one or more scheduled routes. Start Demo plays the route on the public Santa Tracker without changing the real phone GPS or historical GPS records.</p>
+<label for="demoName">Demo name</label><input id="demoName" type="text" maxlength="80" placeholder="Example: Pearl River Saturday demo">
+<div class="grid"><div><label for="demoImportRoute">Import an existing scheduled route</label><select id="demoImportRoute"><option value="">Choose a scheduled route…</option></select></div><div class="toolbar" style="align-items:end"><button type="button" class="secondary" id="demoImportBtn">Add route to demo</button></div></div>
+<label style="display:flex;align-items:center;gap:9px;margin:12px 0"><input id="demoPinLive" type="checkbox" style="width:auto;transform:scale(1.2)"> Pin live Santa's current position as the demo starting point</label>
+<p class="small">Draw a route by clicking the map in travel order. You can combine drawn segments with imported scheduled routes. Use Finish Segment before importing another route or drawing a separate segment.</p>
+<div id="demoMap" class="demo-map"></div>
+<div class="toolbar" style="margin-top:12px"><button type="button" class="secondary" id="demoUndoBtn">Undo last point</button><button type="button" class="secondary" id="demoFinishSegmentBtn">Finish Segment</button><button type="button" class="secondary" id="demoClearBtn">Clear Demo</button><button type="button" id="demoSaveBtn">Save Demo</button></div>
+<div class="pointlist" id="demoPointCount">No demo route points yet.</div>
+<div class="grid"><div><label for="savedDemoSelect">Saved demos</label><select id="savedDemoSelect"><option value="">Choose a saved demo…</option></select></div><div><label for="demoSpeed">Playback speed</label><select id="demoSpeed"><option value="1.2">Slow walk · 2.7 mph</option><option value="2.2" selected>Slow drive · 4.9 mph</option><option value="3.0">Drive · 6.7 mph</option></select></div></div>
+<div class="toolbar"><button type="button" class="secondary" id="demoLoadBtn">Load Selected Demo</button><button type="button" class="secondary danger" id="demoStopBtn" disabled>Stop Demo</button></div>
+<div class="toolbar" style="margin-top:14px"><button type="button" id="startDemoBtn" style="width:100%;font-size:1.08rem;padding:15px">▶ START DEMO</button></div>
+<p class="small" id="demoStatus" role="status" aria-live="polite">Demo is not running.</p>
+</div></details>
 
 </div></main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script><script src="config.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><link href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css" rel="stylesheet"><script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script><script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script><script src="https://unpkg.com/leaflet-polylinedecorator@1.6.0/dist/leaflet.polylineDecorator.js"></script>
 <script>
 (()=>{const $=id=>document.getElementById(id);let auth,db,map,draft=[],draftLayer=null,draftArrowLayer=null,planCache={},editingId=null,historyCache={},currentGpsStatus=null,historicalLayer=null;let historicalOpenRoutes=new Set(),historicalRenderSignature=null;
+let demoMap=null,demoDraft=[],demoSegments=[],demoLayer=null,demoCache={},demoPlaybackTimer=null,demoPlaybackRunId=0;
 const say=t=>$('message').textContent=t;
 function formatPlanTime(value){if(!value)return 'Time not set';const parts=value.split(':').map(Number);if(parts.length<2||!Number.isFinite(parts[0])||!Number.isFinite(parts[1]))return value;const d=new Date();d.setHours(parts[0],parts[1],0,0);return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true});}
 try{firebase.initializeApp(window.SANTA_FIREBASE_CONFIG);auth=firebase.auth();db=firebase.database();}catch(e){say('Firebase initialization failed: '+e.message);return;}
 $('loginBtn').onclick=async()=>{const password=$('password').value;if(!password){say('Enter the access password.');return;}$('loginBtn').disabled=true;try{const response=await fetch('https://santa-tracker-auth.mitchellgeissler.workers.dev/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password})});const result=await response.json();if(!response.ok)throw new Error(result.error||'Authentication failed.');await auth.signInWithCustomToken(result.token);$('password').value='';}catch(e){say('Sign-in failed: '+e.message);}finally{$('loginBtn').disabled=false;}};
 auth.onAuthStateChanged(user=>{const ok=!!user&&window.SANTA_TRACKER_ALLOWED_UIDS.includes(user.uid);$('loginPanel').classList.toggle('hidden',ok);$('adminPanel').classList.toggle('hidden',!ok);if(user&&!ok){auth.signOut();say('This account is not authorized for administration.');}if(ok){initAdmin();}});
 $('logoutBtn').onclick=()=>auth.signOut();
-function initAdmin(){if(map)return;db.ref('photoSubmissions').on('value',snap=>renderPhotoSubmissions(snap.val()||{}),err=>{$('pendingPhotoSubmissions').textContent='Unable to load submissions: '+err.message;});map=L.map('map',{scrollWheelZoom:true}).setView([30.376,-89.748],10);L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',maxZoom:22,attribution:'© <a href="https://openfreemap.org/">OpenFreeMap</a> © <a href="https://openmaptiles.org/">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);document.querySelectorAll('.admin-accordion').forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&map)setTimeout(()=>map.invalidateSize(),180);}));draftLayer=L.layerGroup().addTo(map);draftArrowLayer=L.layerGroup().addTo(map);historicalLayer=L.layerGroup().addTo(map);map.on('zoomend',()=>{const z=map.getZoom(),smooth=z>=18?.45:z>=17?.75:z>=16?1.05:1.5;draftLayer.eachLayer(layer=>{if(layer instanceof L.Polyline){layer.options.smoothFactor=smooth;layer.redraw();}});renderDraftArrows();});map.on('click',e=>{const point={lat:e.latlng.lat,lng:e.latlng.lng};if($('planMarker').checked)draft=[point];else draft.push(point);renderDraft();});db.ref('santa/plannedTracks').on('value',s=>{planCache=s.val()||{};renderPlans();},e=>{planCache={};renderPlans();say('Unable to load saved routes: '+e.message);});db.ref('santa/history').on('value',s=>{historyCache=s.val()||{};renderHistoricalRoutes();},e=>{$('historicalRoutesList').textContent='Unable to load historical GPS routes: '+e.message;});db.ref('santa/current').on('value',s=>{const next=s.val()||null,wasLive=!!(currentGpsStatus&&currentGpsStatus.status==='live'),isLive=!!(next&&next.status==='live');currentGpsStatus=next;if(wasLive!==isLive){historicalRenderSignature=null;renderHistoricalRoutes();}},()=>{});setTimeout(()=>map.invalidateSize(),150);}
+function initAdmin(){if(map)return;db.ref('photoSubmissions').on('value',snap=>renderPhotoSubmissions(snap.val()||{}),err=>{$('pendingPhotoSubmissions').textContent='Unable to load submissions: '+err.message;});map=L.map('map',{scrollWheelZoom:true}).setView([30.376,-89.748],10);L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',maxZoom:22,attribution:'© <a href="https://openfreemap.org/">OpenFreeMap</a> © <a href="https://openmaptiles.org/">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);document.querySelectorAll('.admin-accordion').forEach(d=>d.addEventListener('toggle',()=>{if(d.open&&map)setTimeout(()=>map.invalidateSize(),180);if(d.id==='demoModeAccordion'&&d.open){setTimeout(()=>{initDemoMap();if(demoMap)demoMap.invalidateSize();},180);}}));draftLayer=L.layerGroup().addTo(map);draftArrowLayer=L.layerGroup().addTo(map);historicalLayer=L.layerGroup().addTo(map);map.on('zoomend',()=>{const z=map.getZoom(),smooth=z>=18?.45:z>=17?.75:z>=16?1.05:1.5;draftLayer.eachLayer(layer=>{if(layer instanceof L.Polyline){layer.options.smoothFactor=smooth;layer.redraw();}});renderDraftArrows();});map.on('click',e=>{const point={lat:e.latlng.lat,lng:e.latlng.lng};if($('planMarker').checked)draft=[point];else draft.push(point);renderDraft();});db.ref('santa/plannedTracks').on('value',s=>{planCache=s.val()||{};renderPlans();renderDemoImportOptions();},e=>{planCache={};renderPlans();renderDemoImportOptions();say('Unable to load saved routes: '+e.message);});
+db.ref('santa/demos').on('value',s=>{demoCache=s.val()||{};renderSavedDemos();},e=>{say('Unable to load saved demos: '+e.message);});db.ref('santa/history').on('value',s=>{historyCache=s.val()||{};renderHistoricalRoutes();},e=>{$('historicalRoutesList').textContent='Unable to load historical GPS routes: '+e.message;});db.ref('santa/current').on('value',s=>{const next=s.val()||null,wasLive=!!(currentGpsStatus&&currentGpsStatus.status==='live'),isLive=!!(next&&next.status==='live');currentGpsStatus=next;if(wasLive!==isLive){historicalRenderSignature=null;renderHistoricalRoutes();}},()=>{});setTimeout(()=>map.invalidateSize(),150);}
 function renderDraftArrows(){
  if(!draftArrowLayer||!map)return;draftArrowLayer.clearLayers();if($('planMarker').checked||draft.length<2)return;
  const points=draft.map(p=>L.latLng(p.lat,p.lng)),zoom=map.getZoom(),spacing=zoom>=18?68:zoom>=17?78:90,minSeparation=38;let nextArrowAt=spacing,total=0;const segments=[],occupied=[];
@@ -73,6 +92,102 @@ $('savePlanBtn').onclick=async()=>{if(!auth.currentUser||!window.SANTA_TRACKER_A
 function beginEdit(id){const p=planCache[id];if(!p)return;$('routeEditorAccordion').open=true;setTimeout(()=>map.invalidateSize(),180);editingId=id;draft=(p.points||[]).map(pt=>({lat:Number(pt.lat),lng:Number(pt.lng)}));$('planMarker').checked=p.type==='marker';$('planDate').value=p.date||'';$('planTime').value=p.time||'';$('planName').value=p.label||'';$('planDescription').value=p.description||'';$('editorTitle').textContent='Edit scheduled Santa route';$('savePlanBtn').textContent='Save route changes';$('cancelEditBtn').classList.remove('hidden');renderDraft();if(draft.length)map.fitBounds(L.latLngBounds(draft.map(pt=>[pt.lat,pt.lng])).pad(.15));say('Editing '+(p.label||'scheduled route')+'. Add map points, undo, or clear and redraw, then save.');}
 function resetEditor(){editingId=null;draft=[];$('planMarker').checked=false;$('planDate').value='';$('planTime').value='';$('planName').value='';$('planDescription').value='';$('editorTitle').textContent='Create a scheduled Santa route';$('savePlanBtn').textContent='Save scheduled route';$('cancelEditBtn').classList.add('hidden');renderDraft();}
 $('cancelEditBtn').onclick=resetEditor;
+function initDemoMap(){
+ if(demoMap)return;
+ demoMap=L.map('demoMap',{scrollWheelZoom:true,preferCanvas:true}).setView([30.376,-89.748],11);
+ L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',maxZoom:22,attribution:'© OpenFreeMap © OpenMapTiles © OpenStreetMap contributors'}).addTo(demoMap);
+ demoLayer=L.layerGroup().addTo(demoMap);
+ demoMap.on('click',e=>{demoDraft.push({lat:e.latlng.lat,lng:e.latlng.lng});renderDemoDraft();});
+ demoMap.on('zoomend',renderDemoDraft);
+ renderDemoDraft();
+}
+function demoDistance(a,b){const rad=v=>v*Math.PI/180,lat1=rad(a.lat),lat2=rad(b.lat),dLat=lat2-lat1,dLng=rad(b.lng-a.lng),h=Math.sin(dLat/2)**2+Math.cos(lat1)*Math.cos(lat2)*Math.sin(dLng/2)**2;return 12742000*Math.atan2(Math.sqrt(h),Math.sqrt(Math.max(0,1-h)));}
+function renderDemoDraft(){
+ if(!demoLayer||!demoMap)return;demoLayer.clearLayers();const all=[];
+ demoSegments.forEach((seg,index)=>{const pts=(seg.points||[]).map(p=>[p.lat,p.lng]);all.push(...(seg.points||[]));if(pts.length>1){L.polyline(pts,{color:'#35d05b',weight:7,opacity:.8,lineCap:'round',lineJoin:'round'}).addTo(demoLayer);L.circleMarker(pts[0],{radius:5,color:'#fff',weight:2,fillColor:'#168c55',fillOpacity:1}).addTo(demoLayer);L.circleMarker(pts[pts.length-1],{radius:5,color:'#fff',weight:2,fillColor:'#c83b35',fillOpacity:1}).addTo(demoLayer);}else if(pts.length===1)L.marker(pts[0]).addTo(demoLayer);});
+ if(demoDraft.length){const pts=demoDraft.map(p=>[p.lat,p.lng]);all.push(...demoDraft);demoDraft.forEach((p,i)=>L.circleMarker([p.lat,p.lng],{radius:5,color:'#fff',weight:2,fillColor:i===0?'#168c55':'#c83b35',fillOpacity:1}).addTo(demoLayer));if(pts.length>1)L.polyline(pts,{color:'#f5c65b',weight:6,opacity:.95,dashArray:'9 7'}).addTo(demoLayer);}
+ $('demoPointCount').textContent=all.length+' route point'+(all.length===1?'':'s')+' across '+(demoSegments.length+(demoDraft.length?1:0))+' segment'+(demoSegments.length+(demoDraft.length?1:0)===1?'':'s')+'. Green = imported/finished routes; gold = current drawing.';
+}
+function finishDemoSegment(){
+ if(!demoDraft.length)return;
+ if(demoDraft.length<2){say('A demo route segment needs at least two points.');return;}
+ demoSegments.push({label:'Drawn demo route '+(demoSegments.length+1),type:'route',points:demoDraft.map(p=>({...p}))});demoDraft=[];renderDemoDraft();say('Demo route segment added.');
+}
+function renderDemoImportOptions(){
+ const select=$('demoImportRoute');if(!select)return;const prior=select.value;select.innerHTML='<option value="">Choose a scheduled route…</option>';
+ Object.entries(planCache).sort((a,b)=>((a[1].date||'')+(a[1].time||'')).localeCompare((b[1].date||'')+(b[1].time||''))).forEach(([id,p])=>{const option=document.createElement('option');option.value=id;option.textContent=(p.date||'No date')+' · '+formatPlanTime(p.time)+' · '+(p.label||'Scheduled route');select.append(option);});
+ if(prior&&planCache[prior])select.value=prior;
+}
+function addImportedDemoRoute(){
+ const id=$('demoImportRoute').value,p=planCache[id];if(!p)return say('Choose a scheduled route to import.');
+ const points=(p.points||[]).map(pt=>({lat:Number(pt.lat),lng:Number(pt.lng)})).filter(pt=>Number.isFinite(pt.lat)&&Number.isFinite(pt.lng));
+ if(!points.length)return say('That scheduled item has no usable map points.');
+ if(demoDraft.length)finishDemoSegment();
+ demoSegments.push({label:p.label||'Imported scheduled route',type:p.type||'route',sourceId:id,points});renderDemoDraft();if(points.length)demoMap.fitBounds(L.latLngBounds(points.map(pt=>[pt.lat,pt.lng])).pad(.12));say('Imported '+(p.label||'scheduled route')+' into Demo Mode.');
+}
+function flattenDemoSegments(segments,pinLive){
+ const points=[];(segments||[]).forEach(seg=>(seg.points||[]).forEach(p=>{const point={lat:Number(p.lat),lng:Number(p.lng)};if(Number.isFinite(point.lat)&&Number.isFinite(point.lng)&&point.lat>=-90&&point.lat<=90&&point.lng>=-180&&point.lng<=180){if(!points.length||demoDistance(points[points.length-1],point)>2)points.push(point);}}));
+ if(pinLive&&currentGpsStatus&&currentGpsStatus.status==='live'){const lat=Number(currentGpsStatus.lat),lng=Number(currentGpsStatus.lng);if(Number.isFinite(lat)&&Number.isFinite(lng)){if(!points.length||demoDistance({lat,lng},points[0])>2)points.unshift({lat,lng});}}
+ return points;
+}
+function renderSavedDemos(){
+ const select=$('savedDemoSelect');if(!select)return;const prior=select.value;select.innerHTML='<option value="">Choose a saved demo…</option>';
+ Object.entries(demoCache).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||'')).forEach(([id,d])=>{const option=document.createElement('option');option.value=id;option.textContent=d.name||'Unnamed demo';select.append(option);});
+ if(prior&&demoCache[prior])select.value=prior;
+}
+function loadSelectedDemo(){
+ const id=$('savedDemoSelect').value,d=demoCache[id];if(!d)return say('Choose a saved demo to load.');
+ demoSegments=Array.isArray(d.segments)?d.segments.map(s=>({label:s.label||'Demo route',type:s.type||'route',sourceId:s.sourceId||null,points:(s.points||[]).map(p=>({lat:Number(p.lat),lng:Number(p.lng)}))})): [{label:d.name||'Demo route',type:'route',points:(d.points||[]).map(p=>({lat:Number(p.lat),lng:Number(p.lng)}))}];
+ demoDraft=[];$('demoName').value=d.name||'';$('demoPinLive').checked=!!d.pinLiveStart;renderDemoDraft();
+ const points=flattenDemoSegments(demoSegments,false);if(points.length>1)demoMap.fitBounds(L.latLngBounds(points.map(p=>[p.lat,p.lng])).pad(.12));say('Loaded demo: '+(d.name||'Unnamed demo')+'.');
+}
+$('demoImportBtn').onclick=addImportedDemoRoute;
+$('demoUndoBtn').onclick=()=>{if(demoDraft.length)demoDraft.pop();else if(demoSegments.length){const last=demoSegments[demoSegments.length-1];last.points.pop();if(!last.points.length)demoSegments.pop();}renderDemoDraft();};
+$('demoFinishSegmentBtn').onclick=finishDemoSegment;
+$('demoClearBtn').onclick=()=>{demoDraft=[];demoSegments=[];renderDemoDraft();say('Demo drawing cleared.');};
+$('demoLoadBtn').onclick=loadSelectedDemo;
+$('demoSaveBtn').onclick=async()=>{
+ if(!auth.currentUser||!window.SANTA_TRACKER_ALLOWED_UIDS.includes(auth.currentUser.uid))return say('Not authorized.');
+ if(demoDraft.length)finishDemoSegment();
+ const name=$('demoName').value.trim();if(!name)return say('Enter a name for this demo.');
+ const points=flattenDemoSegments(demoSegments,false);if(points.length<2)return say('Draw or import a route with at least two points before saving.');
+ const payload={name,segments:demoSegments.map(s=>({label:s.label,type:s.type,sourceId:s.sourceId||null,points:s.points.map(p=>({lat:p.lat,lng:p.lng}))})),pinLiveStart:$('demoPinLive').checked,updatedAt:Date.now(),pointCount:points.length};
+ $('demoSaveBtn').disabled=true;try{const id=$('savedDemoSelect').value||db.ref('santa/demos').push().key;payload.createdAt=demoCache[id]?.createdAt||Date.now();await db.ref('santa/demos/'+id).set(payload);$('savedDemoSelect').value=id;say('Demo "'+name+'" saved. Select Start Demo to play it on the public map.');}catch(e){say('Could not save demo: '+e.message);}finally{$('demoSaveBtn').disabled=false;}
+};
+function stopDemoPlayback(message){
+ if(demoPlaybackTimer){clearInterval(demoPlaybackTimer);demoPlaybackTimer=null;}
+ demoPlaybackRunId++;$('demoStopBtn').disabled=true;
+ db.ref('santa/demo/active').set({active:false,endedAt:Date.now()}).then(()=>{$('demoStatus').textContent=message||'Demo stopped.';say(message||'Demo stopped.');}).catch(e=>say('Could not stop public demo: '+e.message));
+}
+$('demoStopBtn').onclick=()=>stopDemoPlayback('Demo stopped. Public map returned to normal GPS tracking.');
+$('startDemoBtn').onclick=async()=>{
+ if(demoPlaybackTimer)return say('A demo is already running. Stop it before starting another.');
+ const id=$('savedDemoSelect').value,d=demoCache[id];if(!id||!d)return say('Save the demo and select it before starting playback.');
+ const segments=(d.segments||[]).map(s=>({label:s.label,type:s.type,points:(s.points||[]).map(p=>({lat:Number(p.lat),lng:Number(p.lng)}))}));
+ const path=flattenDemoSegments(segments,!!d.pinLiveStart);if(path.length<2)return say(d.pinLiveStart?'A live starting position and a route are required.':'This saved demo needs at least two route points.');
+ const cumulative=[0];for(let i=1;i<path.length;i++)cumulative.push(cumulative[i-1]+demoDistance(path[i-1],path[i]));
+ const total=cumulative[cumulative.length-1];if(!Number.isFinite(total)||total<2)return say('The demo route is too short to play.');
+ const speed=Math.max(.5,Number($('demoSpeed').value)||1.2),runId=++demoPlaybackRunId,startedAt=Date.now(),trail=[];
+ function positionAt(distance){
+  if(distance>=total)return {...path[path.length-1]};
+  let i=1;while(i<cumulative.length&&cumulative[i]<distance)i++;
+  const span=cumulative[i]-cumulative[i-1],t=span>0?(distance-cumulative[i-1])/span:0;
+  return {lat:path[i-1].lat+(path[i].lat-path[i-1].lat)*t,lng:path[i-1].lng+(path[i].lng-path[i-1].lng)*t};
+ }
+ async function publish(){
+  if(runId!==demoPlaybackRunId)return;
+  const elapsed=(Date.now()-startedAt)/1000,distance=Math.min(total,elapsed*speed),position=positionAt(distance);
+  const last=trail[trail.length-1];if(!last||demoDistance(last,position)>=1)trail.push(position);
+  const data={active:true,name:d.name,lat:position.lat,lng:position.lng,timestamp:Date.now(),startedAt,speedMps:speed,progress:Math.min(1,distance/total),trail:trail.slice(-2500)};
+  try{await db.ref('santa/demo/active').set(data);}catch(e){say('Demo playback could not update the public map: '+e.message);stopDemoPlayback('Demo stopped because the public map update failed.');return;}
+  $('demoStatus').textContent='Playing "'+d.name+'" · '+Math.round(Math.min(100,distance/total*100))+'% complete · '+(distance/1609.344).toFixed(2)+' / '+(total/1609.344).toFixed(2)+' miles.';
+  $('demoStopBtn').disabled=false;
+  if(distance>=total){stopDemoPlayback('Demo completed. Public map returned to normal GPS tracking.');}
+ }
+ $('demoStatus').textContent='Starting demo on the public map…';$('startDemoBtn').disabled=true;
+ try{await publish();if(runId===demoPlaybackRunId)demoPlaybackTimer=setInterval(publish,1000);}catch(e){say('Could not start demo: '+e.message);}finally{$('startDemoBtn').disabled=false;}
+};
+
 let photoLocationMap=null,photoLocationMarker=null,photoLocationEditing=null;function openPhotoLocationEditor(id,p){photoLocationEditing={id,p};const modal=$('photoLocationModal'),current=p.location||{};const lat=Number(current.lat??current.latitude),lng=Number(current.lng??current.longitude);const valid=Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180;const start=valid?[lat,lng]:[30.376,-89.748];$('photoLocationLabel').value=current.label||'';modal.classList.add('open');if(!photoLocationMap){photoLocationMap=L.map('photoLocationMap',{scrollWheelZoom:true}).setView(start,valid?16:12);L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',maxZoom:22,attribution:'© <a href="https://openfreemap.org/">OpenFreeMap</a> © <a href="https://openmaptiles.org/">OpenMapTiles</a> contributors'}).addTo(photoLocationMap);photoLocationMap.on('click',e=>setPhotoLocationMarker(e.latlng));}photoLocationMap.setView(start,valid?16:12);setPhotoLocationMarker(L.latLng(start[0],start[1]));setTimeout(()=>photoLocationMap.invalidateSize(),120);}function setPhotoLocationMarker(latlng){if(photoLocationMarker)photoLocationMarker.setLatLng(latlng);else photoLocationMarker=L.marker(latlng,{draggable:true}).addTo(photoLocationMap);photoLocationMarker.dragging.enable();}function closePhotoLocationEditor(){ $('photoLocationModal').classList.remove('open');photoLocationEditing=null;} $('photoLocationCancel').onclick=closePhotoLocationEditor;$('photoLocationModal').addEventListener('click',e=>{if(e.target===$('photoLocationModal'))closePhotoLocationEditor();});$('photoLocationSave').onclick=async()=>{if(!photoLocationEditing||!photoLocationMarker)return;const point=photoLocationMarker.getLatLng(),location={lat:point.lat,lng:point.lng,label:$('photoLocationLabel').value.trim()||'Admin-selected location'};const {id,p}=photoLocationEditing;const btn=$('photoLocationSave');btn.disabled=true;try{await db.ref('photoSubmissions/'+id+'/location').set(location);if(p.galleryId)await db.ref('photoGallery/'+p.galleryId+'/location').set(location);say('Photo map location updated.');closePhotoLocationEditor();}catch(e){say('Could not update photo location: '+e.message);}finally{btn.disabled=false;}};function photoDateTimeInputValue(value){if(!value)return'';const d=new Date(value);if(Number.isNaN(d.getTime()))return String(value).slice(0,16);const pad=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());}
 function renderPhotoSubmissions(items){
  const entries=Object.entries(items||{}).sort((a,b)=>(b[1].submittedAt||0)-(a[1].submittedAt||0));

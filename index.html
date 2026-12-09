@@ -1071,7 +1071,7 @@
     if(!santaGpsLive||!latestSantaGpsPosition||(demoActiveState&&demoActiveState.active)||liveFollowPausedUntil>Date.now())return;
     const target=[latestSantaGpsPosition.lat,latestSantaGpsPosition.lng];
     const center=map.getCenter();
-    const moved=map.distance(center,target)>35;
+    const moved=map.distance(center,target)>1;
     const zoomChanged=Math.abs(map.getZoom()-santaFollowZoom)>0.1;
     if(moved||zoomChanged){
       map.stop();

@@ -909,7 +909,9 @@
       demoRouteLayer.eachLayer(layer=>{layer.redraw();layer.bringToFront();});
       const demoRenderer=demoRouteLayer.getLayers()[0].options.renderer;
       const rendererType=demoRenderer&&demoRenderer.constructor?demoRenderer.constructor.name:'unknown';
-      const rendererElement=demoRenderer&&demoRenderer.getContainer?demoRenderer.getContainer():null;
+      // Leaflet Renderer stores its canvas/SVG DOM element in _container;
+      // it does not expose getContainer().
+      const rendererElement=demoRenderer&&demoRenderer._container||null;
       const rendererPane=rendererElement&&rendererElement.parentElement;
       const targetPane=map.getPane('demoCompletedRoutePane');
       demoDiagnosticEl.textContent='DEMO DIAGNOSTIC · received '+trail.length+' breadcrumbs · layer '+(map.hasLayer(demoRouteLayer)?'on map':'NOT ON MAP')+' · '+rendererType+' '+(rendererElement&&rendererElement.isConnected?'attached':'not attached')+' · pane '+(rendererPane&&rendererPane.className||'none')+' · target '+(targetPane&&targetPane.contains(rendererElement)?'correct':'wrong');

@@ -571,6 +571,9 @@
   const completedRoutePane=map.createPane('completedRoutePane');
   completedRoutePane.style.zIndex='650';
   completedRoutePane.style.pointerEvents='none';
+  const demoCompletedRoutePane=map.createPane('demoCompletedRoutePane');
+  demoCompletedRoutePane.style.zIndex='655';
+  demoCompletedRoutePane.style.pointerEvents='none';
   const demoSantaPane=map.createPane('demoSantaPane');
   demoSantaPane.style.zIndex='720';
   demoSantaPane.style.pointerEvents='none';
@@ -602,7 +605,7 @@
   });
   function setMapEffects(active){if(mapSnow)mapSnow.classList.toggle('active',!!active);}
   let santaMarker = null, routeLine = null, hasCentered = false;
-  let demoActiveState = null, demoMarker = null, demoRouteLayer = null, demoRouteSignature = '', demoPlannedRouteLayer = null, demoPlannedRouteSignature = '', demoHasCentered = false, lastCurrentRecord = null;
+  let demoActiveState = null, demoMarker = null, demoRouteLayer = null, demoRouteSignature = '', demoHasCentered = false, lastCurrentRecord = null;
   let previousSantaGps = null;
   let santaIconImageSrc = 'https://mookiemoo1103.github.io/santa-tracker/live-santa-westbound.webp?v=1';
   function applySantaDirectionIcon(){
@@ -831,48 +834,40 @@
       if(demoMarker){map.removeLayer(demoMarker);demoMarker=null;}
       if(demoRouteLayer){map.removeLayer(demoRouteLayer);demoRouteLayer=null;}
       demoRouteSignature='';
-      if(demoPlannedRouteLayer){map.removeLayer(demoPlannedRouteLayer);demoPlannedRouteLayer=null;}
-      demoPlannedRouteSignature='';
       if(santaMarker)santaMarker.setOpacity(1);
-      if(wasActive&&lastCurrentRecord)updateCurrent(lastCurrentRecord);
-      else if(wasActive){if(statusBarEl){statusBarEl.classList.remove('is-live');statusBarEl.classList.add('is-off');}}
+      if(wasActive){
+        if(lastCurrentRecord)updateCurrent(lastCurrentRecord);
+        else if(statusBarEl){statusBarEl.classList.remove('is-live');statusBarEl.classList.add('is-off');}
+        // Restore the ordinary planned-route display through its normal renderer.
+        refreshPlanDates();
+      }
       return;
     }
     const lat=Number(data.lat),lng=Number(data.lng);
     if(!Number.isFinite(lat)||!Number.isFinite(lng)||lat<-90||lat>90||lng<-180||lng>180)return;
+    const wasDemoActive=!!(demoActiveState&&demoActiveState.active);
     demoActiveState=data;
     if(santaMarker)santaMarker.setOpacity(0);
+    // Do not create a second planned line, endpoints, or arrows. Select the
+    // corresponding saved route in the existing schedule renderer instead.
+    if(!wasDemoActive&&data.plannedRouteId&&plannedTracks[data.plannedRouteId]){
+      const selected=plannedTracks[data.plannedRouteId];
+      if(selected.date){selectedPlanDate=selected.date;selectedPlanId=data.plannedRouteId;userSelectedPlanDate=true;refreshPlanDates();}
+    }
     const position=[lat,lng];
     if(!demoMarker)demoMarker=L.marker(position,{pane:'demoSantaPane',icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:11000}).addTo(map);
     else demoMarker.setLatLng(position);
-    const route=Array.isArray(data.route)?data.route.map(p=>[Number(p.lat),Number(p.lng)]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180):[];
-    const routeSignature=route.map(p=>p[0].toFixed(6)+','+p[1].toFixed(6)).join('|');
-    if(routeSignature!==demoPlannedRouteSignature){
-      demoPlannedRouteSignature=routeSignature;
-      if(demoPlannedRouteLayer)map.removeLayer(demoPlannedRouteLayer);
-      demoPlannedRouteLayer=L.layerGroup().addTo(map);
-      if(route.length>1){
-        L.polyline(route,{color:'#35d05b',weight:6,opacity:.82,lineCap:'round',lineJoin:'round',smoothFactor:.5}).addTo(demoPlannedRouteLayer);
-        addNonOverlappingRouteArrows(route.map(p=>L.latLng(p[0],p[1])),[],demoPlannedRouteLayer);
-        [{point:route[0],label:'START',color:'#079b35'},{point:route[route.length-1],label:'END',color:'#d71920'}].forEach(item=>L.marker(item.point,{interactive:false,keyboard:false,icon:L.divIcon({className:'route-endpoint-label',html:'<div style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:13px;height:13px;border-radius:50%;background:'+item.color+';border:2px solid #fff;box-shadow:0 1px 4px #0009"></span><span style="background:'+item.color+';color:#fff;font-weight:900;font-size:12px;padding:3px 7px;border-radius:5px;letter-spacing:.4px;box-shadow:0 1px 4px #0008">'+item.label+'</span></div>',iconSize:[65,22],iconAnchor:[0,11]})}).addTo(demoPlannedRouteLayer));
-      }
-    }
-    const trail=Array.isArray(data.trail)?data.trail.map(p=>[Number(p.lat),Number(p.lng)]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1])):[];
+    const trail=Array.isArray(data.trail)?data.trail.map(p=>[Number(p.lat),Number(p.lng)]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180):[];
     const signature=String(data.timestamp||'')+':'+trail.length+':'+(trail.length?trail[trail.length-1].join(','):'');
     if(signature!==demoRouteSignature){
       demoRouteSignature=signature;
       if(trail.length>1){
-        // Keep the two candy-cane strokes mounted and extend their coordinates.
-        // Recreating a Leaflet layer on every 500 ms update can make it flicker
-        // or appear to vanish on slower devices.
+        // Dedicated pane prevents the demo trail from being buried by the
+        // regular GPS history renderer. Styling matches the live candy-cane.
         if(!demoRouteLayer){
-          // Match the proven live-route candy-cane treatment exactly, but keep
-          // these layers owned by Demo Mode so stopping the demo removes them.
-          const whiteStripe=L.polyline(trail,{pane:'completedRoutePane',color:'#fffaf0',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:1.5});
-          const redStripe=L.polyline(trail,{pane:'completedRoutePane',color:'#d43d35',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'16 16',dashOffset:'0',smoothFactor:1.5});
+          const whiteStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',color:'#fffaf0',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:1.5});
+          const redStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',color:'#d43d35',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'16 16',dashOffset:'0',smoothFactor:1.5});
           demoRouteLayer=L.layerGroup([whiteStripe,redStripe]).addTo(map);
-          whiteStripe.bringToFront();
-          redStripe.bringToFront();
         }else{
           demoRouteLayer.eachLayer(layer=>layer.setLatLngs(trail));
         }

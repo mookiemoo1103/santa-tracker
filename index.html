@@ -901,7 +901,14 @@
         // zero in the public map. Give the renderer the live map dimensions.
         const size=map.getSize();
         const demoCanvas=demoTrailRenderer._container;
-        if(demoCanvas){demoCanvas.style.width=size.x+'px';demoCanvas.style.height=size.y+'px';}
+        if(demoCanvas){
+          demoCanvas.style.setProperty('width',size.x+'px','important');
+          demoCanvas.style.setProperty('height',size.y+'px','important');
+          demoCanvas.style.setProperty('display','block','important');
+          demoCanvas.style.setProperty('position','absolute','important');
+          demoCanvas.style.setProperty('left','0px','important');
+          demoCanvas.style.setProperty('top','0px','important');
+        }
         // Leaflet computes path bounds when each polyline is added; do not
         // call the private bounds method without a layer argument.
         demoTrailRenderer._update();
@@ -923,6 +930,7 @@
       const rendererPaths=demoRenderer&&demoRenderer._layers?Object.keys(demoRenderer._layers).length:0;
       const canvasWidth=rendererElement&&rendererElement.width||0,canvasHeight=rendererElement&&rendererElement.height||0;
       const canvasCssWidth=rendererElement&&rendererElement.getBoundingClientRect?Math.round(rendererElement.getBoundingClientRect().width):0;
+      const canvasCssHeight=rendererElement&&rendererElement.getBoundingClientRect?Math.round(rendererElement.getBoundingClientRect().height):0;
       const canvasContext=demoRenderer&&demoRenderer._ctx?'ctx yes':'ctx no';
       if(rendererElement&&demoRenderer&&demoRenderer._ctx&&Date.now()-demoCanvasPixelCheckAt>2000){demoCanvasPixelCheckAt=Date.now();try{const pixels=demoRenderer._ctx.getImageData(0,0,canvasWidth,canvasHeight).data;let painted=0,red=0,white=0;for(let p=0;p<pixels.length;p+=4){const a=pixels[p+3],r=pixels[p],g=pixels[p+1],b=pixels[p+2];if(a>0){painted++;if(r>120&&r>g*1.45&&r>b*1.35&&g<150)red++;if(r>190&&g>185&&b>170)white++;}}demoCanvasPixelCount=painted+' painted px';demoCanvasColorCount='red '+red+' / white '+white;}catch(error){demoCanvasPixelCount='pixel read error';demoCanvasColorCount='';}}
       const pathDetails=demoRouteLayer.getLayers().map(layer=>({registered:!!(layer._renderer===demoRenderer),points:(layer.getLatLngs()||[]).length,style:layer.options.color+'/'+layer.options.weight,parts:layer._parts&&layer._parts[0]||[]}));
@@ -932,7 +940,7 @@
       const projectedSanta=map.latLngToLayerPoint([lat,lng]);
       const lastPathPoint=pathDetails[0].parts.length?pathDetails[0].parts[pathDetails[0].parts.length-1]:null;
       const coordinateCheck=lastPathPoint?'Santa '+Math.round(santaScreen.x)+','+Math.round(santaScreen.y)+' · canvas '+Math.round(canvasOffset.x)+','+Math.round(canvasOffset.y)+' '+Math.round(canvasRect.width)+'x'+Math.round(canvasRect.height)+' · path end '+Math.round(lastPathPoint.x)+','+Math.round(lastPathPoint.y)+' · projected '+Math.round(projectedSanta.x)+','+Math.round(projectedSanta.y):'path screen coordinates pending';
-      demoDiagnosticEl.textContent='DEMO DIAGNOSTIC · pts '+trail.length+' · paths '+rendererPaths+'/2 · '+rendererType+' '+canvasWidth+'x'+canvasHeight+' css '+canvasCssWidth+'px '+canvasContext+' · '+demoCanvasPixelCount+' ('+demoCanvasColorCount+') · '+(rendererElement&&rendererElement.isConnected?'attached':'detached')+' · pane '+(rendererPane&&rendererPane.className||'none')+' · target '+(targetPane&&targetPane.contains(rendererElement)?'correct':'wrong')+' · '+coordinateCheck+' · '+pathDetails.map(p=>(p.registered?'R':'!')+p.points+' '+p.style).join(' | ');
+      demoDiagnosticEl.textContent='DEMO DIAGNOSTIC · pts '+trail.length+' · paths '+rendererPaths+'/2 · '+rendererType+' '+canvasWidth+'x'+canvasHeight+' css '+canvasCssWidth+'x'+canvasCssHeight+'px '+canvasContext+' · '+demoCanvasPixelCount+' ('+demoCanvasColorCount+') · '+(rendererElement&&rendererElement.isConnected?'attached':'detached')+' · pane '+(rendererPane&&rendererPane.className||'none')+' · target '+(targetPane&&targetPane.contains(rendererElement)?'correct':'wrong')+' · '+coordinateCheck+' · '+pathDetails.map(p=>(p.registered?'R':'!')+p.points+' '+p.style).join(' | ');
     }
     if(statusBarEl){statusBarEl.style.display='';statusBarEl.classList.remove('is-off');statusBarEl.classList.add('is-live');}
     if(streetCardEl)streetCardEl.style.display='flex';

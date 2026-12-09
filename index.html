@@ -525,7 +525,7 @@
       <div class="photo-submit-content">
         <p>Share your pictures with St. Tammany Fire Protection District No. 11.</p>
         <form id="photoSubmissionForm" class="photo-form">
-          <label for="photoFile">Attach photos (up to 5)</label><input id="photoFile" type="file" accept="image/*" multiple required><div class="small" id="photoSelectionStatus">You can select up to 5 photos at once.</div><input id="photoCameraFile" type="file" accept="image/*" capture="environment" hidden><button type="button" id="photoTakePicture" class="photo-camera-button">📷 TAKE PHOTO WITH CAMERA</button>
+          <label for="photoFile">Attach photos (up to 5)</label><input id="photoFile" type="file" accept="image/*" multiple required><div class="small" id="photoSelectionStatus">No photos selected yet.</div><input id="photoCameraFile" type="file" accept="image/*" capture="environment" hidden>
           <label for="photoCaption">Caption (optional)</label><textarea id="photoCaption" maxlength="240" placeholder="Add a caption for your photo"></textarea>
           <label for="photoTakenAt">Date and time photo was taken (optional)</label><div class="photo-datetime-row"><input id="photoTakenAt" type="datetime-local"><button type="button" id="photoTakenNow">NOW</button></div>
           <div class="photo-actions"><button type="button" id="photoUseLocation">📍 ADD MY LOCATION</button><button type="button" id="photoChooseMap">🗺️ SELECT LOCATION ON MAP</button></div>
@@ -882,10 +882,9 @@
       const list=Array.from(files||[]);
       if(list.length>5){photoSelectionStatus.textContent='Please select no more than 5 photos.';return false;}
       const transfer=new DataTransfer();list.forEach(file=>transfer.items.add(file));photoFileInput.files=transfer.files;
-      photoSelectionStatus.textContent=list.length?list.length+' of 5 photos selected.':'You can select up to 5 photos at once.';
+      photoSelectionStatus.textContent=list.length?list.length+' photo'+(list.length===1?'':'s')+' selected.':'No photos selected yet.';
       return true;
     }
-    document.getElementById('photoTakePicture').addEventListener('click',()=>photoCameraInput.click());
     document.getElementById('photoCameraJump').addEventListener('click',()=>photoCameraInput.click());
     photoFileInput.addEventListener('change',()=>{if(!setSelectedPhotoFiles(photoFileInput.files))photoFileInput.value='';});
     photoCameraInput.addEventListener('change',()=>{
@@ -909,7 +908,7 @@
         const baseRecord={caption:document.getElementById('photoCaption').value.trim(),takenAt:document.getElementById('photoTakenAt').value||null,location:photoLocation||null,status:'pending',submittedAt:Date.now(),waiverAccepted:true,waiverText:'I give St. Tammany Fire Protection District No. 11 "Pearl River Fire Department" permission to share photo(s) publicly, including permission from a parent or guardian for any children shown. No private addresses, identifying information or inappropriate content.'};
         const updates={};images.forEach(image=>{updates[photoSubmissionsRef.push().key]={...baseRecord,image};});
         await photoSubmissionsRef.update(updates);
-        e.target.reset();photoLocation=null;photoLocationStatus.textContent='Location is optional. You can share your current location or select an approximate spot on the map.';photoSelectionStatus.textContent='You can select up to 5 photos at once.';
+        e.target.reset();photoLocation=null;photoLocationStatus.textContent='Location is optional. You can share your current location or select an approximate spot on the map.';photoSelectionStatus.textContent='No photos selected yet.';
         status.textContent=files.length+' photo'+(files.length===1?' was':'s were')+' submitted for review. They will appear publicly only if approved.';
       }catch(err){status.textContent='Photo could not be submitted: '+err.message;}
       finally{button.disabled=false;}

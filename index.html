@@ -755,7 +755,14 @@
       if(!hasCoordinates)streetEl.textContent='Waiting for live GPS location…';
       return;
     }
+    // Update the visible live/offline indicators immediately from the same
+    // freshness decision used to show the current-street card and Santa marker.
+    // Do this before map effects, geocoding, or road snapping can run.
     if(statusBarEl){statusBarEl.classList.remove('is-off');statusBarEl.classList.add('is-live');}
+    statusEl.textContent='Santa’s location is updating live.';
+    timeEl.textContent='Last update: '+displayTime(rawUpdatedAt);
+    dot.className='dot live';
+    label.textContent='SANTA IS ON THE MOVE';
     setMapEffects(true);
     latestSantaGpsPosition={lat,lng};
     setSantaDirection(lat,lng);
@@ -769,10 +776,6 @@
     if(santaMarker.getElement())santaMarker.getElement().classList.toggle('santa-reverse',santaReverse);
     followSanta(rawLivePosition);
     snapCurrentToRoad(lat,lng);
-    statusEl.textContent='Santa’s location is updating live.';
-    timeEl.textContent='Last update: '+displayTime(rawUpdatedAt);
-    dot.className='dot live';
-    label.textContent='SANTA IS ON THE MOVE';
   }
   let routeMatchTimer = null, routeMatchBusy = false, routeMatchSignature = '';
   async function matchRouteToRoad(points){

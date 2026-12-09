@@ -882,8 +882,8 @@
     if(!lastTrailPoint||Math.abs(lastTrailPoint[0]-lat)+Math.abs(lastTrailPoint[1]-lng)>1e-10)trail.push([lat,lng]);
     if(trail.length>1){
       if(!demoRouteLayer){
-        const whiteStripe=L.polyline(trail,{pane:'completedRoutePane',color:'#fffaf0',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:0});
-        const redStripe=L.polyline(trail,{pane:'completedRoutePane',color:'#d43d35',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'16 16',dashOffset:'0',smoothFactor:0});
+        const whiteStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',color:'#fffaf0',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:0});
+        const redStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',color:'#d43d35',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'16 16',dashOffset:'0',smoothFactor:0});
         demoRouteLayer=L.layerGroup([whiteStripe,redStripe]).addTo(map);
       }else{
         demoRouteLayer.eachLayer(layer=>layer.setLatLngs(trail));

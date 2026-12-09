@@ -828,7 +828,7 @@
     applySantaDirectionIcon();
     updateSantaRadarScale();
     if(santaMarker.getElement())santaMarker.getElement().classList.toggle('santa-reverse',santaReverse);
-    if(!wasTrackingOn){liveFollowPausedUntil=0;followSanta(rawLivePosition,true);}
+    if(!wasTrackingOn){liveFollowPausedUntil=0;followSanta(rawLivePosition,true);}else if(liveFollowPausedUntil<=Date.now()){followSanta(rawLivePosition,false);}
     snapCurrentToRoad(lat,lng);
     timeEl.textContent='Last update: '+displayTime(rawUpdatedAt);
   }

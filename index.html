@@ -643,7 +643,9 @@
     liveFollowPausedUntil=Number.POSITIVE_INFINITY;
     if(liveFollowResumeTimer){clearTimeout(liveFollowResumeTimer);liveFollowResumeTimer=null;}
   }
+  map.on('dragstart',pauseLiveFollowForBrowsing);
   function followSanta(latlng){
+    if(demoActiveState&&demoActiveState.active)return;
     if(liveFollowPausedUntil>Date.now())return;
     if(liveFollowResumeTimer){clearTimeout(liveFollowResumeTimer);liveFollowResumeTimer=null;}
     // Restore the intended street-level zoom on the first live fix; thereafter

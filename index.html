@@ -867,8 +867,10 @@
   const routeArrowMinZoom=16;
   // Pause automatic recentering while a visitor explores the map or schedule.
   map.on('dragstart',pauseLiveFollowForBrowsing);
-  map.on('zoomstart',pauseLiveFollowForBrowsing);
   map.on('click',pauseLiveFollowForBrowsing);
+  map.on('dblclick',pauseLiveFollowForBrowsing);
+  map.getContainer().addEventListener('wheel',pauseLiveFollowForBrowsing,{passive:true});
+  map.getContainer().addEventListener('touchstart',pauseLiveFollowForBrowsing,{passive:true});
   plannedDatesEl.addEventListener('click',pauseLiveFollowForBrowsing);
   plannedChoicesEl.addEventListener('click',pauseLiveFollowForBrowsing);
   function updateRouteArrowVisibility(){

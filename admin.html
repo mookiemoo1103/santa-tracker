@@ -62,7 +62,7 @@ button.danger{background:#b52e35!important;color:#fff!important;border-color:#e0
 <div class="toolbar" style="margin-top:12px"><button type="button" class="secondary" id="demoUndoBtn">Undo last point</button><button type="button" class="secondary" id="demoFinishSegmentBtn">Finish Segment</button><button type="button" class="secondary" id="demoClearBtn">Clear Demo</button><button type="button" id="demoSaveBtn">Save Demo</button></div>
 <div class="pointlist" id="demoPointCount">No demo route points yet.</div>
 <div class="grid"><div><label for="savedDemoSelect">Saved demos</label><select id="savedDemoSelect"><option value="">Choose a saved demo…</option></select></div><div><label for="demoSpeed">Playback speed</label><select id="demoSpeed"><option value="1.2">Slow walk · 2.7 mph</option><option value="2.2" selected>Slow drive · 4.9 mph</option><option value="3.0">Drive · 6.7 mph</option></select></div></div>
-<div class="toolbar"><button type="button" class="secondary" id="demoLoadBtn">Load Selected Demo</button></div>
+<div class="toolbar"><button type="button" class="secondary" id="demoLoadBtn">Load Selected Demo</button><button type="button" class="secondary" id="demoEditBtn">✏️ Edit Selected Demo</button><button type="button" class="danger" id="demoDeleteBtn">Delete Selected Demo</button></div>
 <div class="demo-actions" style="margin-top:14px"><button type="button" id="startDemoBtn" class="demo-start" aria-pressed="false">▶ START DEMO</button><button type="button" id="demoStopBtn" class="demo-stop" disabled aria-pressed="false">■ STOP DEMO</button></div>
 <p class="small demo-status" id="demoStatus" role="status" aria-live="polite">Demo is not running.</p>
 </div></details>
@@ -71,7 +71,7 @@ button.danger{background:#b52e35!important;color:#fff!important;border-color:#e0
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script><script src="config.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><link href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css" rel="stylesheet"><script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script><script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script><script src="https://unpkg.com/leaflet-polylinedecorator@1.6.0/dist/leaflet.polylineDecorator.js"></script>
 <script>
 (()=>{const $=id=>document.getElementById(id);let auth,db,map,draft=[],draftLayer=null,draftArrowLayer=null,planCache={},editingId=null,historyCache={},currentGpsStatus=null,historicalLayer=null;let historicalOpenRoutes=new Set(),historicalRenderSignature=null;
-let demoMap=null,demoDraft=[],demoSegments=[],demoLayer=null,demoCache={},demoPlaybackTimer=null,demoPlaybackRunId=0;
+let demoMap=null,demoDraft=[],demoSegments=[],demoLayer=null,demoCache={},demoPlaybackTimer=null,demoPlaybackRunId=0,demoEditingId=null;
 const say=t=>$('message').textContent=t;
 function formatPlanTime(value){if(!value)return 'Time not set';const parts=value.split(':').map(Number);if(parts.length<2||!Number.isFinite(parts[0])||!Number.isFinite(parts[1]))return value;const d=new Date();d.setHours(parts[0],parts[1],0,0);return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true});}
 try{firebase.initializeApp(window.SANTA_FIREBASE_CONFIG);auth=firebase.auth();db=firebase.database();}catch(e){say('Firebase initialization failed: '+e.message);return;}
@@ -136,24 +136,36 @@ function renderSavedDemos(){
  Object.entries(demoCache).sort((a,b)=>(a[1].name||'').localeCompare(b[1].name||'')).forEach(([id,d])=>{const option=document.createElement('option');option.value=id;option.textContent=d.name||'Unnamed demo';select.append(option);});
  if(prior&&demoCache[prior])select.value=prior;
 }
-function loadSelectedDemo(){
- const id=$('savedDemoSelect').value,d=demoCache[id];if(!d)return say('Choose a saved demo to load.');
- demoSegments=Array.isArray(d.segments)?d.segments.map(s=>({label:s.label||'Demo route',type:s.type||'route',sourceId:s.sourceId||null,points:(s.points||[]).map(p=>({lat:Number(p.lat),lng:Number(p.lng)}))})): [{label:d.name||'Demo route',type:'route',points:(d.points||[]).map(p=>({lat:Number(p.lat),lng:Number(p.lng)}))}];
+function loadSelectedDemo(editing=false){
+ const id=$('savedDemoSelect').value,d=demoCache[id];if(!id||!d)return say('Choose a saved demo first.');
+ demoSegments=Array.isArray(d.segments)&&d.segments.length?d.segments.map(s=>({label:s.label||'Demo route',type:s.type||'route',sourceId:s.sourceId||null,points:(s.points||[]).map(p=>({lat:Number(p.lat),lng:Number(p.lng)}))})): [{label:d.name||'Demo route',type:'route',points:(d.points||[]).map(p=>({lat:Number(p.lat),lng:Number(p.lng)}))}];
  demoDraft=[];$('demoName').value=d.name||'';$('demoPinLive').checked=!!d.pinLiveStart;renderDemoDraft();
- const points=flattenDemoSegments(demoSegments,false);if(points.length>1)demoMap.fitBounds(L.latLngBounds(points.map(p=>[p.lat,p.lng])).pad(.12));say('Loaded demo: '+(d.name||'Unnamed demo')+'.');
+ const points=flattenDemoSegments(demoSegments,false);if(points.length>1&&demoMap)demoMap.fitBounds(L.latLngBounds(points.map(p=>[p.lat,p.lng])).pad(.12));
+ if(editing){demoEditingId=id;$('demoSaveBtn').textContent='Save Demo Changes';say('Editing saved demo: '+(d.name||'Unnamed demo')+'. Make changes, then select Save Demo Changes.');}
+ else say('Loaded demo: '+(d.name||'Unnamed demo')+'.');
 }
 $('demoImportBtn').onclick=addImportedDemoRoute;
 $('demoUndoBtn').onclick=()=>{if(demoDraft.length)demoDraft.pop();else if(demoSegments.length){const last=demoSegments[demoSegments.length-1];last.points.pop();if(!last.points.length)demoSegments.pop();}renderDemoDraft();};
 $('demoFinishSegmentBtn').onclick=finishDemoSegment;
 $('demoClearBtn').onclick=()=>{demoDraft=[];demoSegments=[];renderDemoDraft();say('Demo drawing cleared.');};
-$('demoLoadBtn').onclick=loadSelectedDemo;
+$('demoLoadBtn').onclick=()=>loadSelectedDemo(false);
+$('demoEditBtn').onclick=()=>loadSelectedDemo(true);
+$('savedDemoSelect').addEventListener('change',()=>{demoEditingId=null;$('demoSaveBtn').textContent='Save Demo';});
+$('demoDeleteBtn').onclick=async()=>{
+ const id=$('savedDemoSelect').value,d=demoCache[id];if(!id||!d)return say('Choose a saved demo to delete.');
+ if(!confirm('Permanently delete the saved demo "'+(d.name||'Unnamed demo')+'"?'))return;
+ const button=$('demoDeleteBtn');button.disabled=true;
+ try{await db.ref('santa/demos/'+id).remove();if(demoEditingId===id){demoEditingId=null;$('demoSaveBtn').textContent='Save Demo';}if($('savedDemoSelect').value===id)$('savedDemoSelect').value='';say('Saved demo deleted.');}
+ catch(e){say('Could not delete saved demo: '+e.message);}
+ finally{button.disabled=false;}
+};
 $('demoSaveBtn').onclick=async()=>{
  if(!auth.currentUser||!window.SANTA_TRACKER_ALLOWED_UIDS.includes(auth.currentUser.uid))return say('Not authorized.');
  if(demoDraft.length){if(demoDraft.length<2)return say('Finish the current demo segment with at least two points, or undo its single point.');finishDemoSegment();}
  const name=$('demoName').value.trim();if(!name)return say('Enter a name for this demo.');
  const points=flattenDemoSegments(demoSegments,false);if(points.length<2)return say('Draw or import a route with at least two points before saving.');
  const payload={name,segments:demoSegments.map(s=>({label:s.label,type:s.type,sourceId:s.sourceId||null,points:s.points.map(p=>({lat:p.lat,lng:p.lng}))})),pinLiveStart:$('demoPinLive').checked,updatedAt:Date.now(),pointCount:points.length};
- $('demoSaveBtn').disabled=true;try{const id=$('savedDemoSelect').value||db.ref('santa/demos').push().key;payload.createdAt=demoCache[id]?.createdAt||Date.now();await db.ref('santa/demos/'+id).set(payload);$('savedDemoSelect').value=id;say('Demo "'+name+'" saved. Select Start Demo to play it on the public map.');}catch(e){say('Could not save demo: '+e.message);}finally{$('demoSaveBtn').disabled=false;}
+ $('demoSaveBtn').disabled=true;try{const id=demoEditingId||db.ref('santa/demos').push().key;payload.createdAt=demoCache[id]?.createdAt||Date.now();await db.ref('santa/demos/'+id).set(payload);demoEditingId=id;$('savedDemoSelect').value=id;$('demoSaveBtn').textContent='Save Demo Changes';say('Demo "'+name+'" saved.');}catch(e){say('Could not save demo: '+e.message);}finally{$('demoSaveBtn').disabled=false;}
 };
 function setDemoButtonState(running,stopped=false){
  const start=$('startDemoBtn'),stop=$('demoStopBtn');
@@ -173,7 +185,7 @@ $('demoStopBtn').onclick=()=>stopDemoPlayback('Demo stopped. Public map returned
 $('startDemoBtn').onclick=async()=>{
  if(demoPlaybackTimer)return say('A demo is already running. Stop it before starting another.');
  const id=$('savedDemoSelect').value,d=demoCache[id];if(!id||!d)return say('Save the demo and select it before starting playback.');
- const segments=(d.segments||[]).map(s=>({label:s.label,type:s.type,points:(s.points||[]).map(p=>({lat:Number(p.lat),lng:Number(p.lng)}))}));
+ const segments=Array.isArray(d.segments)&&d.segments.length?d.segments.map(s=>({label:s.label||'Demo route',type:s.type||'route',points:(s.points||[]).map(p=>({lat:Number(p.lat),lng:Number(p.lng)}))})):[{label:d.name||'Demo route',type:'route',points:(d.points||[]).map(p=>({lat:Number(p.lat),lng:Number(p.lng)}))}];
  const liveStamp=Number(currentGpsStatus&&(currentGpsStatus.updatedAt??currentGpsStatus.timestamp)),liveFresh=!!currentGpsStatus&&currentGpsStatus.status==='live'&&Number.isFinite(liveStamp)&&liveStamp>0&&Date.now()-liveStamp>=-30000&&Date.now()-liveStamp<120000;
  if(d.pinLiveStart&&!liveFresh)return say('This demo is set to pin Santa at his live starting location, but the GPS transmitter is not currently reporting a fresh live position. Turn on live GPS or uncheck the live starting-point option.');
  const path=flattenDemoSegments(segments,!!d.pinLiveStart);if(path.length<2)return say(d.pinLiveStart?'A live starting position and a route are required.':'This saved demo needs at least two route points.');
@@ -200,7 +212,7 @@ $('startDemoBtn').onclick=async()=>{
  try{
   await db.ref('.info/connected').once('value').then(s=>{if(s.val()!==true)throw new Error('Firebase is not connected. Check the internet connection and try again.');});
   await publish();
-  if(runId===demoPlaybackRunId){demoPlaybackTimer=setInterval(publish,1000);setDemoButtonState(true);$('demoStatus').textContent='DEMO STARTED — "'+d.name+'" is being sent to the public Santa map.';}
+  if(runId===demoPlaybackRunId){demoPlaybackTimer=setInterval(()=>{publish().catch(async error=>{if(runId!==demoPlaybackRunId)return;await stopDemoPlayback('DEMO PLAYBACK STOPPED — '+error.message);});},1000);setDemoButtonState(true);$('demoStatus').textContent='DEMO STARTED — "'+d.name+'" is being sent to the public Santa map.';}
  }catch(e){setDemoButtonState(false);$('demoStatus').textContent='DEMO DID NOT START — '+e.message;say($('demoStatus').textContent);}
 
 };

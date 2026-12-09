@@ -606,7 +606,7 @@
   function setMapEffects(active){if(mapSnow)mapSnow.classList.toggle('active',!!active);}
   let santaMarker = null, routeLine = null, hasCentered = false;
   let demoActiveState = null, demoMarker = null, demoRouteLayer = null, demoRouteSignature = '', demoHasCentered = false, lastCurrentRecord = null;
-  let demoDiagnosticEl=null; let demoCanvasPixelCheckAt=0,demoCanvasPixelCount='pending';
+  let demoDiagnosticEl=null; let demoCanvasPixelCheckAt=0,demoCanvasPixelCount='pending',demoCanvasColorCount='';
   let previousSantaGps = null;
   let santaIconImageSrc = 'https://mookiemoo1103.github.io/santa-tracker/live-santa-westbound.webp?v=1';
   function applySantaDirectionIcon(){
@@ -915,9 +915,9 @@
       const rendererPaths=demoRenderer&&demoRenderer._layers?Object.keys(demoRenderer._layers).length:0;
       const canvasWidth=rendererElement&&rendererElement.width||0,canvasHeight=rendererElement&&rendererElement.height||0;
       const canvasContext=demoRenderer&&demoRenderer._ctx?'ctx yes':'ctx no';
-      if(rendererElement&&demoRenderer&&demoRenderer._ctx&&Date.now()-demoCanvasPixelCheckAt>2000){demoCanvasPixelCheckAt=Date.now();try{const pixels=demoRenderer._ctx.getImageData(0,0,canvasWidth,canvasHeight).data;let painted=0;for(let p=3;p<pixels.length;p+=64){if(pixels[p]>0)painted++;}demoCanvasPixelCount=painted+' sampled painted pixels';}catch(error){demoCanvasPixelCount='pixel read error';}}
+      if(rendererElement&&demoRenderer&&demoRenderer._ctx&&Date.now()-demoCanvasPixelCheckAt>2000){demoCanvasPixelCheckAt=Date.now();try{const pixels=demoRenderer._ctx.getImageData(0,0,canvasWidth,canvasHeight).data;let painted=0,red=0,white=0;for(let p=0;p<pixels.length;p+=4){const a=pixels[p+3],r=pixels[p],g=pixels[p+1],b=pixels[p+2];if(a>0){painted++;if(r>120&&r>g*1.45&&r>b*1.35&&g<150)red++;if(r>190&&g>185&&b>170)white++;}}demoCanvasPixelCount=painted+' painted px';demoCanvasColorCount='red '+red+' / white '+white;}catch(error){demoCanvasPixelCount='pixel read error';demoCanvasColorCount='';}}
       const pathDetails=demoRouteLayer.getLayers().map(layer=>({registered:!!(layer._renderer===demoRenderer),points:(layer.getLatLngs()||[]).length,style:layer.options.color+'/'+layer.options.weight}));
-      demoDiagnosticEl.textContent='DEMO DIAGNOSTIC · pts '+trail.length+' · paths '+rendererPaths+'/2 · '+rendererType+' '+canvasWidth+'x'+canvasHeight+' '+canvasContext+' · '+demoCanvasPixelCount+' · '+(rendererElement&&rendererElement.isConnected?'attached':'detached')+' · pane '+(rendererPane&&rendererPane.className||'none')+' · target '+(targetPane&&targetPane.contains(rendererElement)?'correct':'wrong')+' · '+pathDetails.map(p=>(p.registered?'R':'!')+p.points+' '+p.style).join(' | ');
+      demoDiagnosticEl.textContent='DEMO DIAGNOSTIC · pts '+trail.length+' · paths '+rendererPaths+'/2 · '+rendererType+' '+canvasWidth+'x'+canvasHeight+' '+canvasContext+' · '+demoCanvasPixelCount+' ('+demoCanvasColorCount+') · '+(rendererElement&&rendererElement.isConnected?'attached':'detached')+' · pane '+(rendererPane&&rendererPane.className||'none')+' · target '+(targetPane&&targetPane.contains(rendererElement)?'correct':'wrong')+' · '+pathDetails.map(p=>(p.registered?'R':'!')+p.points+' '+p.style).join(' | ');
     }
     if(statusBarEl){statusBarEl.style.display='';statusBarEl.classList.remove('is-off');statusBarEl.classList.add('is-live');}
     if(streetCardEl)streetCardEl.style.display='flex';

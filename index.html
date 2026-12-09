@@ -791,7 +791,12 @@
       if(!hasCoordinates)streetEl.textContent='Waiting for live GPS location…';
       return;
     }
-    if(statusBarEl){statusBarEl.classList.remove('is-off');statusBarEl.classList.add('is-live');}
+    if(statusBarEl){statusBarEl.style.display='';statusBarEl.classList.remove('is-off');statusBarEl.classList.add('is-live');}
+    // Update the visible status as soon as a fresh GPS fix is confirmed.
+    // Do this before map animation/snapping so the banner cannot remain on WAITING.
+    label.textContent='SANTA IS ON THE MOVE';
+    dot.className='dot live';
+    statusEl.textContent='Santa’s location is updating live.';
     setMapEffects(true);
     latestSantaGpsPosition={lat,lng};
     setSantaDirection(lat,lng);
@@ -805,10 +810,7 @@
     if(santaMarker.getElement())santaMarker.getElement().classList.toggle('santa-reverse',santaReverse);
     followSanta(rawLivePosition,!wasTrackingOn);
     snapCurrentToRoad(lat,lng);
-    statusEl.textContent='Santa’s location is updating live.';
     timeEl.textContent='Last update: '+displayTime(rawUpdatedAt);
-    dot.className='dot live';
-    label.textContent='SANTA IS ON THE MOVE';
   }
   function renderDemoActive(data){
     if(!data||data.active!==true){

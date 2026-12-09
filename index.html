@@ -636,6 +636,9 @@
   const streetEl = document.getElementById('santaStreet');
   const streetCardEl = document.querySelector('.map-street-card');
   let santaGpsLive = false;
+  // Compare transmitter timestamps against Firebase server time, not each
+  // visitor's device clock, so browsers with clock skew agree on live status.
+  let firebaseServerTimeOffset = 0;
   let lastGeocodeAt = 0, lastGeocodeLat = null, lastGeocodeLng = null, geocodeBusy = false, pendingStreetPosition = null, streetRetryTimer = null;
   function distanceMeters(a,b,c,d){const r=6371000,rad=x=>x*Math.PI/180,dl=rad(c-a),dn=rad(d-b);const x=Math.sin(dl/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dn/2)**2;return 2*r*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
   async function updateStreet(lat,lng){
@@ -733,12 +736,12 @@
     const hasCoordinates=!!current&&Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180;
     const rawUpdatedAt=current&&(current.updatedAt??current.timestamp);
     const updatedAt=Number(rawUpdatedAt);
-    const age=Number.isFinite(updatedAt)&&updatedAt>0?Date.now()-updatedAt:Infinity;
+    const age=Number.isFinite(updatedAt)&&updatedAt>0?(Date.now()+firebaseServerTimeOffset)-updatedAt:Infinity;
     // Keep street lookup independent from the freshness/status gate. A valid GPS
     // coordinate can still identify the street even if its timestamp is stale
     // or Firebase serializes the coordinates as strings.
     if(hasCoordinates)updateStreet(lat,lng);
-    const trackingOn=hasCoordinates&&current.status!=='stopped'&&age>=-30000&&age<120000;
+    const trackingOn=hasCoordinates&&current.status==='live'&&age>=-30000&&age<120000;
     santaGpsLive=trackingOn;
     if(streetCardEl)streetCardEl.style.display=trackingOn?'flex':'none';
     if(!trackingOn){
@@ -892,6 +895,13 @@
     if(!window.firebase || !window.SANTA_FIREBASE_CONFIG) throw new Error('Firebase configuration did not load.');
     firebase.initializeApp(window.SANTA_FIREBASE_CONFIG);
     const db = firebase.database();
+    // Firebase's server-time offset removes differences between visitor device
+    // clocks. Re-check the current GPS record as soon as the offset is known.
+    db.ref('.info/serverTimeOffset').on('value',s=>{
+      const nextOffset=Number(s.val());
+      firebaseServerTimeOffset=Number.isFinite(nextOffset)?nextOffset:0;
+      db.ref('santa/current').once('value').then(current=>updateCurrent(current.val())).catch(err=>console.warn('Could not refresh Santa status after server-time sync.',err));
+    });
     db.ref('santa/current').on('value',s=>updateCurrent(s.val()),err=>{statusEl.textContent='Unable to read Santa’s location: '+err.message;});
     db.ref('santa/history').on('value',s=>updateRoute(s.val()),err=>{statusEl.textContent='Unable to read Santa’s route: '+err.message;});
     db.ref('santa/plannedTracks').on('value',s=>{plannedTracks=s.val()||{};refreshPlanDates();},err=>{plannedNoteEl.textContent='Unable to load scheduled routes: '+err.message;});

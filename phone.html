@@ -279,7 +279,8 @@
       const road=a.road||a.residential||a.pedestrian||a.living_street||a.service||a.unclassified||a.tertiary||a.secondary||a.primary||a.footway||a.path;
       const latest=miniStreetLastPosition;
       if(!latest||miniDistance(requested.lat,requested.lng,latest.lat,latest.lng)<12){
-        $('miniMapStreet').textContent=road||data.name||'Street name unavailable at this location';
+        const rawStreetName=road||data.name||'Street name unavailable at this location';
+        $('miniMapStreet').textContent=/^watts(?:\\s+road|\\s+rd\\.?)?$/i.test(String(rawStreetName).trim())?'Highway 41':rawStreetName;
         miniStreetLastPosition=null;
       }
     }catch(e){

@@ -861,16 +861,22 @@
     // Draw that exact history behind the moving marker; do not reconstruct it
     // from route progress or depend on live GPS/history records.
     const trail=[];
-    if(Array.isArray(data.trail)){
-      data.trail.forEach(point=>{
-        const pointLat=Array.isArray(point)?Number(point[0]):Number(point&&point.lat);
-        const pointLng=Array.isArray(point)?Number(point[1]):Number(point&&point.lng);
-        if(Number.isFinite(pointLat)&&Number.isFinite(pointLng)&&Math.abs(pointLat)<=90&&Math.abs(pointLng)<=180){
-          const previous=trail[trail.length-1];
-          if(!previous||previous[0]!==pointLat||previous[1]!==pointLng)trail.push([pointLat,pointLng]);
-        }
-      });
-    }
+    // Firebase may return a dense list as an array or as an object keyed by
+    // numeric indexes. Normalize both shapes so the demo trail is not skipped.
+    const rawTrail=data.trail;
+    const breadcrumbItems=Array.isArray(rawTrail)
+      ? rawTrail
+      : (rawTrail&&typeof rawTrail==='object'
+        ? Object.keys(rawTrail).sort((a,b)=>Number(a)-Number(b)).map(key=>rawTrail[key])
+        : []);
+    breadcrumbItems.forEach(point=>{
+      const pointLat=Array.isArray(point)?Number(point[0]):Number(point&&point.lat);
+      const pointLng=Array.isArray(point)?Number(point[1]):Number(point&&point.lng);
+      if(Number.isFinite(pointLat)&&Number.isFinite(pointLng)&&Math.abs(pointLat)<=90&&Math.abs(pointLng)<=180){
+        const previous=trail[trail.length-1];
+        if(!previous||previous[0]!==pointLat||previous[1]!==pointLng)trail.push([pointLat,pointLng]);
+      }
+    });
     // Always terminate the completed line at Santa's current simulated fix.
     const lastTrailPoint=trail[trail.length-1];
     if(!lastTrailPoint||Math.abs(lastTrailPoint[0]-lat)+Math.abs(lastTrailPoint[1]-lng)>1e-10)trail.push([lat,lng]);

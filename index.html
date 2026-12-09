@@ -857,17 +857,37 @@
     const position=[lat,lng];
     if(!demoMarker)demoMarker=L.marker(position,{pane:'demoSantaPane',icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:11000}).addTo(map);
     else demoMarker.setLatLng(position);
-    const trail=Array.isArray(data.trail)?data.trail.map(p=>[Number(p.lat),Number(p.lng)]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180):[];
+    // Prefer the transmitted breadcrumb trail. If it is missing or only has
+    // one sample, reconstruct the completed prefix from the selected planned
+    // route and playback progress so the demo stripe cannot silently disappear.
+    let trail=Array.isArray(data.trail)?data.trail.map(p=>[Number(p.lat),Number(p.lng)]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180):[];
+    if(trail.length<2&&Array.isArray(data.route)&&data.route.length>1){
+      const route=data.route.map(p=>({lat:Number(p.lat),lng:Number(p.lng)})).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180);
+      if(route.length>1){
+        const distance=(a,b)=>{const rad=v=>v*Math.PI/180,dl=rad(b.lat-a.lat),dn=rad(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dn/2)**2;return 12742000*Math.atan2(Math.sqrt(h),Math.sqrt(Math.max(0,1-h)));};
+        const lengths=[0];for(let i=1;i<route.length;i++)lengths.push(lengths[i-1]+distance(route[i-1],route[i]));
+        const total=lengths[lengths.length-1],target=total*Math.max(0,Math.min(1,Number(data.progress)||0));
+        const rebuilt=[ [route[0].lat,route[0].lng] ];
+        for(let i=1;i<route.length;i++){
+          if(lengths[i]<=target){rebuilt.push([route[i].lat,route[i].lng]);continue;}
+          const segment=lengths[i]-lengths[i-1],t=segment>0?Math.max(0,Math.min(1,(target-lengths[i-1])/segment)):0;
+          if(t>0)rebuilt.push([route[i-1].lat+(route[i].lat-route[i-1].lat)*t,route[i-1].lng+(route[i].lng-route[i-1].lng)*t]);
+          break;
+        }
+        if(rebuilt.length===1&&target>0)rebuilt.push([lat,lng]);
+        trail=rebuilt;
+      }
+    }
     const signature=String(data.timestamp||'')+':'+trail.length+':'+(trail.length?trail[trail.length-1].join(','):'');
     if(signature!==demoRouteSignature){
       demoRouteSignature=signature;
       if(trail.length>1){
-        // Dedicated pane prevents the demo trail from being buried by the
-        // regular GPS history renderer. Styling matches the live candy-cane.
         if(!demoRouteLayer){
-          const whiteStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',color:'#fffaf0',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:1.5});
-          const redStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',color:'#d43d35',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'16 16',dashOffset:'0',smoothFactor:1.5});
-          demoRouteLayer=L.layerGroup([whiteStripe,redStripe]).addTo(map);
+          // Red base plus white dashed overlay creates a clearly visible
+          // candy-cane trail in its own pane above the scheduled route.
+          const redBase=L.polyline(trail,{pane:'demoCompletedRoutePane',color:'#d43d35',weight:13,opacity:1,lineCap:'round',lineJoin:'round',smoothFactor:.5});
+          const whiteStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',color:'#fffaf0',weight:7,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'12 12',dashOffset:'0',smoothFactor:.5});
+          demoRouteLayer=L.layerGroup([redBase,whiteStripe]).addTo(map);
         }else{
           demoRouteLayer.eachLayer(layer=>layer.setLatLngs(trail));
         }

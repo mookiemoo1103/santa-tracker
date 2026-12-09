@@ -222,9 +222,7 @@ $('startDemoBtn').onclick=async()=>{
   await publish();
   const confirmation=await db.ref('santa/demo/active').once('value');
   const confirmed=confirmation.val();
-  if(!confirmed||confirmed.active!==true||Number(confirmed.timestamp)!==Number(trail.length?Date.now():confirmed.timestamp)){
-   if(!confirmed||confirmed.active!==true)throw new Error('Firebase accepted the request but the active demo record did not read back. Check Realtime Database rules for /santa/demo/active.');
-  }
+  if(!confirmed||confirmed.active!==true)throw new Error('Firebase accepted the request but the active demo record did not read back. Check Realtime Database rules for /santa/demo/active.');
   if(runId===demoPlaybackRunId){demoPlaybackTimer=setInterval(()=>{publish().catch(async error=>{if(runId!==demoPlaybackRunId)return;await stopDemoPlayback('DEMO PLAYBACK STOPPED — '+error.message);});},1000);setDemoButtonState(true);$('demoStatus').textContent='DEMO STARTED — "'+d.name+'" is live on the public Santa map.';}
  }catch(e){setDemoButtonState(false);$('demoStatus').textContent='DEMO DID NOT START — '+(e&&e.code?e.code+': ':'')+e.message;say($('demoStatus').textContent);}
 

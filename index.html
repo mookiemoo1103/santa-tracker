@@ -419,6 +419,9 @@
     },80);
   });
   const map = L.map('map', {scrollWheelZoom:true}).setView([30.376, -89.748], 10);
+  const completedRoutePane=map.createPane('completedRoutePane');
+  completedRoutePane.style.zIndex='650';
+  completedRoutePane.style.pointerEvents='none';
   // OpenFreeMap Positron vector basemap; free public style with no API key.
   L.maplibreGL({
     style:'https://tiles.openfreemap.org/styles/liberty',
@@ -627,8 +630,8 @@
     if(routeLine) map.removeLayer(routeLine);
     if(!latlngs.length){routeLine=null;return;}
     // Completed GPS trail: candy-cane stripes only; direction arrows are reserved for scheduled routes.
-    const whiteStripe=L.polyline(latlngs,{color:'#fffaf0',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:1.5});
-    const redStripe=L.polyline(latlngs,{color:'#d43d35',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'16 16',dashOffset:'0',smoothFactor:1.5});
+    const whiteStripe=L.polyline(latlngs,{pane:'completedRoutePane',color:'#fffaf0',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:1.5});
+    const redStripe=L.polyline(latlngs,{pane:'completedRoutePane',color:'#d43d35',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'16 16',dashOffset:'0',smoothFactor:1.5});
     routeLine=L.layerGroup([whiteStripe,redStripe]).addTo(map);
     whiteStripe.bringToFront();
     redStripe.bringToFront();

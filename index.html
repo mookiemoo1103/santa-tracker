@@ -868,8 +868,10 @@
       if(demoRouteLayer)map.removeLayer(demoRouteLayer);
       demoRouteLayer=null;
       if(trail.length>1){
-        const white=L.polyline(trail,{pane:'completedRoutePane',color:'#fffaf0',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:1.5});
-        const red=L.polyline(trail,{pane:'completedRoutePane',color:'#d43d35',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'16 16',dashOffset:'0',smoothFactor:1.5});
+        // High-contrast candy-cane trail: a wide white underlay with bold red
+        // alternating dashes. Rebuild on each fresh Firebase playback sample.
+        const white=L.polyline(trail,{pane:'completedRoutePane',color:'#fff',weight:15,opacity:1,lineCap:'round',lineJoin:'round',smoothFactor:.5});
+        const red=L.polyline(trail,{pane:'completedRoutePane',color:'#d62828',weight:15,opacity:1,lineCap:'round',lineJoin:'round',dashArray:'14 10',dashOffset:'0',smoothFactor:.5});
         demoRouteLayer=L.layerGroup([white,red]).addTo(map);white.bringToFront();red.bringToFront();
       }
     }

@@ -902,7 +902,8 @@
         const size=map.getSize();
         const demoCanvas=demoTrailRenderer._container;
         if(demoCanvas){demoCanvas.style.width=size.x+'px';demoCanvas.style.height=size.y+'px';}
-        demoTrailRenderer._updateBounds();
+        // Leaflet computes path bounds when each polyline is added; do not
+        // call the private bounds method without a layer argument.
         demoTrailRenderer._update();
         const whiteStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',renderer:demoTrailRenderer,color:'#fffaf0',weight:20,opacity:1,lineCap:'round',lineJoin:'round',smoothFactor:0});
         const redStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',renderer:demoTrailRenderer,color:'#d43d35',weight:13,opacity:1,lineCap:'round',lineJoin:'round',dashArray:'14 12',dashOffset:'0',smoothFactor:0});

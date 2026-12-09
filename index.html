@@ -607,7 +607,7 @@
       if(chunk.length<2) { if(chunk.length) matched.push([chunk[0].lat,chunk[0].lng]); continue; }
       const coords=chunk.map(p=>p.lng+','+p.lat).join(';');
       const timestamps=chunk.map(p=>Math.floor(p.timestamp/1000)).join(';');
-      const radiuses=chunk.map(p=>Math.max(10,Math.min(100,Number(p.accuracy)||25))).join(';');
+      const radiuses=chunk.map(p=>Math.max(5,Math.min(30,Number(p.accuracy)||12))).join(';');
       const url='https://router.project-osrm.org/match/v1/driving/'+coords+'?geometries=geojson&overview=full&timestamps='+timestamps+'&radiuses='+radiuses+'&gaps=split';
       const response=await fetch(url);
       if(!response.ok) throw new Error('Road matching service unavailable');

@@ -941,7 +941,7 @@
     if(!demoHasCentered){if(liveFollowPausedUntil<=Date.now())map.setView(position,santaFollowZoom,{animate:true});demoHasCentered=true;}
     else if(liveFollowPausedUntil<=Date.now())map.panTo(position,{animate:true,duration:.45});
   }
-  let routeMatchTimer = null, routeMatchSignature = '', routeMatchGeneration = 0;
+  let routeMatchTimer = null, routeMatchBusy = false, routeMatchSignature = '';
   async function matchRouteToRoad(points){
     // OSRM map matching projects the phone's GPS trace onto the road network.
     // Use bounded chunks to keep requests manageable; fall back to the raw GPS trace if unavailable.
@@ -978,30 +978,24 @@
     redStripe.bringToFront();
   }
   function updateRoute(history){
-    const points=Object.values(history||{}).map(p=>{
-      if(!p)return null;
-      const lat=Number(p.lat),lng=Number(p.lng),timestamp=Number(p.timestamp);
-      return Number.isFinite(lat)&&Number.isFinite(lng)&&Number.isFinite(timestamp)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180
-        ?{lat,lng,timestamp}:null;
-    }).filter(Boolean).sort((a,b)=>a.timestamp-b.timestamp);
+    const points=Object.values(history||{}).filter(p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&Number.isFinite(p.timestamp)).sort((a,b)=>a.timestamp-b.timestamp);
     const signature=points.length?points.length+':'+points[0].timestamp+':'+points[points.length-1].timestamp:'empty';
-    if(signature===routeMatchSignature)return;
+    if(signature===routeMatchSignature || routeMatchBusy) return;
     routeMatchSignature=signature;
-    const generation=++routeMatchGeneration;
     const raw=points.map(p=>[p.lat,p.lng]);
-    if(routeMatchTimer)clearTimeout(routeMatchTimer);
-    // Draw the red-and-white completed GPS trail immediately so it remains
-    // visible while Santa is moving; road matching refines it afterward.
-    drawRoute(raw);
-    if(points.length<2)return;
+    if(routeMatchTimer) clearTimeout(routeMatchTimer);
     routeMatchTimer=setTimeout(async()=>{
+      if(points.length<2){drawRoute(raw);return;}
+      routeMatchBusy=true;
       try{
         const matched=await matchRouteToRoad(points.slice(-1000));
-        if(generation===routeMatchGeneration&&matched.length)drawRoute(matched);
-      }catch(error){
-        console.warn('Santa route road matching failed; keeping the live GPS trace.',error);
+        drawRoute(matched);
+        // The live Santa marker is controlled only by the current GPS status.
+        // Historical route matching must never recreate a last-known-position marker.
       }
-    },900);
+      catch(error){console.warn('Santa route road matching failed; showing GPS trace instead.',error);drawRoute(raw);}
+      finally{routeMatchBusy=false;}
+    },1200);
   }
   const plannedDatesEl=document.getElementById('plannedDates'),plannedChoicesEl=document.getElementById('plannedRouteChoices'),plannedNoteEl=document.getElementById('plannedNote');
   let plannedTracks={},plannedLayer=L.layerGroup().addTo(map),routeArrowLayer=L.layerGroup(),selectedPlanDate='',selectedPlanId='',userSelectedPlanDate=false,plannedRouteArrowPaths=[],plannedRouteLines=[];

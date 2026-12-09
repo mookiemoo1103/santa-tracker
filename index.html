@@ -641,10 +641,10 @@
       followSanta([latestSantaGpsPosition.lat,latestSantaGpsPosition.lng]);
     }
   }
-  function followSanta(latlng){
-    // Always keep the live map centered on Santa. Restore the intended street-level
-    // zoom on the first live fix; thereafter preserve the visitor's current zoom.
-    if(!santaInitialZoomSet){
+  function followSanta(latlng,forceZoom=false){
+    // When live GPS first becomes active, center and zoom directly to Santa.
+    // On later GPS updates, keep Santa centered without repeatedly changing zoom.
+    if(forceZoom||!santaInitialZoomSet){
       map.setView(latlng,santaFollowZoom,{animate:true});
       santaInitialZoomSet=true;
       return;
@@ -773,6 +773,7 @@
     // coordinate can still identify the street even if its timestamp is stale
     // or Firebase serializes the coordinates as strings.
     if(hasCoordinates)updateStreet(lat,lng);
+    const wasTrackingOn=santaGpsLive;
     const trackingOn=hasCoordinates&&current.status!=='stopped'&&age>=-30000&&age<120000;
     santaGpsLive=trackingOn;
     if(streetCardEl)streetCardEl.style.display=trackingOn?'flex':'none';
@@ -802,7 +803,7 @@
     applySantaDirectionIcon();
     updateSantaRadarScale();
     if(santaMarker.getElement())santaMarker.getElement().classList.toggle('santa-reverse',santaReverse);
-    followSanta(rawLivePosition);
+    followSanta(rawLivePosition,!wasTrackingOn);
     snapCurrentToRoad(lat,lng);
     statusEl.textContent='Santa’s location is updating live.';
     timeEl.textContent='Last update: '+displayTime(rawUpdatedAt);

@@ -922,6 +922,22 @@
       // Keep the completed stripe above the scheduled route while leaving
       // the scheduled route and its original arrows completely untouched.
       demoRouteLayer.eachLayer(layer=>{layer.redraw();layer.bringToFront();});
+      // Wix may finish sizing its iframe after Leaflet creates the renderer.
+      // Reapply the visible canvas box from the live map container each update.
+      const liveMapRect=map.getContainer().getBoundingClientRect();
+      const liveCanvas=demoRouteLayer.getLayers()[0]._renderer&&demoRouteLayer.getLayers()[0]._renderer._container;
+      if(liveCanvas&&liveMapRect.width>0&&liveMapRect.height>0){
+        liveCanvas.style.setProperty('width',liveMapRect.width+'px','important');
+        liveCanvas.style.setProperty('height',liveMapRect.height+'px','important');
+        liveCanvas.style.setProperty('min-width',liveMapRect.width+'px','important');
+        liveCanvas.style.setProperty('min-height',liveMapRect.height+'px','important');
+        liveCanvas.style.setProperty('max-width','none','important');
+        liveCanvas.style.setProperty('max-height','none','important');
+        liveCanvas.style.setProperty('display','block','important');
+        liveCanvas.style.setProperty('left','0px','important');
+        liveCanvas.style.setProperty('top','0px','important');
+      }
+      if(demoRouteLayer.getLayers()[0]._renderer&&demoRouteLayer.getLayers()[0]._renderer._update)demoRouteLayer.getLayers()[0]._renderer._update();
       const demoRenderer=demoRouteLayer.getLayers()[0].options.renderer;
       const rendererType=demoRenderer&&demoRenderer.constructor?demoRenderer.constructor.name:'unknown';
       const rendererElement=demoRenderer&&demoRenderer._container||null;

@@ -462,6 +462,97 @@
       .schedule-panel .route-choices{grid-template-columns:1fr}
     }
 
+
+    /* True Option C: illustrated Pearl River bayou Christmas schedule panel */
+    .schedule-panel{
+      background:
+        linear-gradient(90deg,rgba(5,17,18,.48),rgba(5,19,20,.38) 52%,rgba(5,18,18,.3)),
+        linear-gradient(0deg,rgba(4,17,17,.56),rgba(4,17,17,.10) 55%,rgba(4,17,17,.22)),
+        url("data:image/jpeg;base64,IMAGE_DATA") center 54%/cover no-repeat!important;
+      border:2px solid #d6ae65!important;
+      border-radius:18px!important;
+      box-shadow:inset 0 0 0 2px rgba(255,226,163,.16),0 8px 24px rgba(0,0,0,.42)!important;
+      padding:18px 370px 18px 22px!important;
+      min-height:0;
+    }
+    .schedule-panel:before{
+      background:linear-gradient(135deg,#f1d28a,#80552d 20%,#d8b36c 50%,#744b29 78%,#e8c77d)!important;
+      padding:3px!important;border-radius:18px!important;
+    }
+    .schedule-panel>h2{
+      display:table!important;width:auto!important;max-width:calc(100% - 12px)!important;
+      box-sizing:border-box;margin:0 0 10px!important;padding:12px 24px!important;
+      color:#2a160a!important;font-family:Georgia,"Times New Roman",serif!important;
+      font-size:clamp(1.05rem,1.65vw,1.55rem)!important;font-weight:900!important;
+      letter-spacing:.025em;text-shadow:0 1px 0 rgba(255,240,197,.7)!important;
+      background:linear-gradient(180deg,#f2d69a 0%,#c99650 22%,#e9c47b 48%,#a86c36 78%,#e6c17a 100%)!important;
+      border:2px solid #6f421f!important;border-radius:9px!important;
+      box-shadow:inset 0 0 0 2px rgba(255,239,191,.42),0 4px 10px rgba(0,0,0,.48)!important;
+      text-transform:uppercase;
+    }
+    .schedule-panel .schedule-tree-icon{filter:drop-shadow(0 2px 1px #3b2412)}
+    .schedule-panel>.schedule-hint{
+      display:table!important;width:auto!important;max-width:100%!important;
+      margin:0 0 8px!important;padding:5px 13px!important;
+      color:#fff5df!important;font-weight:800!important;
+      background:rgba(18,31,26,.78)!important;border-left:3px solid #e0b96d;
+      text-shadow:0 2px 4px #000;
+    }
+    .schedule-panel .date-chips{gap:9px!important;margin-top:10px!important}
+    .schedule-panel .date-chip{
+      background:linear-gradient(180deg,#65401f 0%,#3b291b 50%,#241c16 100%)!important;
+      border:2px solid #d7ae66!important;border-radius:9px!important;
+      color:#fff4d9!important;box-shadow:inset 0 1px 0 rgba(255,239,191,.24),0 3px 9px rgba(0,0,0,.42)!important;
+      text-shadow:0 1px 3px #000!important;
+    }
+    .schedule-panel .date-chip.active{
+      background:linear-gradient(180deg,#c63c35,#81211f)!important;
+      border:3px solid #ffe1a0!important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 0 2px rgba(255,221,145,.24),0 4px 10px #0008!important;
+    }
+    .schedule-panel .route-choices{
+      border-top:1px solid rgba(238,203,137,.7)!important;
+      padding-top:11px!important;gap:9px!important;
+    }
+    .schedule-panel .route-chip{
+      background:linear-gradient(180deg,#674522,#3e2a1b 60%,#2a2018)!important;
+      border:2px solid #c99a54!important;border-radius:9px!important;
+      color:#fff4dd!important;text-shadow:0 1px 3px #000!important;
+      box-shadow:inset 0 1px 0 rgba(255,235,184,.2),0 4px 9px rgba(0,0,0,.4)!important;
+      min-height:46px;
+    }
+    .schedule-panel .route-chip.active{
+      background:linear-gradient(180deg,#e2bc6d,#9c6a31)!important;
+      border:2px solid #fff0c7!important;color:#24170b!important;text-shadow:none!important;
+    }
+    .schedule-panel .schedule-note{
+      display:inline-block!important;margin:12px 0 0!important;padding:7px 15px!important;
+      max-width:100%;box-sizing:border-box;border:2px solid #81532b!important;border-radius:8px!important;
+      color:#2b1a0c!important;font-family:Georgia,"Times New Roman",serif!important;font-weight:800!important;
+      background:linear-gradient(180deg,#f0d69d,#bd8849 50%,#e7c47e)!important;
+      box-shadow:inset 0 0 0 1px rgba(255,240,200,.55),0 3px 8px #0008!important;
+    }
+    .schedule-panel .christmas-countdown{
+      background:
+        linear-gradient(0deg,rgba(31,16,8,.20),rgba(31,16,8,.20)),
+        repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 2px,transparent 2px 7px),
+        linear-gradient(180deg,#986538,#4c2e19 48%,#2d2118)!important;
+      border:3px solid #e1bb70!important;border-radius:14px!important;
+      box-shadow:inset 0 0 0 2px rgba(255,234,180,.32),0 5px 13px #0009!important;
+    }
+    .schedule-panel .christmas-countdown:before{border:1px solid rgba(255,224,160,.68)!important}
+    .schedule-panel .countdown-kicker,.schedule-panel .countdown-footer{color:#ffebbd!important}
+    .schedule-panel .countdown-number{color:#f03437!important}
+    .schedule-panel .countdown-photo-link,.schedule-panel .countdown-photo-camera{
+      border:2px solid #e6c17a!important;border-radius:9px!important;
+      box-shadow:0 4px 10px #0008!important;
+    }
+    @media(max-width:760px){
+      .schedule-panel{padding:14px 15px 16px!important;background-position:center center!important}
+      .schedule-panel>h2{max-width:100%!important;width:100%!important;padding:10px 12px!important;font-size:1.02rem!important}
+      .schedule-panel .schedule-note{display:block!important}
+    }
+
 </style>
 </head>
 <body>

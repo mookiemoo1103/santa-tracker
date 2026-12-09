@@ -488,6 +488,21 @@
     }
 
 
+    /* Give date buttons the same green hover highlight as location buttons. */
+    .schedule-layout>.schedule-dates-column .date-chip:hover,
+    .schedule-layout>.schedule-dates-column .date-chip:focus-visible{
+      background:linear-gradient(110deg,#245d43,#123c2d)!important;
+      border-color:#a8c9a7!important;
+      color:#fff!important;
+      filter:brightness(1.08);
+      outline:none;
+    }
+    .schedule-layout>.schedule-dates-column .date-chip.active:hover{
+      background:linear-gradient(110deg,#285c43,#143d30)!important;
+      border-color:#f5c65b!important;
+      box-shadow:0 0 0 2px rgba(245,198,91,.15),0 3px 10px #0005!important;
+    }
+
     /* Find Santa control: visible only while live GPS is active. */
     #findSantaBtn{display:none;align-items:center;justify-content:center;gap:6px;justify-self:end;align-self:center;padding:11px 17px;border:2px solid #f5c65b;border-radius:9px;background:linear-gradient(135deg,#f5d477,#d9a936);color:#173b31;font-weight:950;font-size:clamp(.72rem,1vw,.96rem);letter-spacing:.04em;white-space:nowrap;box-shadow:0 2px 7px #0005;cursor:pointer}
     .map-status-card.is-live #findSantaBtn{display:inline-flex}

@@ -655,13 +655,14 @@
   map.getContainer().addEventListener('touchstart',pauseLiveFollowForBrowsing,{passive:true});
   plannedDatesEl.addEventListener('click',pauseLiveFollowForBrowsing);
   plannedChoicesEl.addEventListener('click',pauseLiveFollowForBrowsing);
-  function followSanta(latlng){
+  function followSanta(latlng,force=false){
     if(demoActiveState&&demoActiveState.active)return;
-    if(liveFollowPausedUntil>Date.now())return;
+    if(!force&&liveFollowPausedUntil>Date.now())return;
     if(liveFollowResumeTimer){clearTimeout(liveFollowResumeTimer);liveFollowResumeTimer=null;}
-    // Restore the intended street-level zoom on the first live fix; thereafter
-    // preserve the visitor's chosen zoom while keeping Santa centered.
-    if(!santaInitialZoomSet){
+    // A newly active transmitter always takes the map to Santa's first live fix.
+    // After that, preserve the visitor's chosen zoom while keeping Santa centered.
+    if(force||!santaInitialZoomSet){
+      liveFollowPausedUntil=0;
       map.setView(latlng,santaFollowZoom,{animate:true});
       santaInitialZoomSet=true;
       return;
@@ -794,6 +795,7 @@
     // coordinate can still identify the street even if its timestamp is stale
     // or Firebase serializes the coordinates as strings.
     if(hasCoordinates)updateStreet(lat,lng);
+    const wasTrackingOn=santaGpsLive;
     const trackingOn=hasCoordinates&&current.status!=='stopped'&&age>=-30000&&age<120000;
     santaGpsLive=trackingOn;
     if(streetCardEl)streetCardEl.style.display=trackingOn?'flex':'none';
@@ -832,7 +834,7 @@
     applySantaDirectionIcon();
     updateSantaRadarScale();
     if(santaMarker.getElement())santaMarker.getElement().classList.toggle('santa-reverse',santaReverse);
-    followSanta(rawLivePosition);
+    followSanta(rawLivePosition,!wasTrackingOn);
     snapCurrentToRoad(lat,lng);
   }
   function renderDemoActive(data){
@@ -982,30 +984,38 @@
     redStripe.bringToFront();
   }
   function updateRoute(history){
-    // Firebase may serialize numeric GPS fields as strings. Normalize them
-    // before filtering so the live completed route never silently disappears.
-    const points=Object.values(history||{}).map(p=>{
+    // Accept the timestamp field names used by both current and older
+    // transmitter builds. Keep Firebase's insertion order if a legacy point
+    // has no timestamp, rather than dropping an otherwise valid GPS point.
+    const entries=Object.entries(history||{});
+    const points=entries.map(([key,p],index)=>{
       if(!p)return null;
-      const lat=Number(p.lat),lng=Number(p.lng),timestamp=Number(p.timestamp);
-      if(!Number.isFinite(lat)||!Number.isFinite(lng)||!Number.isFinite(timestamp)||Math.abs(lat)>90||Math.abs(lng)>180)return null;
-      return {...p,lat,lng,timestamp};
-    }).filter(Boolean).sort((a,b)=>a.timestamp-b.timestamp);
-    const signature=points.length?points.length+':'+points[0].timestamp+':'+points[points.length-1].timestamp:'empty';
+      const lat=Number(p.lat),lng=Number(p.lng);
+      const rawTime=p.timestamp??p.updatedAt??p.createdAt??p.time;
+      const timestamp=Number(rawTime);
+      if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)return null;
+      return {...p,lat,lng,timestamp:Number.isFinite(timestamp)&&timestamp>0?timestamp:index,hasRealTimestamp:Number.isFinite(timestamp)&&timestamp>0,key};
+    }).filter(Boolean);
+    if(points.some(p=>p.hasRealTimestamp))points.sort((a,b)=>a.timestamp-b.timestamp);
+    const signature=points.length?points.length+':'+points[0].lat+','+points[0].lng+':'+points[points.length-1].lat+','+points[points.length-1].lng+':'+points[points.length-1].timestamp:'empty';
     if(signature===routeMatchSignature)return;
     routeMatchSignature=signature;
     const requestId=++routeMatchRequestId;
     if(routeMatchTimer)clearTimeout(routeMatchTimer);
     const raw=points.map(p=>[p.lat,p.lng]);
-    // Draw the recorded GPS trace immediately. Road matching is an enhancement,
-    // not a prerequisite for displaying the completed live route.
+    // Draw the stored GPS trace immediately; road matching is only an enhancement.
     if(raw.length>=2)drawRoute(raw);
-    else if(!raw.length)drawRoute([]);
+    else drawRoute([]);
+    if(points.length<2)return;
     routeMatchTimer=setTimeout(async()=>{
-      if(requestId!==routeMatchRequestId||points.length<2)return;
+      if(requestId!==routeMatchRequestId)return;
       routeMatchBusy=true;
       try{
-        const matched=await matchRouteToRoad(points.slice(-1000));
-        if(requestId===routeMatchRequestId&&matched&&matched.length>=2)drawRoute(matched);
+        const matchable=points.filter(p=>p.hasRealTimestamp);
+        if(matchable.length>=2){
+          const matched=await matchRouteToRoad(matchable.slice(-1000));
+          if(requestId===routeMatchRequestId&&matched&&matched.length>=2)drawRoute(matched);
+        }
       }catch(error){
         console.warn('Santa route road matching failed; keeping the recorded GPS trace.',error);
       }finally{

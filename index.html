@@ -367,7 +367,7 @@
     /* Split date selector and selected-day stop list, matching the approved schedule mockup */
     .schedule-panel{padding-right:370px;min-height:0}
     .schedule-panel>h2,.schedule-panel>.schedule-hint{max-width:calc(100% - 330px)}
-    .schedule-layout{display:grid;grid-template-columns:minmax(190px,.29fr) minmax(0,1fr);gap:18px;align-items:stretch;margin-top:18px}
+    .schedule-layout{display:grid;grid-template-columns:minmax(190px,.29fr) minmax(0,1fr);gap:18px;align-items:stretch;margin-top:18px};width:calc(100% + 354px);box-sizing:border-box
     .schedule-layout>.date-chips{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:0;padding:0 18px 0 0;border-right:2px solid rgba(245,198,91,.72)}
     .schedule-layout>.date-chips .date-chip{width:100%;min-height:64px;justify-content:center;text-align:center;padding:12px 10px;border:2px solid #c49a48;border-radius:17px;background:linear-gradient(145deg,#123b2d,#09271e);font-size:clamp(.94rem,1.3vw,1.2rem);line-height:1.25}
     .schedule-layout>.date-chips .date-chip.active{background:linear-gradient(180deg,#d32b32,#a71824);border:3px solid #ffdc83;box-shadow:0 0 0 2px rgba(255,220,131,.18),0 3px 10px #0006}
@@ -384,7 +384,7 @@
     @media(max-width:760px){
       .schedule-panel{padding:12px!important}
       .schedule-panel>h2,.schedule-panel>.schedule-hint{max-width:100%}
-      .schedule-layout{grid-template-columns:1fr;gap:12px;margin-top:14px}
+      .schedule-layout{grid-template-columns:1fr;gap:12px;margin-top:14px};width:100%
       .schedule-layout>.date-chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0 0 12px;border-right:0;border-bottom:1px solid rgba(245,198,91,.5);gap:7px}
       .schedule-layout>.date-chips .date-chip{min-height:48px;padding:8px 6px;font-size:.9rem;border-radius:11px}
       .schedule-layout>.route-choices{gap:7px}

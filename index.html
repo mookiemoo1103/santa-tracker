@@ -606,6 +606,7 @@
   function setMapEffects(active){if(mapSnow)mapSnow.classList.toggle('active',!!active);}
   let santaMarker = null, routeLine = null, hasCentered = false;
   let demoActiveState = null, demoMarker = null, demoRouteLayer = null, demoRouteSignature = '', demoHasCentered = false, lastCurrentRecord = null;
+  let demoDiagnosticEl=null;
   let previousSantaGps = null;
   let santaIconImageSrc = 'https://mookiemoo1103.github.io/santa-tracker/live-santa-westbound.webp?v=1';
   function applySantaDirectionIcon(){
@@ -831,6 +832,7 @@
     if(!data||data.active!==true){
       const wasActive=!!(demoActiveState&&demoActiveState.active);
       demoActiveState=null;demoHasCentered=false;demoRouteSignature='';
+      if(demoDiagnosticEl)demoDiagnosticEl.style.display='none';
       if(demoMarker){map.removeLayer(demoMarker);demoMarker=null;}
       if(demoRouteLayer){map.removeLayer(demoRouteLayer);demoRouteLayer=null;}
       demoRouteSignature='';
@@ -880,6 +882,13 @@
     // Always terminate the completed line at Santa's current simulated fix.
     const lastTrailPoint=trail[trail.length-1];
     if(!lastTrailPoint||Math.abs(lastTrailPoint[0]-lat)+Math.abs(lastTrailPoint[1]-lng)>1e-10)trail.push([lat,lng]);
+    if(!demoDiagnosticEl){
+      demoDiagnosticEl=document.createElement('div');
+      demoDiagnosticEl.style.cssText='position:absolute;left:12px;bottom:48px;z-index:1000;padding:6px 9px;border-radius:6px;background:rgba(0,0,0,.78);color:#fff;font:600 12px/1.35 Arial,sans-serif;pointer-events:none;max-width:calc(100% - 24px);';
+      map.getContainer().appendChild(demoDiagnosticEl);
+    }
+    demoDiagnosticEl.style.display='block';
+    demoDiagnosticEl.textContent='DEMO DIAGNOSTIC · received '+trail.length+' breadcrumbs · '+(trail.length>1?'drawing trail':'waiting for second point');
     if(trail.length>1){
       if(!demoRouteLayer){
         const whiteStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',color:'#fffaf0',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:0});
@@ -892,6 +901,7 @@
       // Keep the completed stripe above the scheduled route while leaving
       // the scheduled route and its original arrows completely untouched.
       demoRouteLayer.eachLayer(layer=>{layer.redraw();layer.bringToFront();});
+      demoDiagnosticEl.textContent='DEMO DIAGNOSTIC · received '+trail.length+' breadcrumbs · layer '+(map.hasLayer(demoRouteLayer)?'visible on map':'NOT ON MAP')+' · pane '+demoRouteLayer.getLayers()[0].options.pane;
     }
     if(statusBarEl){statusBarEl.style.display='';statusBarEl.classList.remove('is-off');statusBarEl.classList.add('is-live');}
     if(streetCardEl)streetCardEl.style.display='flex';

@@ -341,7 +341,19 @@
         max-width:100%;
       }
     }
-  </style>
+  /* Unified live map status bar */
+    .map-status-card{left:54px!important;right:10px!important;top:10px!important;width:auto!important;max-width:none!important;min-width:0!important;box-sizing:border-box;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:12px;padding:10px 14px!important;border:2px solid #c6a34d!important;border-radius:11px;background:rgba(10,35,29,.96);backdrop-filter:blur(6px);box-shadow:0 3px 14px #0008}
+    .map-status-left{min-width:0;display:flex;flex-direction:column;gap:4px}
+    .map-status-card .live{font-size:clamp(.78rem,1.15vw,1.08rem);line-height:1.2;gap:7px}
+    .map-status-card #status{font-size:clamp(.7rem,.95vw,.9rem);line-height:1.25;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+    .map-status-card .map-street-card{position:static!important;inset:auto!important;width:auto!important;max-width:100%;min-width:0;justify-self:center;align-items:center;text-align:center;display:flex;flex-direction:column;gap:3px;padding:2px 8px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
+    .map-status-card .map-street-card .telemetry-label,.map-distance-card .telemetry-label{font-size:clamp(.65rem,.9vw,.82rem);font-weight:900;letter-spacing:.1em;color:#ffd36b}
+    .map-status-card .map-street-card strong{font-size:clamp(.88rem,1.35vw,1.22rem);line-height:1.2;color:#fff;overflow-wrap:anywhere}
+    .map-distance-card{min-width:0;justify-self:stretch;display:flex;flex-direction:column;gap:3px;text-align:right;align-items:flex-end}
+    .map-distance-card strong{font-size:clamp(.75rem,1.05vw,1rem);line-height:1.25;color:#fff;overflow-wrap:anywhere}
+    @media(max-width:640px){.map-status-card{left:48px!important;right:7px!important;top:8px!important;grid-template-columns:minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr);gap:5px;padding:7px 8px!important;border-width:2px!important}.map-status-card .live{font-size:clamp(.61rem,2.2vw,.82rem);gap:4px}.map-status-card #status{font-size:clamp(.57rem,1.9vw,.72rem)}.map-status-card .map-street-card{padding:1px 2px!important}.map-status-card .map-street-card .telemetry-label,.map-distance-card .telemetry-label{font-size:clamp(.52rem,1.8vw,.68rem)}.map-status-card .map-street-card strong{font-size:clamp(.65rem,2.3vw,.86rem)}.map-distance-card strong{font-size:clamp(.57rem,1.9vw,.72rem)}}
+    @media(max-width:380px){.map-status-card{left:45px!important;right:5px!important;gap:3px;padding:6px!important}.map-status-card .live{font-size:.58rem}.map-status-card #status,.map-distance-card strong{font-size:.55rem}.map-status-card .map-street-card strong{font-size:.62rem}}
+</style>
 </head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>
@@ -371,10 +383,10 @@
       <span class="legend-item"><i class="legend-camera camera-pin-key" aria-hidden="true"><span>📷</span></i> Click for Photo</span>
     </div>
     <section class="statusbar map-status-card" aria-live="polite">
-      <div class="live"><span id="liveDot" class="dot"></span><span id="liveLabel">WAITING FOR SANTA</span></div>
-      <div id="status">Awaiting Santa to share his current location.</div>
+      <div class="map-status-left"><div class="live"><span id="liveDot" class="dot"></span><span id="liveLabel">WAITING FOR SANTA</span></div><div id="status">Awaiting Santa to share his current location.</div></div>
+      <div class="map-street-card" aria-label="Santa's current street" style="display:none"><span class="telemetry-label">CURRENT STREET</span><strong id="santaStreet">Waiting for GPS location…</strong></div>
+      <div class="map-distance-card" id="mapDistanceCard" aria-live="polite" style="display:none"><span class="telemetry-label">SANTA IS</span><strong id="santaDistance">Enable phone's location to know how close Santa is</strong></div>
     </section>
-    <div class="map-street-card" aria-label="Santa's current street" style="display:none"><span class="telemetry-label">CURRENT STREET</span><strong id="santaStreet">Waiting for GPS location…</strong></div>
   </div>
   <section class="media-submit-panel media-submit-below photo-submit-accordion" aria-label="Submit Santa photos">
     <details id="photoSubmitDetails">
@@ -490,6 +502,13 @@
   const streetEl = document.getElementById('santaStreet');
   const streetCardEl = document.querySelector('.map-street-card');
   let santaGpsLive = false;
+  const distanceCardEl=document.getElementById('mapDistanceCard');
+  const distanceTextEl=document.getElementById('santaDistance');
+  let viewerGeoWatchId=null,viewerPosition=null,currentSantaPosition=null,viewerGeoError=false;
+  function formatSantaDistance(meters){let miles=Math.floor(meters/1609.344),feet=Math.round((meters-miles*1609.344)*3.28084);if(feet>=5280){miles++;feet=0;}if(miles===0)return feet.toLocaleString()+' feet away';return miles.toLocaleString()+' mile'+(miles===1?'':'s')+', '+feet.toLocaleString()+' feet away';}
+  function refreshSantaDistance(){if(!distanceCardEl||!santaGpsLive)return;if(!viewerPosition){distanceTextEl.textContent=\"Enable phone's location to know how close Santa is\";return;}if(!currentSantaPosition){distanceTextEl.textContent=\"Enable phone's location to know how close Santa is\";return;}distanceTextEl.textContent=formatSantaDistance(distanceMeters(viewerPosition.lat,viewerPosition.lng,currentSantaPosition.lat,currentSantaPosition.lng));}
+  function stopViewerLocationWatch(){if(viewerGeoWatchId!==null&&navigator.geolocation)navigator.geolocation.clearWatch(viewerGeoWatchId);viewerGeoWatchId=null;viewerPosition=null;currentSantaPosition=null;viewerGeoError=false;if(distanceCardEl)distanceCardEl.style.display='none';}
+  function startViewerLocationWatch(){if(!distanceCardEl)return;distanceCardEl.style.display='flex';refreshSantaDistance();if(viewerGeoWatchId!==null||viewerGeoError)return;if(!navigator.geolocation){viewerGeoError=true;refreshSantaDistance();return;}viewerGeoWatchId=navigator.geolocation.watchPosition(pos=>{viewerPosition={lat:pos.coords.latitude,lng:pos.coords.longitude};refreshSantaDistance();},err=>{viewerGeoError=true;if(viewerGeoWatchId!==null&&navigator.geolocation)navigator.geolocation.clearWatch(viewerGeoWatchId);viewerGeoWatchId=null;distanceTextEl.textContent=\"Enable phone's location to know how close Santa is\";},{enableHighAccuracy:false,maximumAge:15000,timeout:20000});}
   let lastGeocodeAt = 0, lastGeocodeLat = null, lastGeocodeLng = null, geocodeBusy = false, pendingStreetPosition = null, streetRetryTimer = null;
   function distanceMeters(a,b,c,d){const r=6371000,rad=x=>x*Math.PI/180,dl=rad(c-a),dn=rad(d-b);const x=Math.sin(dl/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(dn/2)**2;return 2*r*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
   async function updateStreet(lat,lng){
@@ -580,7 +599,9 @@
     const trackingOn=hasCoordinates&&current.status!=='stopped'&&age>=-30000&&age<120000;
     santaGpsLive=trackingOn;
     if(streetCardEl)streetCardEl.style.display=trackingOn?'flex':'none';
+    if(trackingOn){currentSantaPosition={lat,lng};startViewerLocationWatch();refreshSantaDistance();}
     if(!trackingOn){
+      stopViewerLocationWatch();
       santaInitialZoomSet=false;
       setMapEffects(false);
       if(santaMarker){map.removeLayer(santaMarker);santaMarker=null;}

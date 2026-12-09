@@ -741,6 +741,7 @@
       const snapped=[location[1],location[0]];
       if(!santaMarker) santaMarker=L.marker(snapped,{icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:10000}).addTo(map);
       else santaMarker.setLatLng(snapped);
+      if(demoActiveState&&demoActiveState.active)santaMarker.setOpacity(0);
       applySantaDirectionIcon();
       updateSantaRadarScale();
       if(santaMarker.getElement()) santaMarker.getElement().classList.toggle('santa-reverse',santaReverse);
@@ -753,6 +754,7 @@
       const raw=[lat,lng];
       if(!santaMarker) santaMarker=L.marker(raw,{icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:10000}).addTo(map);
       else santaMarker.setLatLng(raw);
+      if(demoActiveState&&demoActiveState.active)santaMarker.setOpacity(0);
       applySantaDirectionIcon();
       updateSantaRadarScale();
       if(santaMarker.getElement()) santaMarker.getElement().classList.toggle('santa-reverse',santaReverse);

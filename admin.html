@@ -128,7 +128,7 @@ function addImportedDemoRoute(){
 }
 function flattenDemoSegments(segments,pinLive){
  const points=[];(segments||[]).forEach(seg=>(seg.points||[]).forEach(p=>{const point={lat:Number(p.lat),lng:Number(p.lng)};if(Number.isFinite(point.lat)&&Number.isFinite(point.lng)&&point.lat>=-90&&point.lat<=90&&point.lng>=-180&&point.lng<=180){if(!points.length||demoDistance(points[points.length-1],point)>2)points.push(point);}}));
- if(pinLive&&currentGpsStatus&&currentGpsStatus.status==='live'){const lat=Number(currentGpsStatus.lat),lng=Number(currentGpsStatus.lng);if(Number.isFinite(lat)&&Number.isFinite(lng)){if(!points.length||demoDistance({lat,lng},points[0])>2)points.unshift({lat,lng});}}
+ if(pinLive&&currentGpsStatus&&currentGpsStatus.status==='live'){const stamp=Number(currentGpsStatus.updatedAt??currentGpsStatus.timestamp),fresh=Number.isFinite(stamp)&&stamp>0&&Date.now()-stamp>=-30000&&Date.now()-stamp<120000;const lat=Number(currentGpsStatus.lat),lng=Number(currentGpsStatus.lng);if(fresh&&Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=-90&&lat<=90&&lng>=-180&&lng<=180){if(!points.length||demoDistance({lat,lng},points[0])>2)points.unshift({lat,lng});}}
  return points;
 }
 function renderSavedDemos(){
@@ -165,6 +165,8 @@ $('startDemoBtn').onclick=async()=>{
  if(demoPlaybackTimer)return say('A demo is already running. Stop it before starting another.');
  const id=$('savedDemoSelect').value,d=demoCache[id];if(!id||!d)return say('Save the demo and select it before starting playback.');
  const segments=(d.segments||[]).map(s=>({label:s.label,type:s.type,points:(s.points||[]).map(p=>({lat:Number(p.lat),lng:Number(p.lng)}))}));
+ const liveStamp=Number(currentGpsStatus&&(currentGpsStatus.updatedAt??currentGpsStatus.timestamp)),liveFresh=!!currentGpsStatus&&currentGpsStatus.status==='live'&&Number.isFinite(liveStamp)&&liveStamp>0&&Date.now()-liveStamp>=-30000&&Date.now()-liveStamp<120000;
+ if(d.pinLiveStart&&!liveFresh)return say('This demo is set to pin Santa at his live starting location, but the GPS transmitter is not currently reporting a fresh live position. Turn on live GPS or uncheck the live starting-point option.');
  const path=flattenDemoSegments(segments,!!d.pinLiveStart);if(path.length<2)return say(d.pinLiveStart?'A live starting position and a route are required.':'This saved demo needs at least two route points.');
  const cumulative=[0];for(let i=1;i<path.length;i++)cumulative.push(cumulative[i-1]+demoDistance(path[i-1],path[i]));
  const total=cumulative[cumulative.length-1];if(!Number.isFinite(total)||total<2)return say('The demo route is too short to play.');

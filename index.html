@@ -865,7 +865,7 @@
     updateStreet(lat,lng);
     setMapEffects(true);
     if(!demoHasCentered){map.setView(position,santaFollowZoom,{animate:true});demoHasCentered=true;}
-    else map.panTo(position,{animate:true,duration:.65});
+    else map.panTo(position,{animate:true,duration:.45});
   }
   let routeMatchTimer = null, routeMatchBusy = false, routeMatchSignature = '';
   async function matchRouteToRoad(points){

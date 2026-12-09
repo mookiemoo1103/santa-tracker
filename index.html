@@ -891,8 +891,11 @@
     demoDiagnosticEl.textContent='DEMO DIAGNOSTIC · received '+trail.length+' breadcrumbs · '+(trail.length>1?'drawing trail':'waiting for second point');
     if(trail.length>1){
       if(!demoRouteLayer){
-        const whiteStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',color:'#fffaf0',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:0});
-        const redStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',color:'#d43d35',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'16 16',dashOffset:'0',smoothFactor:0});
+        // Explicitly bind the SVG renderer to the demo pane. A path's pane
+        // option alone can leave a shared Leaflet renderer attached elsewhere.
+        const demoTrailRenderer=L.svg({pane:'demoCompletedRoutePane'});
+        const whiteStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',renderer:demoTrailRenderer,color:'#fffaf0',weight:13,opacity:1,lineCap:'round',lineJoin:'round',smoothFactor:0});
+        const redStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',renderer:demoTrailRenderer,color:'#d43d35',weight:13,opacity:1,lineCap:'round',lineJoin:'round',dashArray:'16 16',dashOffset:'0',smoothFactor:0});
         demoRouteLayer=L.layerGroup([whiteStripe,redStripe]).addTo(map);
       }else{
         demoRouteLayer.eachLayer(layer=>layer.setLatLngs(trail));

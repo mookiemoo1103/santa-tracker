@@ -1058,6 +1058,19 @@
     firebase.initializeApp(window.SANTA_FIREBASE_CONFIG);
     const db = firebase.database();
     db.ref('santa/current').on('value',s=>updateCurrent(s.val()),err=>{statusEl.textContent='Unable to read Santa’s location: '+err.message;});
+  // Enforce live GPS follow independently of Firebase callbacks and route redraws.
+  // If another map action moves the view away, return it to Santa while live tracking is active.
+  window.setInterval(()=>{
+    if(!santaGpsLive||!latestSantaGpsPosition||(demoActiveState&&demoActiveState.active))return;
+    const target=[latestSantaGpsPosition.lat,latestSantaGpsPosition.lng];
+    const center=map.getCenter();
+    const moved=map.distance(center,target)>35;
+    const zoomChanged=Math.abs(map.getZoom()-santaFollowZoom)>0.1;
+    if(moved||zoomChanged){
+      map.stop();
+      map.setView(target,santaFollowZoom,{animate:false});
+    }
+  },1000);
     db.ref('santa/demo/active').on('value',s=>renderDemoActive(s.val()),err=>{console.error('Unable to read public demo state:',err);statusEl.textContent='Unable to load the live demonstration: '+err.message;label.textContent='DEMO CONNECTION ERROR';dot.className='dot';});
     db.ref('santa/history').on('value',s=>updateRoute(s.val()),err=>{statusEl.textContent='Unable to read Santa’s route: '+err.message;});
     db.ref('santa/plannedTracks').on('value',s=>{plannedTracks=s.val()||{};refreshPlanDates();},err=>{plannedNoteEl.textContent='Unable to load scheduled routes: '+err.message;});

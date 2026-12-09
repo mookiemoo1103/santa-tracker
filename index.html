@@ -660,8 +660,9 @@
     // Center the map on every fresh live GPS fix so Santa remains in view.
     // Use the street-level zoom when tracking first activates; then preserve
     // the visitor's chosen zoom while continuously following later positions.
-    const targetZoom=(forceZoom||!santaInitialZoomSet)?santaFollowZoom:map.getZoom();
-    map.setView(latlng,targetZoom,{animate:true,duration:0.65});
+    // While live GPS is active, always pull the map back to Santa and
+    // restore the street-level zoom, even if the visitor moved the map elsewhere.
+    map.setView(latlng,santaFollowZoom,{animate:true,duration:0.65});
     santaInitialZoomSet=true;
   }
   const statusEl = document.getElementById('status');

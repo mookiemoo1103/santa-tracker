@@ -349,8 +349,20 @@
     .map-status-card .map-street-card{position:static!important;inset:auto!important;width:auto!important;max-width:100%;min-width:0;justify-self:center;align-items:flex-start;text-align:left;display:flex;flex-direction:column;gap:3px;padding:2px 8px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
     .map-status-card .map-street-card .telemetry-label{font-size:clamp(.68rem,.95vw,.86rem);font-weight:900;letter-spacing:.1em;color:#ffd36b}
     .map-status-card .map-street-card strong{font-size:clamp(.94rem,1.4vw,1.28rem);line-height:1.2;color:#fff;overflow-wrap:anywhere}
-    @media(max-width:640px){.map-status-card{left:50%!important;right:auto!important;top:8px!important;transform:translateX(-50%);width:min(560px,calc(100% - 60px))!important;max-width:560px!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:7px 9px!important;border-width:2px!important}.map-status-card .live{font-size:clamp(.66rem,2.4vw,.86rem);gap:5px}.map-status-card .dot{width:12px;height:12px;flex-basis:12px}.map-status-card #status{font-size:clamp(.62rem,2.1vw,.78rem)}.map-status-card .map-street-card{padding:1px 3px!important}.map-status-card .map-street-card .telemetry-label{font-size:clamp(.56rem,2vw,.72rem)}.map-status-card .map-street-card strong{font-size:clamp(.72rem,2.5vw,.94rem)}}
-    @media(max-width:380px){.map-status-card{width:calc(100% - 54px)!important;max-width:420px!important;gap:4px;padding:6px!important}.map-status-card .live{font-size:.62rem}.map-status-card #status{font-size:.58rem}.map-status-card .map-street-card .telemetry-label{font-size:.54rem}.map-status-card .map-street-card strong{font-size:.68rem}}
+    /* Live/off status presentation */
+    .map-status-card.is-live .map-status-left{align-items:flex-start;justify-content:center;gap:0}
+    .map-status-card.is-live .map-status-card .live{font-size:clamp(1.08rem,1.55vw,1.38rem)}
+    .map-status-card.is-live .map-status-left #status{display:none!important}
+    .map-status-card.is-live .map-status-card .dot{width:17px;height:17px;flex:0 0 17px}
+    .map-status-card.is-live .map-status-left .live{font-size:clamp(1.08rem,1.55vw,1.38rem);gap:10px;justify-content:flex-start}
+    .map-status-card.is-off{grid-template-columns:minmax(0,1fr)!important}
+    .map-status-card.is-off .map-status-left{grid-column:1/-1;align-items:center;justify-content:center;text-align:center;gap:6px}
+    .map-status-card.is-off .map-status-left .live{justify-content:center;text-align:center;font-size:clamp(1rem,1.4vw,1.24rem);gap:0}
+    .map-status-card.is-off .map-status-left .dot{display:none!important}
+    .map-status-card.is-off .map-status-left #status{display:block!important;text-align:center;font-size:clamp(.88rem,1.15vw,1.04rem)}
+
+    @media(max-width:640px){.map-status-card{left:50%!important;right:auto!important;top:8px!important;transform:translateX(-50%);width:min(560px,calc(100% - 60px))!important;max-width:560px!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;padding:7px 9px!important;border-width:2px!important}.map-status-card .live{font-size:clamp(.66rem,2.4vw,.86rem);gap:5px}.map-status-card .dot{width:12px;height:12px;flex-basis:12px}.map-status-card #status{font-size:clamp(.62rem,2.1vw,.78rem)}.map-status-card .map-street-card{padding:1px 3px!important}.map-status-card .map-street-card .telemetry-label{font-size:clamp(.56rem,2vw,.72rem)}.map-status-card .map-street-card strong{font-size:clamp(.72rem,2.5vw,.94rem)}.map-status-card.is-live .map-status-left .live{font-size:clamp(.82rem,2.8vw,1.02rem);gap:7px}.map-status-card.is-live .map-status-left .dot{width:15px;height:15px;flex-basis:15px}.map-status-card.is-off .map-status-left .live{font-size:clamp(.82rem,2.7vw,1rem)}.map-status-card.is-off .map-status-left #status{font-size:clamp(.72rem,2.3vw,.9rem)}}
+    @media(max-width:380px){.map-status-card{width:calc(100% - 54px)!important;max-width:420px!important;gap:4px;padding:6px!important}.map-status-card .live{font-size:.62rem}.map-status-card #status{font-size:.58rem}.map-status-card .map-street-card .telemetry-label{font-size:.54rem}.map-status-card .map-street-card strong{font-size:.68rem}.map-status-card.is-live .map-status-left .live{font-size:.76rem;gap:5px}.map-status-card.is-live .map-status-left .dot{width:13px;height:13px;flex-basis:13px}.map-status-card.is-off .map-status-left .live{font-size:.76rem}.map-status-card.is-off .map-status-left #status{font-size:.68rem}}
 </style>
 </head>
 <body>
@@ -380,7 +392,7 @@
       <span class="legend-item"><i class="legend-santa legend-radar-static" aria-hidden="true"><span></span><span></span><span></span><b></b></i> Live Santa</span><span class="legend-item"><i class="legend-santa" aria-hidden="true"><img alt="Santa Visit" src="https://mookiemoo1103.github.io/santa-tracker/santa-visit-supplied.webp?v=2" style="width:32px;height:32px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))"></i> Santa Visit</span>
       <span class="legend-item"><i class="legend-camera camera-pin-key" aria-hidden="true"><span>📷</span></i> Click for Photo</span>
     </div>
-    <section class="statusbar map-status-card" aria-live="polite">
+    <section id="mapStatusBar" class="statusbar map-status-card is-off" aria-live="polite">
       <div class="map-status-left"><div class="live"><span id="liveDot" class="dot"></span><span id="liveLabel">WAITING FOR SANTA</span></div><div id="status">Awaiting Santa to share his current location.</div></div>
       <div class="map-street-card" aria-label="Santa's current street" style="display:none"><span class="telemetry-label">CURRENT STREET</span><strong id="santaStreet">Waiting for GPS location…</strong></div>
       
@@ -494,6 +506,7 @@
     map.panTo(latlng,{animate:true,duration:0.65});
   }
   const statusEl = document.getElementById('status');
+  const statusBarEl = document.getElementById('mapStatusBar');
   const timeEl = document.getElementById('lastSeen');
   const dot = document.getElementById('liveDot');
   const label = document.getElementById('liveLabel');
@@ -591,6 +604,7 @@
     santaGpsLive=trackingOn;
     if(streetCardEl)streetCardEl.style.display=trackingOn?'flex':'none';
     if(!trackingOn){
+      if(statusBarEl){statusBarEl.classList.remove('is-live');statusBarEl.classList.add('is-off');}
       santaInitialZoomSet=false;
       setMapEffects(false);
       if(santaMarker){map.removeLayer(santaMarker);santaMarker=null;}
@@ -601,6 +615,7 @@
       if(!hasCoordinates)streetEl.textContent='Waiting for live GPS location…';
       return;
     }
+    if(statusBarEl){statusBarEl.classList.remove('is-off');statusBarEl.classList.add('is-live');}
     setMapEffects(true);
     setSantaDirection(lat,lng);
     followSanta([lat,lng]);

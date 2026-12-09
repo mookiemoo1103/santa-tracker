@@ -443,7 +443,7 @@
 
     /* Schedule action buttons and compact route/date chips */
     .schedule-panel{position:relative;padding-top:24px!important}
-    .schedule-photo-actions{position:absolute;top:22px;right:24px;display:flex;flex-direction:row;align-items:center;gap:10px;width:min(390px,43%);z-index:2}
+    .schedule-photo-group{position:absolute;top:18px;right:24px;width:min(390px,43%);z-index:2;display:flex;flex-direction:column;gap:9px}.schedule-photo-heading{color:#fff;text-align:center;font-size:1.08rem;font-weight:900;letter-spacing:.02em}.schedule-photo-actions{position:static;display:flex;flex-direction:row;align-items:center;gap:10px;width:100%}
     .schedule-photo-submit,.schedule-photo-camera{display:flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;min-height:46px;padding:9px 12px;border:2px solid #e2bd69;border-radius:12px;font-family:inherit;font-size:1rem;font-weight:900;text-align:center;text-decoration:none;cursor:pointer;box-shadow:0 3px 9px #0005}
     .schedule-photo-submit{background:linear-gradient(180deg,#c72c35,#991c27);color:#fff}
     .schedule-photo-camera{background:linear-gradient(180deg,#505b60,#333e43);color:#fff}
@@ -457,7 +457,7 @@
     .route-row-status.is-visit{background:linear-gradient(180deg,#d43139,#a71926);border:1px solid #ffb4ad;color:#fff}
     @media(max-width:760px){
       .schedule-panel{padding-top:12px!important}
-      .schedule-photo-actions{position:static;width:100%;max-width:none;margin:0 0 14px;gap:8px}
+      .schedule-photo-group{position:static;width:100%;max-width:none;margin:0 0 14px;gap:7px}.schedule-photo-heading{font-size:1rem}.schedule-photo-actions{position:static;width:100%;gap:8px}
       .schedule-photo-submit,.schedule-photo-camera{min-height:42px;padding:8px 9px;font-size:.9rem}
       .schedule-panel>h2,.schedule-panel>.schedule-hint{max-width:100%}
       .schedule-layout>.schedule-dates-column .date-chip{min-height:44px}
@@ -476,7 +476,7 @@
   </div>
 </header>
 <main>
-  <section class="schedule-panel" aria-label="Scheduled Santa routes or visits"><div class="schedule-photo-actions" aria-label="Santa photo actions"><a class="schedule-photo-submit" id="photoSubmitJump" href="#photoSubmitDetails">🎅 Submit a Photo</a><button class="schedule-photo-camera" id="photoCameraJump" type="button">📷 Snap a Photo</button></div><h2><span class="schedule-tree-icon">🎄</span> SANTA'S SCHEDULED ROUTES OR VISITS</h2><p class="schedule-hint">Click date, then location to see route on the map below.</p><div class="schedule-layout"><section class="schedule-column schedule-dates-column"><h3 class="schedule-column-heading">Dates</h3><div id="plannedDates" class="date-chips" aria-label="Dates with scheduled routes"></div></section><section class="schedule-column schedule-locations-column"><h3 class="schedule-column-heading">Locations</h3><div id="plannedRouteChoices" class="route-choices" aria-live="polite"></div></section></div><p class="schedule-note" id="plannedNote" hidden>Dates with scheduled Santa routes or visits will appear here. Select a date to see scheduled times and locations.</p></section>
+  <section class="schedule-panel" aria-label="Scheduled Santa routes or visits"><div class="schedule-photo-group"><div class="schedule-photo-heading">Share your Santa Photos!</div><div class="schedule-photo-actions" aria-label="Santa photo actions"><a class="schedule-photo-submit" id="photoSubmitJump" href="#photoSubmitDetails">🎅 Submit a Photo</a><button class="schedule-photo-camera" id="photoCameraJump" type="button">📷 Snap a Photo</button></div></div><h2><span class="schedule-tree-icon">🎄</span> SANTA'S SCHEDULED ROUTES OR VISITS</h2><p class="schedule-hint">Click date, then location to see route on the map below.</p><div class="schedule-layout"><section class="schedule-column schedule-dates-column"><h3 class="schedule-column-heading">Dates</h3><div id="plannedDates" class="date-chips" aria-label="Dates with scheduled routes"></div></section><section class="schedule-column schedule-locations-column"><h3 class="schedule-column-heading">Locations</h3><div id="plannedRouteChoices" class="route-choices" aria-live="polite"></div></section></div><p class="schedule-note" id="plannedNote" hidden>Dates with scheduled Santa routes or visits will appear here. Select a date to see scheduled times and locations.</p></section>
   <div class="map-wrap">
     <div id="map" role="application" aria-label="Live map showing Santa's current location and traveled route"></div>
     

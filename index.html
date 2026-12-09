@@ -642,14 +642,12 @@
     }
   }
   function followSanta(latlng,forceZoom=false){
-    // When live GPS first becomes active, center and zoom directly to Santa.
-    // On later GPS updates, keep Santa centered without repeatedly changing zoom.
-    if(forceZoom||!santaInitialZoomSet){
-      map.setView(latlng,santaFollowZoom,{animate:true});
-      santaInitialZoomSet=true;
-      return;
-    }
-    map.panTo(latlng,{animate:true,duration:0.65});
+    // Center the map on every fresh live GPS fix so Santa remains in view.
+    // Use the street-level zoom when tracking first activates; then preserve
+    // the visitor's chosen zoom while continuously following later positions.
+    const targetZoom=(forceZoom||!santaInitialZoomSet)?santaFollowZoom:map.getZoom();
+    map.setView(latlng,targetZoom,{animate:true,duration:0.65});
+    santaInitialZoomSet=true;
   }
   const statusEl = document.getElementById('status');
   const statusBarEl = document.getElementById('mapStatusBar');

@@ -618,9 +618,29 @@
   const santaFollowZoom = 16;
   let santaInitialZoomSet = false;
   let latestSantaGpsPosition = null;
+  let liveFollowPausedUntil = 0;
+  let liveFollowResumeTimer = null;
+  function resumeLiveFollow(){
+    if(liveFollowResumeTimer){clearTimeout(liveFollowResumeTimer);liveFollowResumeTimer=null;}
+    liveFollowPausedUntil=0;
+    if(santaGpsLive&&latestSantaGpsPosition){
+      santaInitialZoomSet=true;
+      followSanta([latestSantaGpsPosition.lat,latestSantaGpsPosition.lng]);
+    }
+  }
+  function pauseLiveFollowForBrowsing(){
+    if(!santaGpsLive)return;
+    liveFollowPausedUntil=Date.now()+60000;
+    if(liveFollowResumeTimer)clearTimeout(liveFollowResumeTimer);
+    liveFollowResumeTimer=setTimeout(resumeLiveFollow,60000);
+  }
   function followSanta(latlng){
-    // Always keep the live map centered on Santa. Restore the intended street-level
-    // zoom on the first live fix; thereafter preserve the visitor's current zoom.
+    // Visitors can inspect scheduled routes and pan/zoom freely. Resume following
+    // the latest live GPS position after 60 seconds without another interaction.
+    if(liveFollowPausedUntil>Date.now())return;
+    if(liveFollowResumeTimer){clearTimeout(liveFollowResumeTimer);liveFollowResumeTimer=null;}
+    // Restore the intended street-level zoom on the first live fix; thereafter
+    // preserve the visitor's chosen zoom while keeping Santa centered.
     if(!santaInitialZoomSet){
       map.setView(latlng,santaFollowZoom,{animate:true});
       santaInitialZoomSet=true;
@@ -745,6 +765,8 @@
     santaGpsLive=trackingOn;
     if(streetCardEl)streetCardEl.style.display=trackingOn?'flex':'none';
     if(!trackingOn){
+      if(liveFollowResumeTimer){clearTimeout(liveFollowResumeTimer);liveFollowResumeTimer=null;}
+      liveFollowPausedUntil=0;
       if(statusBarEl){statusBarEl.classList.remove('is-live');statusBarEl.classList.add('is-off');}
       santaInitialZoomSet=false;
       latestSantaGpsPosition=null;
@@ -843,7 +865,13 @@
   routeEndpointPane.style.pointerEvents='none';
   const routeEndpointLayer=L.layerGroup().addTo(map);
   const routeArrowMinZoom=16;
-   function updateRouteArrowVisibility(){
+  // Pause automatic recentering while a visitor explores the map or schedule.
+  map.on('dragstart',pauseLiveFollowForBrowsing);
+  map.on('zoomstart',pauseLiveFollowForBrowsing);
+  map.on('click',pauseLiveFollowForBrowsing);
+  plannedDatesEl.addEventListener('click',pauseLiveFollowForBrowsing);
+  plannedChoicesEl.addEventListener('click',pauseLiveFollowForBrowsing);
+  function updateRouteArrowVisibility(){
      const zoom=map.getZoom();
      if(zoom>=routeArrowMinZoom){
        if(!map.hasLayer(routeArrowLayer))routeArrowLayer.addTo(map);

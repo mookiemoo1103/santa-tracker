@@ -198,7 +198,9 @@ $('startDemoBtn').onclick=async()=>{
  async function publish(){
   if(runId!==demoPlaybackRunId)return;
   const elapsed=(Date.now()-startedAt)/1000,distance=Math.min(total,elapsed*speed),position=positionAt(distance);
-  const last=trail[trail.length-1];if(!last||demoDistance(last,position)>=1)trail.push(position);
+  // Keep each playback sample so the completed candy-cane trail grows continuously,
+  // including at the slower 5 mph setting.
+  const last=trail[trail.length-1];if(!last||demoDistance(last,position)>=0.15)trail.push(position);
   const data={active:true,name:d.name,lat:position.lat,lng:position.lng,timestamp:Date.now(),startedAt,speedMps:speed,progress:Math.min(1,distance/total),route:path.map(p=>({lat:p.lat,lng:p.lng})),trail:trail.slice(-2500)};
   try{await db.ref('santa/demo/active').set(data);}catch(e){throw new Error('Firebase rejected the demo update: '+e.message);}
   $('demoStatus').textContent='Playing "'+d.name+'" · '+Math.round(Math.min(100,distance/total*100))+'% complete · '+(distance/1609.344).toFixed(2)+' / '+(total/1609.344).toFixed(2)+' miles.';

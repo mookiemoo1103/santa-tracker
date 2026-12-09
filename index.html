@@ -857,13 +857,15 @@
     const position=[lat,lng];
     if(!demoMarker)demoMarker=L.marker(position,{pane:'demoSantaPane',icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:11000}).addTo(map);
     else demoMarker.setLatLng(position);
-    // Build the completed trail from the demo's travelled distance, not
-    // GPS history. This makes the line deterministic and advances it with
-    // the simulated Santa marker on every Firebase demo update.
-    const savedPlan=data.plannedRouteId&&plannedTracks[data.plannedRouteId];
-    const sourcePoints=savedPlan&&Array.isArray(savedPlan.points)&&savedPlan.points.length>1?savedPlan.points:(Array.isArray(data.route)?data.route:[]);
-    const route=sourcePoints.map(p=>({lat:Number(p.lat),lng:Number(p.lng)})).filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180);
-    let trail=[];
+    // Build a simulated completed trail from route distance already travelled.
+    // Prefer the route sent with the active demo so this works even if the
+    // public plannedTracks listener has not finished loading yet.
+    const sourcePoints=Array.isArray(data.route)&&data.route.length>1
+      ?data.route
+      :(data.plannedRouteId&&plannedTracks[data.plannedRouteId]&&plannedTracks[data.plannedRouteId].points)||[];
+    const route=sourcePoints.map(p=>({lat:Number(p.lat),lng:Number(p.lng)}))
+      .filter(p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180);
+    const trail=[];
     if(route.length>1){
       const rad=v=>v*Math.PI/180;
       const metres=(a,b)=>{const dLat=rad(b.lat-a.lat),dLng=rad(b.lng-a.lng),h=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;return 12742000*Math.atan2(Math.sqrt(h),Math.sqrt(Math.max(0,1-h)));};
@@ -877,22 +879,23 @@
         if(cumulative[i]<travelled){trail.push([route[i].lat,route[i].lng]);continue;}
         const segment=cumulative[i]-cumulative[i-1];
         const fraction=segment>0?Math.max(0,Math.min(1,(travelled-cumulative[i-1])/segment)):0;
-        const endpoint={lat:route[i-1].lat+(route[i].lat-route[i-1].lat)*fraction,lng:route[i-1].lng+(route[i].lng-route[i-1].lng)*fraction};
-        if(travelled>0)trail.push([endpoint.lat,endpoint.lng]);
+        if(travelled>0){trail.push([route[i-1].lat+(route[i].lat-route[i-1].lat)*fraction,route[i-1].lng+(route[i].lng-route[i-1].lng)*fraction]);}
         break;
       }
-      // Keep the drawn line attached to Santa's current simulated position.
       if(travelled>0.5)trail.push([lat,lng]);
     }
+    // Match the proven live completed-route renderer: one layer group with
+    // a solid off-white casing and a red dashed stripe. The group itself is
+    // added to the map (not its children separately) so Leaflet owns it cleanly.
     if(trail.length>1){
       if(!demoRouteLayer){
-        const redBase=L.polyline(trail,{pane:'demoCompletedRoutePane',color:'#d43d35',weight:15,opacity:1,lineCap:'round',lineJoin:'round',smoothFactor:0}).addTo(map);
-        const whiteStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',color:'#fffaf0',weight:7,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'10 9',dashOffset:'0',smoothFactor:0}).addTo(map);
-        demoRouteLayer=L.layerGroup([redBase,whiteStripe]);
+        const whiteStripe=L.polyline(trail,{pane:'completedRoutePane',color:'#fffaf0',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:1.5});
+        const redStripe=L.polyline(trail,{pane:'completedRoutePane',color:'#d43d35',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'16 16',dashOffset:'0',smoothFactor:1.5});
+        demoRouteLayer=L.layerGroup([whiteStripe,redStripe]).addTo(map);
       }else{
         demoRouteLayer.eachLayer(layer=>layer.setLatLngs(trail));
+        if(!map.hasLayer(demoRouteLayer))demoRouteLayer.addTo(map);
       }
-      if(!map.hasLayer(demoRouteLayer))demoRouteLayer.addTo(map);
       demoRouteLayer.eachLayer(layer=>{layer.redraw();layer.bringToFront();});
     }
     if(statusBarEl){statusBarEl.style.display='';statusBarEl.classList.remove('is-off');statusBarEl.classList.add('is-live');}

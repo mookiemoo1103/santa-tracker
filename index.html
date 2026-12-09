@@ -571,6 +571,9 @@
   const completedRoutePane=map.createPane('completedRoutePane');
   completedRoutePane.style.zIndex='650';
   completedRoutePane.style.pointerEvents='none';
+  const demoSantaPane=map.createPane('demoSantaPane');
+  demoSantaPane.style.zIndex='720';
+  demoSantaPane.style.pointerEvents='none';
   // OpenFreeMap Positron vector basemap; free public style with no API key.
   L.maplibreGL({
     style:'https://tiles.openfreemap.org/styles/liberty',
@@ -839,7 +842,7 @@
     demoActiveState=data;
     if(santaMarker)santaMarker.setOpacity(0);
     const position=[lat,lng];
-    if(!demoMarker)demoMarker=L.marker(position,{icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:11000}).addTo(map);
+    if(!demoMarker)demoMarker=L.marker(position,{pane:'demoSantaPane',icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:11000}).addTo(map);
     else demoMarker.setLatLng(position);
     const trail=Array.isArray(data.trail)?data.trail.map(p=>[Number(p.lat),Number(p.lng)]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1])):[];
     const signature=String(data.timestamp||'')+':'+trail.length;
@@ -995,7 +998,7 @@
       db.ref('santa/current').once('value').then(current=>updateCurrent(current.val())).catch(err=>console.warn('Could not refresh Santa status after server-time sync.',err));
     });
     db.ref('santa/current').on('value',s=>updateCurrent(s.val()),err=>{statusEl.textContent='Unable to read Santa’s location: '+err.message;});
-    db.ref('santa/demo/active').on('value',s=>renderDemoActive(s.val()),err=>console.warn('Unable to read public demo state:',err));
+    db.ref('santa/demo/active').on('value',s=>renderDemoActive(s.val()),err=>{console.error('Unable to read public demo state:',err);statusEl.textContent='Unable to load the live demonstration: '+err.message;label.textContent='DEMO CONNECTION ERROR';dot.className='dot';});
     db.ref('santa/history').on('value',s=>updateRoute(s.val()),err=>{statusEl.textContent='Unable to read Santa’s route: '+err.message;});
     db.ref('santa/plannedTracks').on('value',s=>{plannedTracks=s.val()||{};refreshPlanDates();},err=>{plannedNoteEl.textContent='Unable to load scheduled routes: '+err.message;});
     window.setInterval(()=>{if(userSelectedPlanDate)return;const today=centralPlanDate();if(availablePlans().some(([,p])=>p.date===today)&&selectedPlanDate!==today){selectedPlanDate=today;selectedPlanId='';refreshPlanDates();}},60000);

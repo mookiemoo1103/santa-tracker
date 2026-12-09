@@ -893,31 +893,29 @@
       if(!demoRouteLayer){
         // Explicitly bind the SVG renderer to the demo pane. A path's pane
         // option alone can leave a shared Leaflet renderer attached elsewhere.
-        const demoTrailRenderer=L.svg({pane:'demoCompletedRoutePane',padding:0.5});
+        const demoTrailRenderer=L.canvas({pane:'demoCompletedRoutePane',padding:0.5});
         demoTrailRenderer.addTo(map);
-        const candyStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',renderer:demoTrailRenderer,color:'#fffaf0',weight:18,opacity:1,lineCap:'round',lineJoin:'round',smoothFactor:0});
-        demoRouteLayer=L.layerGroup([candyStripe]).addTo(map);
-        const svgRoot=demoTrailRenderer._container;
-        if(svgRoot&&!svgRoot.querySelector('#demoCandyStripePattern')){
-          const svgNS='http://www.w3.org/2000/svg';
-          let defs=svgRoot.querySelector('defs');
-          if(!defs){defs=document.createElementNS(svgNS,'defs');svgRoot.insertBefore(defs,svgRoot.firstChild);}
-          const pattern=document.createElementNS(svgNS,'pattern');
-          pattern.setAttribute('id','demoCandyStripePattern');pattern.setAttribute('patternUnits','userSpaceOnUse');
-          pattern.setAttribute('width','20');pattern.setAttribute('height','20');pattern.setAttribute('patternTransform','rotate(45)');
-          const base=document.createElementNS(svgNS,'rect');base.setAttribute('width','20');base.setAttribute('height','20');base.setAttribute('fill','#fffaf0');
-          const stripe=document.createElementNS(svgNS,'rect');stripe.setAttribute('width','10');stripe.setAttribute('height','20');stripe.setAttribute('fill','#d43d35');
-          pattern.appendChild(base);pattern.appendChild(stripe);defs.appendChild(pattern);
+        const size=map.getSize();
+        const demoCanvas=demoTrailRenderer._container;
+        if(demoCanvas){
+          demoCanvas.style.setProperty('width',size.x+'px','important');
+          demoCanvas.style.setProperty('height',size.y+'px','important');
+          demoCanvas.style.setProperty('display','block','important');
+          demoCanvas.style.setProperty('position','absolute','important');
+          demoCanvas.style.setProperty('left','0px','important');
+          demoCanvas.style.setProperty('top','0px','important');
         }
-        const candyPath=candyStripe.getElement&&candyStripe.getElement();
-        if(candyPath)candyPath.setAttribute('stroke','url(#demoCandyStripePattern)');
+        demoTrailRenderer._update();
+        const whiteStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',renderer:demoTrailRenderer,color:'#fffaf0',weight:20,opacity:1,lineCap:'round',lineJoin:'round',smoothFactor:0});
+        const redStripe=L.polyline(trail,{pane:'demoCompletedRoutePane',renderer:demoTrailRenderer,color:'#d43d35',weight:13,opacity:1,lineCap:'round',lineJoin:'round',dashArray:'14 12',dashOffset:'0',smoothFactor:0});
+        demoRouteLayer=L.layerGroup([whiteStripe,redStripe]).addTo(map);
       }else{
         demoRouteLayer.eachLayer(layer=>layer.setLatLngs(trail));
         if(!map.hasLayer(demoRouteLayer))demoRouteLayer.addTo(map);
       }
       // Keep the completed stripe above the scheduled route while leaving
       // the scheduled route and its original arrows completely untouched.
-      demoRouteLayer.eachLayer(layer=>{layer.redraw();layer.bringToFront();const path=layer.getElement&&layer.getElement();if(path)path.setAttribute('stroke','url(#demoCandyStripePattern)');});
+      demoRouteLayer.eachLayer(layer=>{layer.redraw();layer.bringToFront();});
       // Wix may finish sizing its iframe after Leaflet creates the renderer.
       // Reapply the visible canvas box from the live map container each update.
       const liveMapRect=map.getContainer().getBoundingClientRect();

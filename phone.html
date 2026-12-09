@@ -280,7 +280,7 @@
       const latest=miniStreetLastPosition;
       if(!latest||miniDistance(requested.lat,requested.lng,latest.lat,latest.lng)<12){
         const rawStreetName=road||data.name||'Street name unavailable at this location';
-        $('miniMapStreet').textContent=/^watts(?:\\s+road|\\s+rd\\.?)?$/i.test(String(rawStreetName).trim())?'Highway 41':rawStreetName;
+        $('miniMapStreet').textContent=/^watts(?:\s+road|\s+rd\.?)?$/i.test(String(rawStreetName).trim())?'Highway 41':rawStreetName;
         miniStreetLastPosition=null;
       }
     }catch(e){

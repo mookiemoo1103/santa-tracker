@@ -569,7 +569,7 @@
   });
   const map = L.map('map', {scrollWheelZoom:true, maxZoom:19}).setView([30.376, -89.748], 10);
   const completedRoutePane=map.createPane('completedRoutePane');
-  completedRoutePane.style.zIndex='650';
+  completedRoutePane.style.zIndex='680';
   completedRoutePane.style.pointerEvents='none';
   const demoSantaPane=map.createPane('demoSantaPane');
   demoSantaPane.style.zIndex='720';
@@ -865,14 +865,18 @@
     const signature=String(data.timestamp||'')+':'+trail.length;
     if(signature!==demoRouteSignature){
       demoRouteSignature=signature;
-      if(demoRouteLayer)map.removeLayer(demoRouteLayer);
-      demoRouteLayer=null;
       if(trail.length>1){
-        // High-contrast candy-cane trail: a wide white underlay with bold red
-        // alternating dashes. Rebuild on each fresh Firebase playback sample.
-        const white=L.polyline(trail,{pane:'completedRoutePane',color:'#fff',weight:15,opacity:1,lineCap:'round',lineJoin:'round',smoothFactor:.5});
-        const red=L.polyline(trail,{pane:'completedRoutePane',color:'#d62828',weight:15,opacity:1,lineCap:'round',lineJoin:'round',dashArray:'14 10',dashOffset:'0',smoothFactor:.5});
-        demoRouteLayer=L.layerGroup([white,red]).addTo(map);white.bringToFront();red.bringToFront();
+        // Keep the two candy-cane strokes mounted and extend their coordinates.
+        // Recreating a Leaflet layer on every 500 ms update can make it flicker
+        // or appear to vanish on slower devices.
+        if(!demoRouteLayer){
+          const redBase=L.polyline(trail,{pane:'completedRoutePane',color:'#d62828',weight:15,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:.5});
+          const whiteStripes=L.polyline(trail,{pane:'completedRoutePane',color:'#fff',weight:8,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'12 12',dashOffset:'0',smoothFactor:.5});
+          demoRouteLayer=L.layerGroup([redBase,whiteStripes]).addTo(map);
+        }else{
+          demoRouteLayer.eachLayer(layer=>layer.setLatLngs(trail));
+        }
+        demoRouteLayer.eachLayer(layer=>layer.bringToFront());
       }
     }
     if(statusBarEl){statusBarEl.style.display='';statusBarEl.classList.remove('is-off');statusBarEl.classList.add('is-live');}

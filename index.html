@@ -617,14 +617,15 @@
   }
   const santaFollowZoom = 16;
   let santaInitialZoomSet = false;
+  let latestSantaGpsPosition = null;
   function followSanta(latlng){
-    // On the first fresh GPS fix, center Santa and show nearby streets and neighborhoods.
+    // Always keep the live map centered on Santa. Restore the intended street-level
+    // zoom on the first live fix; thereafter preserve the visitor's current zoom.
     if(!santaInitialZoomSet){
       map.setView(latlng,santaFollowZoom,{animate:true});
       santaInitialZoomSet=true;
       return;
     }
-    // Keep Santa centered as each new live GPS position arrives.
     map.panTo(latlng,{animate:true,duration:0.65});
   }
   const statusEl = document.getElementById('status');
@@ -677,10 +678,15 @@
     }
   }
     function displayTime(value){ if(!value) return '—'; const d = new Date(value); return isNaN(d) ? '—' : d.toLocaleString(); }
-  let lastSnapAt=0,lastSnapLat=null,lastSnapLng=null,snapBusy=false,snapRequestId=0;
+  let lastSnapAt=0,lastSnapLat=null,lastSnapLng=null,snapBusy=false,snapRequestId=0,pendingSnapPosition=null;
   async function snapCurrentToRoad(lat,lng){
+    pendingSnapPosition={lat,lng};
+    if(snapBusy)return;
+    const next=pendingSnapPosition;
+    pendingSnapPosition=null;
     const now=Date.now();
-    if(snapBusy || (now-lastSnapAt<10000 && lastSnapLat!==null && distanceMeters(lastSnapLat,lastSnapLng,lat,lng)<20)) return;
+    if(now-lastSnapAt<10000 && lastSnapLat!==null && distanceMeters(lastSnapLat,lastSnapLng,next.lat,next.lng)<20)return;
+    lat=next.lat;lng=next.lng;
     snapBusy=true; lastSnapAt=now; lastSnapLat=lat; lastSnapLng=lng;
     const requestId=++snapRequestId;
     try{
@@ -690,6 +696,8 @@
       const location=data.waypoints&&data.waypoints[0]&&data.waypoints[0].location;
       if(data.code!=='Ok'||!location) throw new Error('No nearby mapped road');
       if(requestId!==snapRequestId) return;
+      // Ignore an older road-snap response if a newer live GPS fix has arrived.
+      if(latestSantaGpsPosition && distanceMeters(latestSantaGpsPosition.lat,latestSantaGpsPosition.lng,lat,lng)>=20)return;
       const snapped=[location[1],location[0]];
       if(!santaMarker) santaMarker=L.marker(snapped,{icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:10000}).addTo(map);
       else santaMarker.setLatLng(snapped);
@@ -701,6 +709,7 @@
       hasCentered=true;
     }catch(error){
       console.warn('Santa marker road snapping failed; using GPS position.',error);
+      if(latestSantaGpsPosition && distanceMeters(latestSantaGpsPosition.lat,latestSantaGpsPosition.lng,lat,lng)>=20)return;
       const raw=[lat,lng];
       if(!santaMarker) santaMarker=L.marker(raw,{icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:10000}).addTo(map);
       else santaMarker.setLatLng(raw);
@@ -710,7 +719,14 @@
       updateStreet(lat,lng);
       followSanta(raw);
       hasCentered=true;
-    }finally{snapBusy=false;}
+    }finally{
+      snapBusy=false;
+      if(pendingSnapPosition){
+        const latest=pendingSnapPosition;
+        pendingSnapPosition=null;
+        snapCurrentToRoad(latest.lat,latest.lng);
+      }
+    }
   }
     function updateCurrent(current){
     const lat=Number(current&&current.lat),lng=Number(current&&current.lng);
@@ -728,6 +744,8 @@
     if(!trackingOn){
       if(statusBarEl){statusBarEl.classList.remove('is-live');statusBarEl.classList.add('is-off');}
       santaInitialZoomSet=false;
+      latestSantaGpsPosition=null;
+      pendingSnapPosition=null;
       setMapEffects(false);
       if(santaMarker){map.removeLayer(santaMarker);santaMarker=null;}
       statusEl.textContent='Santa’s live location is currently unavailable.';
@@ -739,8 +757,17 @@
     }
     if(statusBarEl){statusBarEl.classList.remove('is-off');statusBarEl.classList.add('is-live');}
     setMapEffects(true);
+    latestSantaGpsPosition={lat,lng};
     setSantaDirection(lat,lng);
-    followSanta([lat,lng]);
+    // Move the live marker immediately on every Firebase update; road snapping
+    // refines its position asynchronously and must never hold back live movement.
+    const rawLivePosition=[lat,lng];
+    if(!santaMarker)santaMarker=L.marker(rawLivePosition,{icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:10000}).addTo(map);
+    else santaMarker.setLatLng(rawLivePosition);
+    applySantaDirectionIcon();
+    updateSantaRadarScale();
+    if(santaMarker.getElement())santaMarker.getElement().classList.toggle('santa-reverse',santaReverse);
+    followSanta(rawLivePosition);
     snapCurrentToRoad(lat,lng);
     statusEl.textContent='Santa’s location is updating live.';
     timeEl.textContent='Last update: '+displayTime(rawUpdatedAt);
@@ -857,7 +884,7 @@
       }
     }
   }
-  function showDateRoutes(dayPlans,zoomId){plannedLayer.clearLayers();routeArrowLayer.clearLayers();routeEndpointLayer.clearLayers();plannedRouteArrowPaths=[];plannedRouteLines=[];const occupiedArrowPoints=[];const allBounds=[];let zoomBounds=null;let selectedPlan=null;let selectedMarkerLatLng=null;const routesToDraw=zoomId?dayPlans.filter(([id])=>id===zoomId):dayPlans;routesToDraw.forEach(([id,p])=>{if(!p||!Array.isArray(p.points))return;const pts=p.points.filter(pt=>Number.isFinite(pt.lat)&&Number.isFinite(pt.lng)).map(pt=>L.latLng(pt.lat,pt.lng));if(p.type==='marker'){if(!pts.length)return;const visitIcon=L.divIcon({className:'santa-visit-map-icon',html:'<div style="display:flex;flex-direction:column;align-items:center;gap:2px;filter:drop-shadow(0 2px 3px #0008)"><img alt="Santa Visit" src="https://mookiemoo1103.github.io/santa-tracker/santa-visit-supplied.webp?v=2" style="width:58px;height:58px;object-fit:contain;background:transparent"><span style="background:#b92f2b;color:#fff;border:1px solid #f5c65b;border-radius:5px;padding:2px 6px;font:bold 10px/1.2 Arial,sans-serif;letter-spacing:.5px;white-space:nowrap">SANTA VISIT</span></div>',iconSize:[82,75],iconAnchor:[41,39]});const marker=L.marker(pts[0],{icon:visitIcon,keyboard:false,interactive:true}).addTo(plannedLayer);const popup='<strong>'+escapeHtml(p.label||'Santa appearance')+'</strong><br>'+escapeHtml(formatPlanDate(p.date))+' · '+escapeHtml(formatPlanTime(p.time))+' Central time'+(p.description?'<br><br>'+escapeHtml(p.description).replace(/\\n/g,'<br>'):'');marker.bindPopup(popup);const bounds=L.latLngBounds([pts[0]]);allBounds.push(bounds);if(id===zoomId){zoomBounds=bounds;selectedMarkerLatLng=pts[0];selectedPlan=p;}return;}if(pts.length<2)return;const line=L.polyline(pts,{color:'#35d05b',weight:6,opacity:.7,lineCap:'round',lineJoin:'round',smoothFactor:map.getZoom()>=18?.45:map.getZoom()>=17?.75:map.getZoom()>=16?1.05:1.5}).addTo(plannedLayer);plannedRouteLines.push(line);plannedRouteArrowPaths.push(pts);addNonOverlappingRouteArrows(pts,occupiedArrowPoints);[{point:pts[0],label:'START',color:'#079b35',anchor:[0,11]},{point:pts[pts.length-1],label:'END',color:'#d71920',anchor:[0,11]}].forEach(item=>L.marker(item.point,{interactive:false,keyboard:false,icon:L.divIcon({className:'route-endpoint-label',html:'<div style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:13px;height:13px;border-radius:50%;background:'+item.color+';border:2px solid #fff;box-shadow:0 1px 4px #0009"></span><span style="background:'+item.color+';color:#fff;font-weight:900;font-size:12px;padding:3px 7px;border-radius:5px;letter-spacing:.4px;box-shadow:0 1px 4px #0008">'+item.label+'</span></div>',iconSize:[65,22],iconAnchor:item.anchor}),pane:'routeEndpointPane'}).addTo(routeEndpointLayer));line.bindTooltip(p.label||'Santa route');const popup='<strong>'+escapeHtml(p.label||'Santa route')+'</strong><br>'+escapeHtml(formatPlanDate(p.date))+' · '+escapeHtml(formatPlanTime(p.time))+' Central time'+(p.description?'<br><br>'+escapeHtml(p.description).replace(/\\n/g,'<br>'):'');line.bindPopup(popup);const bounds=line.getBounds();allBounds.push(bounds);if(id===zoomId){zoomBounds=bounds;selectedPlan=p;}});if(selectedMarkerLatLng){map.setView(selectedMarkerLatLng,17,{animate:true});}else if(zoomBounds){map.fitBounds(zoomBounds,{paddingTopLeft:[50,105],paddingBottomRight:[50,65],maxZoom:18,animate:true});}else if(allBounds.length){const combined=L.latLngBounds([]);allBounds.forEach(b=>combined.extend(b));map.fitBounds(combined.pad(.12),{maxZoom:14});}updateRouteArrowVisibility();if(routeLine)routeLine.eachLayer(layer=>{if(layer.bringToFront)layer.bringToFront();});const stationaryEvent=!!selectedPlan&&selectedPlan.type==='marker';const mapStatusBar=document.getElementById('mapStatusBar');if(mapStatusBar)mapStatusBar.style.display=stationaryEvent?'none':'';if(streetCardEl)streetCardEl.style.display=santaGpsLive?'flex':'none';const routeBanner=document.getElementById('routeInfoBanner');if(selectedPlan){const typeLabel=stationaryEvent?'<span style="color:#ff6666;font-weight:950">SANTA VISIT:</span>':'<span style="color:#f5c65b;font-weight:750">NEIGHBORHOOD VISIT:</span>';plannedNoteEl.classList.add('event-description');plannedNoteEl.innerHTML=typeLabel+' '+escapeHtml(selectedPlan.label||(stationaryEvent?'Santa appearance':'Santa route'))+' · '+escapeHtml(formatPlanDate(selectedPlan.date))+' at '+escapeHtml(formatPlanTime(selectedPlan.time))+' Central time.'+(selectedPlan.description?' '+escapeHtml(selectedPlan.description):'');}else if(dayPlans.length){plannedNoteEl.textContent='All '+dayPlans.length+' scheduled locations for '+formatPlanDate(dayPlans[0][1].date)+' are shown on the map. Select a time or location for more information.';}}
+  function showDateRoutes(dayPlans,zoomId){plannedLayer.clearLayers();routeArrowLayer.clearLayers();routeEndpointLayer.clearLayers();plannedRouteArrowPaths=[];plannedRouteLines=[];const occupiedArrowPoints=[];const allBounds=[];let zoomBounds=null;let selectedPlan=null;let selectedMarkerLatLng=null;const routesToDraw=zoomId?dayPlans.filter(([id])=>id===zoomId):dayPlans;routesToDraw.forEach(([id,p])=>{if(!p||!Array.isArray(p.points))return;const pts=p.points.filter(pt=>Number.isFinite(pt.lat)&&Number.isFinite(pt.lng)).map(pt=>L.latLng(pt.lat,pt.lng));if(p.type==='marker'){if(!pts.length)return;const visitIcon=L.divIcon({className:'santa-visit-map-icon',html:'<div style="display:flex;flex-direction:column;align-items:center;gap:2px;filter:drop-shadow(0 2px 3px #0008)"><img alt="Santa Visit" src="https://mookiemoo1103.github.io/santa-tracker/santa-visit-supplied.webp?v=2" style="width:58px;height:58px;object-fit:contain;background:transparent"><span style="background:#b92f2b;color:#fff;border:1px solid #f5c65b;border-radius:5px;padding:2px 6px;font:bold 10px/1.2 Arial,sans-serif;letter-spacing:.5px;white-space:nowrap">SANTA VISIT</span></div>',iconSize:[82,75],iconAnchor:[41,39]});const marker=L.marker(pts[0],{icon:visitIcon,keyboard:false,interactive:true}).addTo(plannedLayer);const popup='<strong>'+escapeHtml(p.label||'Santa appearance')+'</strong><br>'+escapeHtml(formatPlanDate(p.date))+' · '+escapeHtml(formatPlanTime(p.time))+' Central time'+(p.description?'<br><br>'+escapeHtml(p.description).replace(/\\n/g,'<br>'):'');marker.bindPopup(popup);const bounds=L.latLngBounds([pts[0]]);allBounds.push(bounds);if(id===zoomId){zoomBounds=bounds;selectedMarkerLatLng=pts[0];selectedPlan=p;}return;}if(pts.length<2)return;const line=L.polyline(pts,{color:'#35d05b',weight:6,opacity:.7,lineCap:'round',lineJoin:'round',smoothFactor:map.getZoom()>=18?.45:map.getZoom()>=17?.75:map.getZoom()>=16?1.05:1.5}).addTo(plannedLayer);plannedRouteLines.push(line);plannedRouteArrowPaths.push(pts);addNonOverlappingRouteArrows(pts,occupiedArrowPoints);[{point:pts[0],label:'START',color:'#079b35',anchor:[0,11]},{point:pts[pts.length-1],label:'END',color:'#d71920',anchor:[0,11]}].forEach(item=>L.marker(item.point,{interactive:false,keyboard:false,icon:L.divIcon({className:'route-endpoint-label',html:'<div style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:13px;height:13px;border-radius:50%;background:'+item.color+';border:2px solid #fff;box-shadow:0 1px 4px #0009"></span><span style="background:'+item.color+';color:#fff;font-weight:900;font-size:12px;padding:3px 7px;border-radius:5px;letter-spacing:.4px;box-shadow:0 1px 4px #0008">'+item.label+'</span></div>',iconSize:[65,22],iconAnchor:item.anchor}),pane:'routeEndpointPane'}).addTo(routeEndpointLayer));line.bindTooltip(p.label||'Santa route');const popup='<strong>'+escapeHtml(p.label||'Santa route')+'</strong><br>'+escapeHtml(formatPlanDate(p.date))+' · '+escapeHtml(formatPlanTime(p.time))+' Central time'+(p.description?'<br><br>'+escapeHtml(p.description).replace(/\\n/g,'<br>'):'');line.bindPopup(popup);const bounds=line.getBounds();allBounds.push(bounds);if(id===zoomId){zoomBounds=bounds;selectedPlan=p;}});if(santaGpsLive&&latestSantaGpsPosition){followSanta([latestSantaGpsPosition.lat,latestSantaGpsPosition.lng]);}else if(selectedMarkerLatLng){map.setView(selectedMarkerLatLng,17,{animate:true});}else if(zoomBounds){map.fitBounds(zoomBounds,{paddingTopLeft:[50,105],paddingBottomRight:[50,65],maxZoom:18,animate:true});}else if(allBounds.length){const combined=L.latLngBounds([]);allBounds.forEach(b=>combined.extend(b));map.fitBounds(combined.pad(.12),{maxZoom:14});}updateRouteArrowVisibility();if(routeLine)routeLine.eachLayer(layer=>{if(layer.bringToFront)layer.bringToFront();});const stationaryEvent=!!selectedPlan&&selectedPlan.type==='marker';const mapStatusBar=document.getElementById('mapStatusBar');if(mapStatusBar)mapStatusBar.style.display=stationaryEvent?'none':'';if(streetCardEl)streetCardEl.style.display=santaGpsLive?'flex':'none';const routeBanner=document.getElementById('routeInfoBanner');if(selectedPlan){const typeLabel=stationaryEvent?'<span style="color:#ff6666;font-weight:950">SANTA VISIT:</span>':'<span style="color:#f5c65b;font-weight:750">NEIGHBORHOOD VISIT:</span>';plannedNoteEl.classList.add('event-description');plannedNoteEl.innerHTML=typeLabel+' '+escapeHtml(selectedPlan.label||(stationaryEvent?'Santa appearance':'Santa route'))+' · '+escapeHtml(formatPlanDate(selectedPlan.date))+' at '+escapeHtml(formatPlanTime(selectedPlan.time))+' Central time.'+(selectedPlan.description?' '+escapeHtml(selectedPlan.description):'');}else if(dayPlans.length){plannedNoteEl.textContent='All '+dayPlans.length+' scheduled locations for '+formatPlanDate(dayPlans[0][1].date)+' are shown on the map. Select a time or location for more information.';}}
   try {
     if(!window.firebase || !window.SANTA_FIREBASE_CONFIG) throw new Error('Firebase configuration did not load.');
     firebase.initializeApp(window.SANTA_FIREBASE_CONFIG);

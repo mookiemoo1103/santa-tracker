@@ -865,6 +865,7 @@
     if(!santaMarker)santaMarker=L.marker(rawLivePosition,{icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:10000}).addTo(map);
     else santaMarker.setLatLng(rawLivePosition);
     applySantaDirectionIcon();
+    applyLiveSantaIconOpacity();
     updateSantaRadarScale();
     if(santaMarker.getElement())santaMarker.getElement().classList.toggle('santa-reverse',santaReverse);
     if(!wasTrackingOn){liveFollowPausedUntil=0;followSanta(rawLivePosition,true);}else if(liveFollowPausedUntil<=Date.now()){followSanta(rawLivePosition,false);}

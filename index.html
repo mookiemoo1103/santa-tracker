@@ -584,7 +584,7 @@
   });
   const map = L.map('map', {scrollWheelZoom:true, maxZoom:19}).setView([30.376, -89.748], 10);
   const completedRoutePane=map.createPane('completedRoutePane');
-  completedRoutePane.style.zIndex='650';
+  completedRoutePane.style.zIndex='680';
   completedRoutePane.style.pointerEvents='none';
   const demoCompletedRoutePane=map.createPane('demoCompletedRoutePane');
   demoCompletedRoutePane.style.zIndex='690';
@@ -1014,41 +1014,13 @@
     // even while only one GPS point has arrived and there is not yet a line to draw.
     routeStartMarker=L.circleMarker(latlngs[0],{pane:'completedRoutePane',radius:9,color:'#fffaf0',weight:3,opacity:1,fillColor:'#d43d35',fillOpacity:1}).addTo(map);
     if(latlngs.length<2)return;
-    // Wide red-and-white diagonal candy-cane breadcrumbs show Santa's completed GPS path.
-    routeLine=L.polyline(latlngs,{pane:'completedRoutePane',color:'#d43d35',weight:16,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:1.5}).addTo(map);
+    // Restore the red-and-white striped completed GPS route used by the working version.
+    const whiteStripe=L.polyline(latlngs,{pane:'completedRoutePane',color:'#fffaf0',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:1.5});
+    const redStripe=L.polyline(latlngs,{pane:'completedRoutePane',color:'#d43d35',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'16 16',dashOffset:'0',smoothFactor:1.5});
+    routeLine=L.layerGroup([whiteStripe,redStripe]).addTo(map);
+    whiteStripe.bringToFront();
+    redStripe.bringToFront();
     routeStartMarker.bringToFront();
-    const path=routeLine.getElement();
-    if(path){
-      const svg=path.ownerSVGElement;
-      let defs=svg.querySelector('#santaCompletedRouteDefs');
-      if(!defs){
-        defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
-        defs.id='santaCompletedRouteDefs';
-        svg.insertBefore(defs,svg.firstChild);
-      }
-      if(!defs.querySelector('#santaCompletedRouteStripePattern')){
-        const pattern=document.createElementNS('http://www.w3.org/2000/svg','pattern');
-        pattern.id='santaCompletedRouteStripePattern';
-        pattern.setAttribute('patternUnits','userSpaceOnUse');
-        pattern.setAttribute('width','24');
-        pattern.setAttribute('height','24');
-        pattern.setAttribute('patternTransform','rotate(45)');
-        const red=document.createElementNS('http://www.w3.org/2000/svg','rect');
-        red.setAttribute('width','24');
-        red.setAttribute('height','24');
-        red.setAttribute('fill','#d43d35');
-        const white=document.createElementNS('http://www.w3.org/2000/svg','rect');
-        white.setAttribute('x','0');
-        white.setAttribute('width','9');
-        white.setAttribute('height','24');
-        white.setAttribute('fill','#fffaf0');
-        pattern.append(red,white);
-        defs.append(pattern);
-      }
-      path.setAttribute('stroke','url(#santaCompletedRouteStripePattern)');
-      path.setAttribute('stroke-width','16');
-      path.setAttribute('stroke-linecap','butt');
-    }
   }
   function updateRoute(history){
     const points=Object.values(history||{}).map(p=>p?{...p,lat:Number(p.lat),lng:Number(p.lng),timestamp:Number(p.timestamp)}:null).filter(p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180&&Number.isFinite(p.timestamp)&&p.timestamp>0).sort((a,b)=>a.timestamp-b.timestamp);

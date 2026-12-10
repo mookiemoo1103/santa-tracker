@@ -622,6 +622,22 @@
     flake.style.setProperty('--snow-drift',(((i%9)-4)*22)+'px');
   });
   function setMapEffects(active){if(mapSnow)mapSnow.classList.toggle('active',!!active);}
+  // Use a DOM-based Leaflet marker for the GPS start point instead of a vector
+  // circleMarker. This avoids the SVG/canvas renderer sizing issue seen in Wix.
+  function createGpsStartMarker(position){
+    return L.marker(position,{
+      pane:'gpsStartPane',
+      interactive:false,
+      keyboard:false,
+      zIndexOffset:12000,
+      icon:L.divIcon({
+        className:'gps-start-dom-marker',
+        iconSize:[30,30],
+        iconAnchor:[15,15],
+        html:'<div style="width:24px;height:24px;box-sizing:border-box;border:4px solid #ffffff;border-radius:50%;background:#d43d35;box-shadow:0 0 0 2px rgba(35,35,35,.85),0 2px 7px rgba(0,0,0,.65);"></div>'
+      })
+    }).addTo(map);
+  }
   let santaMarker = null, routeLine = null, routeStartMarker = null, hasCentered = false;
   let liveSantaIconOpacity=1;
   function applyLiveSantaIconOpacity(){
@@ -661,7 +677,7 @@
   function addLiveGpsBreadcrumb(lat,lng){
     const point=L.latLng(lat,lng);
     if(!liveGpsInitialHit){
-      liveGpsInitialHit=L.circleMarker(point,{pane:'gpsStartPane',radius:15,color:'#ffffff',weight:4,opacity:1,fillColor:'#d43d35',fillOpacity:1}).addTo(map);
+      liveGpsInitialHit=createGpsStartMarker(point);
     }
     const previous=liveGpsBreadcrumbPoints[liveGpsBreadcrumbPoints.length-1];
     if(previous&&map.distance(previous,point)<2)return;
@@ -835,7 +851,7 @@
     // Keep the first known GPS fix visible even when the last update is no longer fresh.
     // The completed-history start marker replaces this fallback when history arrives.
     if(hasCoordinates&&!liveGpsInitialHit){
-      liveGpsInitialHit=L.circleMarker([lat,lng],{pane:'gpsStartPane',radius:15,color:'#ffffff',weight:4,opacity:1,fillColor:'#d43d35',fillOpacity:1}).addTo(map);
+      liveGpsInitialHit=createGpsStartMarker([lat,lng]);
     }
     const wasTrackingOn=santaGpsLive;
     const trackingOn=hasCoordinates&&current.status!=='stopped'&&age>=-30000&&age<120000;
@@ -1023,7 +1039,7 @@
     if(liveGpsInitialHit){map.removeLayer(liveGpsInitialHit);liveGpsInitialHit=null;}
     // Mark the very first recorded GPS fix so visitors can see where the completed route begins,
     // even while only one GPS point has arrived and there is not yet a line to draw.
-    routeStartMarker=L.circleMarker(latlngs[0],{pane:'gpsStartPane',radius:15,color:'#ffffff',weight:4,opacity:1,fillColor:'#d43d35',fillOpacity:1}).addTo(map);
+    routeStartMarker=createGpsStartMarker(latlngs[0]);
     if(latlngs.length<2)return;
     // Restore the red-and-white striped completed GPS route used by the working version.
     const whiteStripe=L.polyline(latlngs,{pane:'completedRoutePane',color:'#fffaf0',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:1.5});

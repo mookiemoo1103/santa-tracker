@@ -646,6 +646,25 @@
   const santaFollowZoom = 16;
   let santaInitialZoomSet = false;
   let latestSantaGpsPosition = null;
+  // Live-only breadcrumb trail: records the GPS fixes received by this public page.
+  let liveGpsBreadcrumbPoints=[],liveGpsBreadcrumbLayer=null,liveGpsBreadcrumbRenderer=null;
+  function addLiveGpsBreadcrumb(lat,lng){
+    const point=L.latLng(lat,lng);
+    const previous=liveGpsBreadcrumbPoints[liveGpsBreadcrumbPoints.length-1];
+    if(previous&&map.distance(previous,point)<2)return;
+    liveGpsBreadcrumbPoints.push(point);
+    if(liveGpsBreadcrumbPoints.length>2000)liveGpsBreadcrumbPoints.shift();
+    if(!liveGpsBreadcrumbRenderer){
+      liveGpsBreadcrumbRenderer=L.canvas({pane:'completedRoutePane',padding:0.5});
+      liveGpsBreadcrumbRenderer.addTo(map);
+    }
+    if(liveGpsBreadcrumbLayer)map.removeLayer(liveGpsBreadcrumbLayer);
+    const white=L.polyline(liveGpsBreadcrumbPoints,{pane:'completedRoutePane',renderer:liveGpsBreadcrumbRenderer,color:'#fffaf0',weight:10,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:0});
+    const red=L.polyline(liveGpsBreadcrumbPoints,{pane:'completedRoutePane',renderer:liveGpsBreadcrumbRenderer,color:'#d43d35',weight:10,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'10 10',dashOffset:'0',smoothFactor:0});
+    liveGpsBreadcrumbLayer=L.layerGroup([white,red]).addTo(map);
+    liveGpsBreadcrumbLayer.eachLayer(layer=>{layer.redraw();layer.bringToFront();});
+    if(liveGpsBreadcrumbRenderer._update)liveGpsBreadcrumbRenderer._update();
+  }
   let liveFollowPausedUntil = 0;
   let liveFollowResumeTimer = null;
   // Selecting a specific scheduled location pauses live auto-follow until FIND SANTA.
@@ -832,6 +851,7 @@
     statusEl.textContent='Santa’s location is updating live.';
     setMapEffects(true);
     latestSantaGpsPosition={lat,lng};
+    addLiveGpsBreadcrumb(lat,lng);
     setSantaDirection(lat,lng);
     // Move the live marker immediately on every Firebase update; road snapping
     // refines its position asynchronously and must never hold back live movement.

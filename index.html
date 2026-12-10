@@ -980,43 +980,35 @@
     }
     return matched;
   }
+  let routeLine=null,completedRouteRenderer=null;
   function drawRoute(latlngs){
-    if(routeLine) map.removeLayer(routeLine);
+    if(routeLine)map.removeLayer(routeLine);
     if(!latlngs.length){routeLine=null;return;}
-    // Wide red-and-white diagonal candy-cane breadcrumbs show Santa's completed GPS path.
-    routeLine=L.polyline(latlngs,{pane:'completedRoutePane',color:'#d43d35',weight:16,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:1.5}).addTo(map);
-    const path=routeLine.getElement();
-    if(path){
-      const svg=path.ownerSVGElement;
-      let defs=svg.querySelector('#santaCompletedRouteDefs');
-      if(!defs){
-        defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
-        defs.id='santaCompletedRouteDefs';
-        svg.insertBefore(defs,svg.firstChild);
-      }
-      if(!defs.querySelector('#santaCompletedRouteStripePattern')){
-        const pattern=document.createElementNS('http://www.w3.org/2000/svg','pattern');
-        pattern.id='santaCompletedRouteStripePattern';
-        pattern.setAttribute('patternUnits','userSpaceOnUse');
-        pattern.setAttribute('width','24');
-        pattern.setAttribute('height','24');
-        pattern.setAttribute('patternTransform','rotate(45)');
-        const red=document.createElementNS('http://www.w3.org/2000/svg','rect');
-        red.setAttribute('width','24');
-        red.setAttribute('height','24');
-        red.setAttribute('fill','#d43d35');
-        const white=document.createElementNS('http://www.w3.org/2000/svg','rect');
-        white.setAttribute('x','0');
-        white.setAttribute('width','9');
-        white.setAttribute('height','24');
-        white.setAttribute('fill','#fffaf0');
-        pattern.append(red,white);
-        defs.append(pattern);
-      }
-      path.setAttribute('stroke','url(#santaCompletedRouteStripePattern)');
-      path.setAttribute('stroke-width','16');
-      path.setAttribute('stroke-linecap','butt');
+    // Use the same proven Canvas breadcrumb rendering as the demo, isolated
+    // in the live completed-route pane.
+    if(!completedRouteRenderer){
+      completedRouteRenderer=L.canvas({pane:'completedRoutePane',padding:0.5});
+      completedRouteRenderer.addTo(map);
     }
+    const whiteStripe=L.polyline(latlngs,{pane:'completedRoutePane',renderer:completedRouteRenderer,color:'#fffaf0',weight:7,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:0});
+    const redStripe=L.polyline(latlngs,{pane:'completedRoutePane',renderer:completedRouteRenderer,color:'#d43d35',weight:7,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'8 8',dashOffset:'0',smoothFactor:0});
+    routeLine=L.layerGroup([whiteStripe,redStripe]).addTo(map);
+    routeLine.eachLayer(layer=>{layer.redraw();layer.bringToFront();});
+    // Keep the Canvas sized to the actual map container (including Wix iframe sizing).
+    const liveMapRect=map.getContainer().getBoundingClientRect();
+    const liveCanvas=completedRouteRenderer._container;
+    if(liveCanvas&&liveMapRect.width>0&&liveMapRect.height>0){
+      liveCanvas.style.setProperty('width',liveMapRect.width+'px','important');
+      liveCanvas.style.setProperty('height',liveMapRect.height+'px','important');
+      liveCanvas.style.setProperty('min-width',liveMapRect.width+'px','important');
+      liveCanvas.style.setProperty('min-height',liveMapRect.height+'px','important');
+      liveCanvas.style.setProperty('max-width','none','important');
+      liveCanvas.style.setProperty('max-height','none','important');
+      liveCanvas.style.setProperty('display','block','important');
+      liveCanvas.style.setProperty('left','0px','important');
+      liveCanvas.style.setProperty('top','0px','important');
+    }
+    if(completedRouteRenderer._update)completedRouteRenderer._update();
   }
   function updateRoute(history){
     const points=Object.values(history||{}).filter(p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&Number.isFinite(p.timestamp)).sort((a,b)=>a.timestamp-b.timestamp);

@@ -618,6 +618,9 @@
   const demoSantaPane=map.createPane('demoSantaPane');
   demoSantaPane.style.zIndex='720';
   demoSantaPane.style.pointerEvents='none';
+  const liveSantaPane=map.createPane('liveSantaPane');
+  liveSantaPane.style.zIndex='750';
+  liveSantaPane.style.pointerEvents='none';
   // OpenFreeMap Positron vector basemap; free public style with no API key.
   L.maplibreGL({
     style:'https://tiles.openfreemap.org/styles/liberty',
@@ -834,7 +837,7 @@
       const snapped=[selected.location[1],selected.location[0]];
       lastSnappedSantaPosition=snapped;
       lastSnapRawPosition=rawPosition;
-      if(!santaMarker) santaMarker=L.marker(snapped,{icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:10000}).addTo(map);
+      if(!santaMarker) santaMarker=L.marker(snapped,{pane:'liveSantaPane',icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:20000}).addTo(map);
       else santaMarker.setLatLng(snapped);
       applySantaDirectionIcon();
       updateSantaRadarScale();
@@ -846,7 +849,7 @@
       console.warn('Santa marker road snapping failed; using GPS position.',error);
       if(latestSantaGpsPosition && distanceMeters(latestSantaGpsPosition.lat,latestSantaGpsPosition.lng,lat,lng)>=20)return;
       const raw=[lat,lng];
-      if(!santaMarker) santaMarker=L.marker(raw,{icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:10000}).addTo(map);
+      if(!santaMarker) santaMarker=L.marker(raw,{pane:'liveSantaPane',icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:20000}).addTo(map);
       else santaMarker.setLatLng(raw);
       applySantaDirectionIcon();
       updateSantaRadarScale();
@@ -909,7 +912,7 @@
     // Move the live marker immediately on every Firebase update; road snapping
     // refines its position asynchronously and must never hold back live movement.
     const rawLivePosition=[lat,lng];
-    if(!santaMarker)santaMarker=L.marker(rawLivePosition,{icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:10000}).addTo(map);
+    if(!santaMarker)santaMarker=L.marker(rawLivePosition,{pane:'liveSantaPane',icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:20000}).addTo(map);
     else santaMarker.setLatLng(rawLivePosition);
     applySantaDirectionIcon();
     applyLiveSantaIconOpacity();

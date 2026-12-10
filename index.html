@@ -619,7 +619,7 @@
     flake.style.setProperty('--snow-drift',(((i%9)-4)*22)+'px');
   });
   function setMapEffects(active){if(mapSnow)mapSnow.classList.toggle('active',!!active);}
-  let santaMarker = null, routeLine = null, hasCentered = false;
+  let santaMarker = null, routeLine = null, routeStartMarker = null, hasCentered = false;
   let liveSantaIconOpacity=1;
   function applyLiveSantaIconOpacity(){
     const element=santaMarker&&santaMarker.getElement();
@@ -1007,9 +1007,16 @@
   }
   function drawRoute(latlngs){
     if(routeLine) map.removeLayer(routeLine);
-    if(!latlngs.length){routeLine=null;return;}
+    if(routeStartMarker)map.removeLayer(routeStartMarker);
+    routeLine=null;routeStartMarker=null;
+    if(!latlngs.length)return;
+    // Mark the very first recorded GPS fix so visitors can see where the completed route begins,
+    // even while only one GPS point has arrived and there is not yet a line to draw.
+    routeStartMarker=L.circleMarker(latlngs[0],{pane:'completedRoutePane',radius:9,color:'#fffaf0',weight:3,opacity:1,fillColor:'#d43d35',fillOpacity:1}).addTo(map);
+    if(latlngs.length<2)return;
     // Wide red-and-white diagonal candy-cane breadcrumbs show Santa's completed GPS path.
     routeLine=L.polyline(latlngs,{pane:'completedRoutePane',color:'#d43d35',weight:16,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:1.5}).addTo(map);
+    routeStartMarker.bringToFront();
     const path=routeLine.getElement();
     if(path){
       const svg=path.ownerSVGElement;

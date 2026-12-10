@@ -586,6 +586,29 @@
   const completedRoutePane=map.createPane('completedRoutePane');
   completedRoutePane.style.zIndex='680';
   completedRoutePane.style.pointerEvents='none';
+  // Use a dedicated Canvas renderer for completed GPS routes. The Wix-hosted
+  // map can fail to display Leaflet SVG paths even while DOM markers work.
+  const completedRouteRenderer=L.canvas({pane:'completedRoutePane',padding:0.5});
+  completedRouteRenderer.addTo(map);
+  function sizeCompletedRouteCanvas(){
+    const rect=map.getContainer().getBoundingClientRect();
+    const canvas=completedRouteRenderer._container;
+    if(canvas&&rect.width>0&&rect.height>0){
+      canvas.style.setProperty('width',rect.width+'px','important');
+      canvas.style.setProperty('height',rect.height+'px','important');
+      canvas.style.setProperty('min-width',rect.width+'px','important');
+      canvas.style.setProperty('min-height',rect.height+'px','important');
+      canvas.style.setProperty('max-width','none','important');
+      canvas.style.setProperty('max-height','none','important');
+      canvas.style.setProperty('display','block','important');
+      canvas.style.setProperty('position','absolute','important');
+      canvas.style.setProperty('left','0px','important');
+      canvas.style.setProperty('top','0px','important');
+    }
+    completedRouteRenderer._update();
+  }
+  map.on('resize',sizeCompletedRouteCanvas);
+  window.addEventListener('resize',sizeCompletedRouteCanvas);
   const gpsStartPane=map.createPane('gpsStartPane');
   gpsStartPane.style.zIndex='710';
   gpsStartPane.style.pointerEvents='none';
@@ -684,9 +707,11 @@
     liveGpsBreadcrumbPoints.push(point);
     if(liveGpsBreadcrumbPoints.length>2000)liveGpsBreadcrumbPoints.shift();
     if(liveGpsBreadcrumbLayer)map.removeLayer(liveGpsBreadcrumbLayer);
-    const white=L.polyline(liveGpsBreadcrumbPoints,{pane:'completedRoutePane',color:'#fffaf0',weight:13,opacity:1,lineCap:'round',lineJoin:'round',smoothFactor:0});
-    const red=L.polyline(liveGpsBreadcrumbPoints,{pane:'completedRoutePane',color:'#d43d35',weight:8,opacity:1,dashArray:'12 12',dashOffset:'0',lineCap:'butt',lineJoin:'round',smoothFactor:0});
+    sizeCompletedRouteCanvas();
+    const white=L.polyline(liveGpsBreadcrumbPoints,{pane:'completedRoutePane',renderer:completedRouteRenderer,color:'#fffaf0',weight:13,opacity:1,lineCap:'round',lineJoin:'round',smoothFactor:0});
+    const red=L.polyline(liveGpsBreadcrumbPoints,{pane:'completedRoutePane',renderer:completedRouteRenderer,color:'#d43d35',weight:8,opacity:1,dashArray:'12 12',dashOffset:'0',lineCap:'butt',lineJoin:'round',smoothFactor:0});
     liveGpsBreadcrumbLayer=L.layerGroup([white,red]).addTo(map);
+    sizeCompletedRouteCanvas();
   }
   let liveFollowPausedUntil = 0;
   let liveFollowResumeTimer = null;
@@ -1042,12 +1067,14 @@
     routeStartMarker=createGpsStartMarker(latlngs[0]);
     if(latlngs.length<2)return;
     // Restore the red-and-white striped completed GPS route used by the working version.
-    const whiteStripe=L.polyline(latlngs,{pane:'completedRoutePane',color:'#fffaf0',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:1.5});
-    const redStripe=L.polyline(latlngs,{pane:'completedRoutePane',color:'#d43d35',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'16 16',dashOffset:'0',smoothFactor:1.5});
+    sizeCompletedRouteCanvas();
+    const whiteStripe=L.polyline(latlngs,{pane:'completedRoutePane',renderer:completedRouteRenderer,color:'#fffaf0',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:1.5});
+    const redStripe=L.polyline(latlngs,{pane:'completedRoutePane',renderer:completedRouteRenderer,color:'#d43d35',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'16 16',dashOffset:'0',smoothFactor:1.5});
     routeLine=L.layerGroup([whiteStripe,redStripe]).addTo(map);
     whiteStripe.bringToFront();
     redStripe.bringToFront();
     routeStartMarker.bringToFront();
+    sizeCompletedRouteCanvas();
   }
   function updateRoute(history){
     const points=Object.values(history||{}).map(p=>p?{...p,lat:Number(p.lat),lng:Number(p.lng),timestamp:Number(p.timestamp)}:null).filter(p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180&&Number.isFinite(p.timestamp)&&p.timestamp>0).sort((a,b)=>a.timestamp-b.timestamp);

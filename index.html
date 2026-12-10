@@ -730,7 +730,7 @@
     }
   }
     function displayTime(value){ if(!value) return '—'; const d = new Date(value); return isNaN(d) ? '—' : d.toLocaleString(); }
-  let lastSnapAt=0,lastSnapLat=null,lastSnapLng=null,snapBusy=false,snapRequestId=0,pendingSnapPosition=null;
+  let lastSnapAt=0,lastSnapLat=null,lastSnapLng=null,snapBusy=false,snapRequestId=0,pendingSnapPosition=null,lastSnappedSantaPosition=null,lastSnapRawPosition=null;
   async function snapCurrentToRoad(lat,lng){
     pendingSnapPosition={lat,lng};
     if(snapBusy)return;
@@ -742,15 +742,31 @@
     snapBusy=true; lastSnapAt=now; lastSnapLat=lat; lastSnapLng=lng;
     const requestId=++snapRequestId;
     try{
-      const response=await fetch('https://router.project-osrm.org/nearest/v1/driving/'+lng+','+lat+'?number=1');
+      const response=await fetch('https://router.project-osrm.org/nearest/v1/driving/'+lng+','+lat+'?number=5');
       if(!response.ok) throw new Error('Road snap unavailable');
       const data=await response.json();
-      const location=data.waypoints&&data.waypoints[0]&&data.waypoints[0].location;
-      if(data.code!=='Ok'||!location) throw new Error('No nearby mapped road');
+      const candidates=(data.waypoints||[]).filter(point=>point&&Array.isArray(point.location)&&Number.isFinite(point.location[0])&&Number.isFinite(point.location[1]));
+      if(data.code!=='Ok'||!candidates.length) throw new Error('No nearby mapped road');
       if(requestId!==snapRequestId) return;
       // Ignore an older road-snap response if a newer live GPS fix has arrived.
       if(latestSantaGpsPosition && distanceMeters(latestSantaGpsPosition.lat,latestSantaGpsPosition.lng,lat,lng)>=20)return;
-      const snapped=[location[1],location[0]];
+      const rawPosition=[lat,lng];
+      // Prefer a nearby road candidate that continues naturally from the last
+      // snapped position, avoiding jumps to a parallel road or nearby frontage road.
+      const selected=candidates.reduce((best,candidate)=>{
+        const candidatePosition=[candidate.location[1],candidate.location[0]];
+        const gpsDistance=Number.isFinite(candidate.distance)?candidate.distance:distanceMeters(lat,lng,candidatePosition[0],candidatePosition[1]);
+        let score=gpsDistance;
+        if(lastSnappedSantaPosition&&lastSnapRawPosition){
+          const rawTravel=distanceMeters(lastSnapRawPosition[0],lastSnapRawPosition[1],lat,lng);
+          const snappedTravel=distanceMeters(lastSnappedSantaPosition[0],lastSnappedSantaPosition[1],candidatePosition[0],candidatePosition[1]);
+          score+=Math.abs(snappedTravel-rawTravel)*0.65;
+        }
+        return !best||score<best.score?{candidate,score}:best;
+      },null).candidate;
+      const snapped=[selected.location[1],selected.location[0]];
+      lastSnappedSantaPosition=snapped;
+      lastSnapRawPosition=rawPosition;
       if(!santaMarker) santaMarker=L.marker(snapped,{icon:santaIcon,keyboard:false,interactive:false,zIndexOffset:10000}).addTo(map);
       else santaMarker.setLatLng(snapped);
       applySantaDirectionIcon();

@@ -979,7 +979,7 @@
     if(!demoHasCentered){if(liveFollowPausedUntil<=Date.now())map.setView(position,santaFollowZoom,{animate:true});demoHasCentered=true;}
     else if(liveFollowPausedUntil<=Date.now())map.panTo(position,{animate:true,duration:.45});
   }
-  let routeMatchTimer = null, routeMatchBusy = false, routeMatchSignature = '';
+  let routeMatchSequence = 0, routeMatchSignature = '';
   async function matchRouteToRoad(points){
     // OSRM map matching projects the phone's GPS trace onto the road network.
     // Use bounded chunks to keep requests manageable; fall back to the raw GPS trace if unavailable.
@@ -1046,22 +1046,20 @@
   function updateRoute(history){
     const points=Object.values(history||{}).map(p=>p?{...p,lat:Number(p.lat),lng:Number(p.lng),timestamp:Number(p.timestamp)}:null).filter(p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180&&Number.isFinite(p.timestamp)&&p.timestamp>0).sort((a,b)=>a.timestamp-b.timestamp);
     const signature=points.length?points.length+':'+points[0].timestamp+':'+points[points.length-1].timestamp:'empty';
-    if(signature===routeMatchSignature || routeMatchBusy) return;
+    if(signature===routeMatchSignature)return;
     routeMatchSignature=signature;
+    const requestSequence=++routeMatchSequence;
     const raw=points.map(p=>[p.lat,p.lng]);
-    if(routeMatchTimer) clearTimeout(routeMatchTimer);
-    routeMatchTimer=setTimeout(async()=>{
-      if(points.length<2){drawRoute(raw);return;}
-      routeMatchBusy=true;
-      try{
-        const matched=await matchRouteToRoad(points.slice(-1000));
-        drawRoute(matched);
-        // The live Santa marker is controlled only by the current GPS status.
-        // Historical route matching must never recreate a last-known-position marker.
-      }
-      catch(error){console.warn('Santa route road matching failed; showing GPS trace instead.',error);drawRoute(raw);}
-      finally{routeMatchBusy=false;}
-    },1200);
+    // Show the recorded GPS trace immediately; road matching is an enhancement,
+    // not a prerequisite for displaying the completed route.
+    drawRoute(raw);
+    if(points.length<2)return;
+    matchRouteToRoad(points.slice(-1000)).then(matched=>{
+      // Ignore late responses so an older match cannot replace a newer GPS trace.
+      if(requestSequence===routeMatchSequence)drawRoute(matched);
+    }).catch(error=>{
+      console.warn('Santa route road matching failed; keeping the GPS trace visible.',error);
+    });
   }
   const plannedDatesEl=document.getElementById('plannedDates'),plannedChoicesEl=document.getElementById('plannedRouteChoices'),plannedNoteEl=document.getElementById('plannedNote');
   let plannedTracks={},plannedLayer=L.layerGroup().addTo(map),routeArrowLayer=L.layerGroup(),selectedPlanDate='',selectedPlanId='',userSelectedPlanDate=false,plannedRouteArrowPaths=[],plannedRouteLines=[];

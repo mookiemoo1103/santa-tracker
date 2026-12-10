@@ -652,24 +652,19 @@
   const santaFollowZoom = 16;
   let santaInitialZoomSet = false;
   let latestSantaGpsPosition = null;
-  // Live-only breadcrumb trail: records the GPS fixes received by this public page.
-  let liveGpsBreadcrumbPoints=[],liveGpsBreadcrumbLayer=null,liveGpsBreadcrumbRenderer=null;
+  // Live-only breadcrumb trail: draw directly with Leaflet's SVG renderer so it
+  // remains visible in the completed-route pane across map redraws and zooms.
+  let liveGpsBreadcrumbPoints=[],liveGpsBreadcrumbLayer=null;
   function addLiveGpsBreadcrumb(lat,lng){
     const point=L.latLng(lat,lng);
     const previous=liveGpsBreadcrumbPoints[liveGpsBreadcrumbPoints.length-1];
     if(previous&&map.distance(previous,point)<2)return;
     liveGpsBreadcrumbPoints.push(point);
     if(liveGpsBreadcrumbPoints.length>2000)liveGpsBreadcrumbPoints.shift();
-    if(!liveGpsBreadcrumbRenderer){
-      liveGpsBreadcrumbRenderer=L.canvas({pane:'completedRoutePane',padding:0.5});
-      liveGpsBreadcrumbRenderer.addTo(map);
-    }
     if(liveGpsBreadcrumbLayer)map.removeLayer(liveGpsBreadcrumbLayer);
-    const white=L.polyline(liveGpsBreadcrumbPoints,{pane:'completedRoutePane',renderer:liveGpsBreadcrumbRenderer,color:'#fffaf0',weight:10,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:0});
-    const red=L.polyline(liveGpsBreadcrumbPoints,{pane:'completedRoutePane',renderer:liveGpsBreadcrumbRenderer,color:'#d43d35',weight:10,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'10 10',dashOffset:'0',smoothFactor:0});
+    const white=L.polyline(liveGpsBreadcrumbPoints,{pane:'completedRoutePane',color:'#fffaf0',weight:13,opacity:1,lineCap:'round',lineJoin:'round',smoothFactor:0});
+    const red=L.polyline(liveGpsBreadcrumbPoints,{pane:'completedRoutePane',color:'#d43d35',weight:8,opacity:1,dashArray:'12 12',dashOffset:'0',lineCap:'butt',lineJoin:'round',smoothFactor:0});
     liveGpsBreadcrumbLayer=L.layerGroup([white,red]).addTo(map);
-    liveGpsBreadcrumbLayer.eachLayer(layer=>{layer.redraw();layer.bringToFront();});
-    if(liveGpsBreadcrumbRenderer._update)liveGpsBreadcrumbRenderer._update();
   }
   let liveFollowPausedUntil = 0;
   let liveFollowResumeTimer = null;
@@ -1046,7 +1041,7 @@
     }
   }
   function updateRoute(history){
-    const points=Object.values(history||{}).filter(p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&Number.isFinite(p.timestamp)).sort((a,b)=>a.timestamp-b.timestamp);
+    const points=Object.values(history||{}).map(p=>p?{...p,lat:Number(p.lat),lng:Number(p.lng),timestamp:Number(p.timestamp)}:null).filter(p=>p&&Number.isFinite(p.lat)&&Number.isFinite(p.lng)&&Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180&&Number.isFinite(p.timestamp)&&p.timestamp>0).sort((a,b)=>a.timestamp-b.timestamp);
     const signature=points.length?points.length+':'+points[0].timestamp+':'+points[points.length-1].timestamp:'empty';
     if(signature===routeMatchSignature || routeMatchBusy) return;
     routeMatchSignature=signature;

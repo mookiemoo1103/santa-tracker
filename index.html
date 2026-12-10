@@ -654,9 +654,12 @@
   let latestSantaGpsPosition = null;
   // Live-only breadcrumb trail: draw directly with Leaflet's SVG renderer so it
   // remains visible in the completed-route pane across map redraws and zooms.
-  let liveGpsBreadcrumbPoints=[],liveGpsBreadcrumbLayer=null;
+  let liveGpsBreadcrumbPoints=[],liveGpsBreadcrumbLayer=null,liveGpsInitialHit=null;
   function addLiveGpsBreadcrumb(lat,lng){
     const point=L.latLng(lat,lng);
+    if(!liveGpsInitialHit){
+      liveGpsInitialHit=L.circleMarker(point,{pane:'completedRoutePane',radius:9,color:'#fffaf0',weight:3,opacity:1,fillColor:'#d43d35',fillOpacity:1}).addTo(map);
+    }
     const previous=liveGpsBreadcrumbPoints[liveGpsBreadcrumbPoints.length-1];
     if(previous&&map.distance(previous,point)<2)return;
     liveGpsBreadcrumbPoints.push(point);

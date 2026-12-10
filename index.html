@@ -620,6 +620,11 @@
   });
   function setMapEffects(active){if(mapSnow)mapSnow.classList.toggle('active',!!active);}
   let santaMarker = null, routeLine = null, hasCentered = false;
+  let liveSantaIconOpacity=1;
+  function applyLiveSantaIconOpacity(){
+    const element=santaMarker&&santaMarker.getElement();
+    if(element)element.style.opacity=String(liveSantaIconOpacity);
+  }
   let demoActiveState = null, demoMarker = null, demoRouteLayer = null, demoRouteSignature = '', demoHasCentered = false, lastCurrentRecord = null;
   let previousSantaGps = null;
   let santaIconImageSrc = 'https://mookiemoo1103.github.io/santa-tracker/live-santa-westbound.webp?v=1';
@@ -642,6 +647,7 @@
       : 'https://mookiemoo1103.github.io/santa-tracker/live-santa-eastbound.webp?v=1';
     previousSantaGps={lat,lng};
     applySantaDirectionIcon();
+    applyLiveSantaIconOpacity();
   }
   const santaFollowZoom = 16;
   let santaInitialZoomSet = false;
@@ -1126,6 +1132,11 @@
     firebase.initializeApp(window.SANTA_FIREBASE_CONFIG);
     const db = firebase.database();
     db.ref('santa/current').on('value',s=>updateCurrent(s.val()),err=>{statusEl.textContent='Unable to read Santa’s location: '+err.message;});
+    db.ref('santa/settings/liveIconOpacity').on('value',s=>{
+      const value=Number(s.val());
+      liveSantaIconOpacity=Number.isFinite(value)?Math.max(0,Math.min(100,value))/100:1;
+      applyLiveSantaIconOpacity();
+    });
   // Enforce live GPS follow independently of Firebase callbacks and route redraws.
   // If another map action moves the view away, return it to Santa while live tracking is active.
   window.setInterval(()=>{

@@ -668,7 +668,7 @@
     // or a selected planned route. Stop any competing animation, then center
     // immediately on Santa at the requested street-level zoom.
     map.stop();
-    map.setView(latlng,santaFollowZoom,{animate:false});
+    map.setView(latlng,forceZoom?santaFollowZoom:map.getZoom(),{animate:false});
     santaInitialZoomSet=true;
   }
   const statusEl = document.getElementById('status');
@@ -1072,10 +1072,9 @@
     const target=[latestSantaGpsPosition.lat,latestSantaGpsPosition.lng];
     const center=map.getCenter();
     const moved=map.distance(center,target)>1;
-    const zoomChanged=Math.abs(map.getZoom()-santaFollowZoom)>0.1;
-    if(moved||zoomChanged){
+    if(moved){
       map.stop();
-      map.setView(target,santaFollowZoom,{animate:false});
+      map.setView(target,map.getZoom(),{animate:false});
     }
   },1000);
     db.ref('santa/demo/active').on('value',s=>renderDemoActive(s.val()),err=>{console.error('Unable to read public demo state:',err);statusEl.textContent='Unable to load the live demonstration: '+err.message;label.textContent='DEMO CONNECTION ERROR';dot.className='dot';});

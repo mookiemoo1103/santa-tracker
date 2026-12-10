@@ -829,6 +829,11 @@
     // coordinate can still identify the street even if its timestamp is stale
     // or Firebase serializes the coordinates as strings.
     if(hasCoordinates)updateStreet(lat,lng);
+    // Keep the first known GPS fix visible even when the last update is no longer fresh.
+    // The completed-history start marker replaces this fallback when history arrives.
+    if(hasCoordinates&&!liveGpsInitialHit){
+      liveGpsInitialHit=L.circleMarker([lat,lng],{pane:'completedRoutePane',radius:9,color:'#fffaf0',weight:3,opacity:1,fillColor:'#d43d35',fillOpacity:1}).addTo(map);
+    }
     const wasTrackingOn=santaGpsLive;
     const trackingOn=hasCoordinates&&current.status!=='stopped'&&age>=-30000&&age<120000;
     santaGpsLive=trackingOn;
@@ -1010,6 +1015,8 @@
     if(routeStartMarker)map.removeLayer(routeStartMarker);
     routeLine=null;routeStartMarker=null;
     if(!latlngs.length)return;
+    // Prefer the actual first history point over the last-known-position fallback.
+    if(liveGpsInitialHit){map.removeLayer(liveGpsInitialHit);liveGpsInitialHit=null;}
     // Mark the very first recorded GPS fix so visitors can see where the completed route begins,
     // even while only one GPS point has arrived and there is not yet a line to draw.
     routeStartMarker=L.circleMarker(latlngs[0],{pane:'completedRoutePane',radius:9,color:'#fffaf0',weight:3,opacity:1,fillColor:'#d43d35',fillOpacity:1}).addTo(map);

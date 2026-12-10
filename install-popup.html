@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#082b20">
+<title>Pearl River Santa Tracker — Install</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;font-family:Arial,Helvetica,sans-serif}
+  #shade{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.76);z-index:1}
+  #poster{position:relative;height:min(96dvh,calc(100vw * 1.5));width:min(64dvh,96vw);max-width:96vw;aspect-ratio:2/3;flex:none}
+  #poster img{display:block;width:100%;height:100%;object-fit:fill;border:0;border-radius:0}
+  .hotspot{position:absolute;border:0;background:transparent;padding:0;cursor:pointer;z-index:3;border-radius:30px}
+  .hotspot:focus-visible{outline:4px solid #fff;outline-offset:3px}
+  #install{left:12.8%;top:71.4%;width:74.5%;height:8.5%}
+  #later{left:17.5%;top:80.7%;width:65%;height:7.2%}
+  #help{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.82);z-index:5}
+  #help.show{display:flex}
+  #help-card{width:min(440px,100%);max-height:90%;overflow:auto;padding:22px 20px;background:linear-gradient(160deg,#123f2c,#06251b);border:4px solid #e8bd51;border-radius:18px;color:#fff;box-shadow:0 12px 45px #000b;text-align:left}
+  #help-card h2{margin:0 0 12px;text-align:center;color:#ffe28b;font-size:clamp(22px,5vw,30px)}
+  #help-card p{font-size:16px;line-height:1.5;margin:10px 0}
+  #help-card ol{padding-left:24px;line-height:1.65}
+  .action{display:block;width:100%;border:2px solid #ffe28b;border-radius:12px;padding:13px 16px;margin-top:12px;font-size:17px;font-weight:900;text-align:center;text-decoration:none;cursor:pointer}
+  #open-page{background:#f5c84f;color:#153322}
+  #close-help{background:#0a5a37;color:#fff}
+  @media(max-height:650px){#shade{padding:5px}#poster{height:98dvh;width:auto;max-width:98vw}#help-card{padding:15px}}
+</style>
+</head>
+<body>
+<div id="shade" role="dialog" aria-modal="true" aria-label="Add Pearl River Santa Tracker to your home screen">
+  <div id="poster">
+    <img src="assets/santa-tracker-install-popup.png" alt="Follow Santa — Add the Pearl River Santa Tracker to your home screen">
+    <button id="install" class="hotspot" type="button" aria-label="Add to Home Screen"></button>
+    <button id="later" class="hotspot" type="button" aria-label="Maybe Later"></button>
+  </div>
+  <section id="help" aria-live="polite">
+    <div id="help-card">
+      <h2>Add Santa Tracker</h2>
+      <div id="steps"></div>
+      <a id="open-page" class="action" href="https://www.pearlriverfire.org/santa" target="_blank" rel="noopener">OPEN SANTA TRACKER</a>
+      <button id="close-help" class="action" type="button">CLOSE</button>
+    </div>
+  </section>
+</div>
+<script>
+(function(){
+  const help=document.getElementById('help');
+  const steps=document.getElementById('steps');
+  function closePopup(){
+    parent.postMessage({type:'SANTA_INSTALL_POPUP_CLOSE'},'*');
+    document.getElementById('shade').style.display='none';
+  }
+  document.getElementById('later').addEventListener('click',closePopup);
+  document.getElementById('close-help').addEventListener('click',()=>help.classList.remove('show'));
+  document.getElementById('install').addEventListener('click',()=>{
+    const ua=navigator.userAgent||'';
+    const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    const isAndroid=/Android/i.test(ua);
+    if(isIOS){
+      steps.innerHTML='<p><strong>On iPhone or iPad:</strong></p><ol><li>Open the Santa Tracker in <strong>Safari</strong>.</li><li>Tap the <strong>Share</strong> button.</li><li>Choose <strong>Add to Home Screen</strong>.</li><li>Tap <strong>Add</strong>.</li></ol><p>If you are viewing this inside another app, first open the page in Safari.</p>';
+    }else if(isAndroid){
+      steps.innerHTML='<p><strong>On Android:</strong></p><ol><li>Open the Santa Tracker in <strong>Chrome</strong>.</li><li>Tap the <strong>⋮</strong> menu.</li><li>Choose <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li><li>Confirm by tapping <strong>Add</strong> or <strong>Install</strong>.</li></ol>';
+    }else{
+      steps.innerHTML='<p><strong>On a computer:</strong></p><p>Open the Santa Tracker in Chrome or Edge. Use the install icon in the address bar if it appears, or the browser menu and choose <strong>Install</strong> or <strong>Save and share → Create shortcut</strong>.</p><p>For phones, use the instructions shown by your mobile browser.</p>';
+    }
+    help.classList.add('show');
+  });
+})();
+</script>
+</body>
+</html>

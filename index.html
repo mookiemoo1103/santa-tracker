@@ -1011,10 +1011,11 @@
     return matched;
   }
   function drawRoute(latlngs){
+    // An empty road-match result must not erase the last valid GPS starting point or route.
+    if(!latlngs.length)return;
     if(routeLine) map.removeLayer(routeLine);
     if(routeStartMarker)map.removeLayer(routeStartMarker);
     routeLine=null;routeStartMarker=null;
-    if(!latlngs.length)return;
     // Prefer the actual first history point over the last-known-position fallback.
     if(liveGpsInitialHit){map.removeLayer(liveGpsInitialHit);liveGpsInitialHit=null;}
     // Mark the very first recorded GPS fix so visitors can see where the completed route begins,

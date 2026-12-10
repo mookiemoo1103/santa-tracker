@@ -586,6 +586,9 @@
   const completedRoutePane=map.createPane('completedRoutePane');
   completedRoutePane.style.zIndex='680';
   completedRoutePane.style.pointerEvents='none';
+  const gpsStartPane=map.createPane('gpsStartPane');
+  gpsStartPane.style.zIndex='710';
+  gpsStartPane.style.pointerEvents='none';
   const demoCompletedRoutePane=map.createPane('demoCompletedRoutePane');
   demoCompletedRoutePane.style.zIndex='690';
   demoCompletedRoutePane.style.pointerEvents='none';
@@ -658,7 +661,7 @@
   function addLiveGpsBreadcrumb(lat,lng){
     const point=L.latLng(lat,lng);
     if(!liveGpsInitialHit){
-      liveGpsInitialHit=L.circleMarker(point,{pane:'completedRoutePane',radius:9,color:'#fffaf0',weight:3,opacity:1,fillColor:'#d43d35',fillOpacity:1}).addTo(map);
+      liveGpsInitialHit=L.circleMarker(point,{pane:'gpsStartPane',radius:15,color:'#ffffff',weight:4,opacity:1,fillColor:'#d43d35',fillOpacity:1}).addTo(map);
     }
     const previous=liveGpsBreadcrumbPoints[liveGpsBreadcrumbPoints.length-1];
     if(previous&&map.distance(previous,point)<2)return;
@@ -832,7 +835,7 @@
     // Keep the first known GPS fix visible even when the last update is no longer fresh.
     // The completed-history start marker replaces this fallback when history arrives.
     if(hasCoordinates&&!liveGpsInitialHit){
-      liveGpsInitialHit=L.circleMarker([lat,lng],{pane:'completedRoutePane',radius:9,color:'#fffaf0',weight:3,opacity:1,fillColor:'#d43d35',fillOpacity:1}).addTo(map);
+      liveGpsInitialHit=L.circleMarker([lat,lng],{pane:'gpsStartPane',radius:15,color:'#ffffff',weight:4,opacity:1,fillColor:'#d43d35',fillOpacity:1}).addTo(map);
     }
     const wasTrackingOn=santaGpsLive;
     const trackingOn=hasCoordinates&&current.status!=='stopped'&&age>=-30000&&age<120000;
@@ -1020,7 +1023,7 @@
     if(liveGpsInitialHit){map.removeLayer(liveGpsInitialHit);liveGpsInitialHit=null;}
     // Mark the very first recorded GPS fix so visitors can see where the completed route begins,
     // even while only one GPS point has arrived and there is not yet a line to draw.
-    routeStartMarker=L.circleMarker(latlngs[0],{pane:'completedRoutePane',radius:9,color:'#fffaf0',weight:3,opacity:1,fillColor:'#d43d35',fillOpacity:1}).addTo(map);
+    routeStartMarker=L.circleMarker(latlngs[0],{pane:'gpsStartPane',radius:15,color:'#ffffff',weight:4,opacity:1,fillColor:'#d43d35',fillOpacity:1}).addTo(map);
     if(latlngs.length<2)return;
     // Restore the red-and-white striped completed GPS route used by the working version.
     const whiteStripe=L.polyline(latlngs,{pane:'completedRoutePane',color:'#fffaf0',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:1.5});

@@ -1073,8 +1073,8 @@ body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeh
     if(latlngs.length<2)return;
     // Restore the red-and-white striped completed GPS route used by the working version.
     sizeCompletedRouteCanvas();
-    const whiteStripe=L.polyline(latlngs,{pane:'completedRoutePane',renderer:completedRouteRenderer,color:'#fffaf0',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:1.5});
-    const redStripe=L.polyline(latlngs,{pane:'completedRoutePane',renderer:completedRouteRenderer,color:'#d43d35',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'16 16',dashOffset:'0',smoothFactor:1.5});
+    const whiteStripe=L.polyline(latlngs,{pane:'completedRoutePane',renderer:completedRouteRenderer,color:'#fffaf0',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',smoothFactor:0});
+    const redStripe=L.polyline(latlngs,{pane:'completedRoutePane',renderer:completedRouteRenderer,color:'#d43d35',weight:11,opacity:1,lineCap:'butt',lineJoin:'round',dashArray:'16 16',dashOffset:'0',smoothFactor:0});
     routeLine=L.layerGroup([whiteStripe,redStripe]).addTo(map);
     whiteStripe.bringToFront();
     redStripe.bringToFront();

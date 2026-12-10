@@ -1,0 +1,39 @@
+<!-- Pearl River Santa Tracker install popup — add this code to Wix Custom Code.
+Set: Add Code to = Body - end; Pages = Specific page: /santa; Load = Once.
+Replace the URL below only if your GitHub Pages username/repository changes. -->
+<script>
+(function () {
+  var POPUP_URL = "https://mookiemoo1103.github.io/santa-tracker/install-popup.html";
+  var DISMISS_KEY = "pr11SantaInstallPopupDismissed";
+  if (localStorage.getItem(DISMISS_KEY) === "1") return;
+
+  function showSantaInstallPopup() {
+    if (document.getElementById("pr11-santa-install-frame")) return;
+    var frame = document.createElement("iframe");
+    frame.id = "pr11-santa-install-frame";
+    frame.src = POPUP_URL;
+    frame.title = "Pearl River Santa Tracker installation";
+    frame.setAttribute("allow", "clipboard-write");
+    frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    frame.style.cssText = "position:fixed;inset:0;width:100vw;height:100dvh;border:0;z-index:2147483647;background:transparent;";
+    document.body.appendChild(frame);
+
+    window.addEventListener("message", function (event) {
+      if (event.origin !== "https://mookiemoo1103.github.io") return;
+      if (!event.data || event.data.type !== "SANTA_INSTALL_POPUP_CLOSE") return;
+      localStorage.setItem(DISMISS_KEY, "1");
+      frame.remove();
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", showSantaInstallPopup, { once: true });
+  } else {
+    showSantaInstallPopup();
+  }
+})();
+</script>
+
+<!-- To test the popup again after dismissing it, run this in the browser console:
+localStorage.removeItem("pr11SantaInstallPopupDismissed"); location.reload();
+-->

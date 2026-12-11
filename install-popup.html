@@ -30,7 +30,7 @@
 <body>
 <div id="shade" role="dialog" aria-modal="true" aria-label="Add Pearl River Santa Tracker to your home screen">
   <div id="poster">
-    <img src="assets/santa-tracker-install-popup.png.png" alt="Follow Santa — Add the Pearl River Santa Tracker to your home screen">
+    <img src="assets/santa-tracker-install-popup.png" alt="Follow Santa — Add the Pearl River Santa Tracker to your home screen">
     <button id="install" class="hotspot" type="button" aria-label="Add to Home Screen"></button>
     <button id="later" class="hotspot" type="button" aria-label="Maybe Later"></button>
   </div>
@@ -54,17 +54,9 @@
   document.getElementById('later').addEventListener('click',closePopup);
   document.getElementById('close-help').addEventListener('click',()=>help.classList.remove('show'));
   document.getElementById('install').addEventListener('click',()=>{
-    const ua=navigator.userAgent||'';
-    const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-    const isAndroid=/Android/i.test(ua);
-    if(isIOS){
-      steps.innerHTML='<p><strong>On iPhone or iPad:</strong></p><ol><li>Open the Santa Tracker in <strong>Safari</strong>.</li><li>Tap the <strong>Share</strong> button.</li><li>Choose <strong>Add to Home Screen</strong>.</li><li>Tap <strong>Add</strong>.</li></ol><p>If you are viewing this inside another app, first open the page in Safari.</p>';
-    }else if(isAndroid){
-      steps.innerHTML='<p><strong>On Android:</strong></p><ol><li>Open the Santa Tracker in <strong>Chrome</strong>.</li><li>Tap the <strong>⋮</strong> menu.</li><li>Choose <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li><li>Confirm by tapping <strong>Add</strong> or <strong>Install</strong>.</li></ol>';
-    }else{
-      steps.innerHTML='<p><strong>On a computer:</strong></p><p>Open the Santa Tracker in Chrome or Edge. Use the install icon in the address bar if it appears, or the browser menu and choose <strong>Install</strong> or <strong>Save and share → Create shortcut</strong>.</p><p>For phones, use the instructions shown by your mobile browser.</p>';
-    }
-    help.classList.add('show');
+    const installUrl='https://mookiemoo1103.github.io/santa-tracker/pwa/install.html';
+    const opened=window.open(installUrl,'_blank','noopener');
+    if(!opened){ window.location.href=installUrl; }
   });
 })();
 </script>

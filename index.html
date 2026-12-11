@@ -31,6 +31,23 @@
     .map-street-card{position:absolute;top:14px;right:14px;z-index:820;width:min(300px,calc(50% - 35px));min-width:0;background:rgba(10,35,29,.94);backdrop-filter:blur(5px);border:1px solid #a8843d;border-radius:10px;padding:10px 13px;box-shadow:0 3px 14px #0008;display:flex;flex-direction:column;gap:4px}
     .map-street-card .telemetry-label{font-size:.936rem}.map-street-card strong{font-size:1.296rem;line-height:1.3;color:#fff;overflow-wrap:anywhere}
     .media-submit-below{margin:12px 0 0}
+    .santa-distance-accordion{margin:12px 0 0;padding:0!important;overflow:hidden}
+    .santa-distance-accordion details{width:100%}
+    .santa-distance-toggle{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;cursor:pointer;user-select:none}
+    .santa-distance-toggle::-webkit-details-marker{display:none}
+    .santa-distance-toggle span:first-child{color:#ffe2a0;font-size:clamp(20px,2.1vw,26px);font-weight:900;line-height:1.25}
+    .santa-distance-chevron{color:#ffe2a0;font-size:1.15rem;transition:transform .2s ease}
+    .santa-distance-accordion details[open] .santa-distance-chevron{transform:rotate(180deg)}
+    .santa-distance-content{padding:0 14px 14px;display:grid;gap:12px}
+    .santa-distance-content label{color:#ffe2a0;font-weight:850}
+    .santa-distance-actions{display:flex;flex-wrap:wrap;gap:10px}
+    .santa-distance-actions button,.santa-distance-content select{min-height:48px;border:0;border-radius:10px;padding:11px 16px;font:800 16px/1.25 system-ui,sans-serif}
+    .santa-distance-actions button{background:#c7193b;color:#fff;cursor:pointer}
+    .santa-distance-actions button.secondary{background:#fff8e8;color:#123b30}
+    .santa-distance-actions button:disabled{opacity:.5;cursor:not-allowed}
+    .santa-distance-content select{width:min(100%,420px);border:2px solid #b9d0c5;background:#fff;color:#17352d}
+    .santa-distance-status{color:#ffe2a0;font-size:clamp(16px,1.35vw,20px);font-weight:800;line-height:1.45;overflow-wrap:anywhere}
+    .santa-distance-note{margin:0;color:#e8f0eb;font-size:clamp(15px,1.2vw,18px);font-weight:600;line-height:1.5}
     .media-submit-panel{min-width:0;box-sizing:border-box;padding:11px 14px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:linear-gradient(135deg,rgba(22,83,57,.96),rgba(13,40,34,.98));display:flex;flex-direction:column;justify-content:center;gap:7px}
     .media-submit-panel h2{margin:0;color:#ffe2a0;font-size:clamp(20px,2.1vw,26px);font-weight:900;line-height:1.25}
     .media-submit-panel p{margin:0;color:#e8f0eb;font-size:clamp(16px,1.35vw,20px);font-weight:750;line-height:1.4}
@@ -557,6 +574,31 @@ body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeh
       <button type="button" id="findSantaBtn" class="find-santa-button" aria-label="Find Santa's current live GPS location">📍 FIND SANTA</button>
     </section>
   </div>
+  <section class="media-submit-panel santa-distance-accordion" aria-label="How far away is Santa and approaching alerts">
+    <details id="santaDistanceDetails">
+      <summary class="santa-distance-toggle"><span>📍 How Far Away Is Santa? &amp; Approaching Alerts</span><span class="santa-distance-chevron" aria-hidden="true">▼</span></summary>
+      <div class="santa-distance-content">
+        <div class="santa-distance-actions">
+          <button type="button" id="santaDistanceStart">Check My Distance / Arrival</button>
+          <button type="button" class="secondary" id="santaDistanceStop" disabled>Stop Using My Location</button>
+        </div>
+        <div id="santaDistanceStatus" class="santa-distance-status" role="status" aria-live="polite">Santa is not sharing a recent GPS location. Check the schedule.</div>
+        <label for="santaAlertDistance">Alert Distance</label>
+        <select id="santaAlertDistance">
+          <option value="0.25">¼ mile</option>
+          <option value="0.5" selected>½ mile</option>
+          <option value="1">1 mile</option>
+          <option value="2">2 miles</option>
+          <option value="5">5 miles</option>
+        </select>
+        <div class="santa-distance-actions">
+          <button type="button" id="santaAudioToggle">Disable Audible Alert</button>
+        </div>
+        <div id="santaDistanceListening" class="santa-distance-status">Location alerts are off. Choose Check My Distance / Arrival to begin.</div>
+        <p class="santa-distance-note">Keep this tab visible and sound enabled for audible alerts. Alerts use straight-line distance, not a guarantee Santa will pass your location. Arrival estimates are approximate and exclude stops and emergency calls.</p>
+      </div>
+    </details>
+  </section>
   <section class="media-submit-panel media-submit-below photo-submit-accordion" aria-label="Submit Santa photos">
     <details id="photoSubmitDetails">
       <summary class="photo-submit-toggle"><span>🎅 Submit Your Photos of Santa!</span><span class="photo-submit-chevron" aria-hidden="true">▼</span></summary>
@@ -772,6 +814,90 @@ body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeh
     map.setView([Number(target.lat),Number(target.lng)],santaFollowZoom,{animate:true});
   });
   let santaGpsLive = false;
+  // Visitor-side distance alerts use the browser's location permission only
+  // after the visitor explicitly starts them. Location is stopped on request.
+  let visitorLocationWatch=null,visitorLocation=null,visitorAlertArmed=true,visitorAudioEnabled=true;
+  let visitorAudioContext=null,lastVisitorAlertAt=0;
+  const visitorDistanceStatus=document.getElementById('santaDistanceStatus');
+  const visitorListeningStatus=document.getElementById('santaDistanceListening');
+  const visitorStartButton=document.getElementById('santaDistanceStart');
+  const visitorStopButton=document.getElementById('santaDistanceStop');
+  const visitorDistanceSelect=document.getElementById('santaAlertDistance');
+  const visitorAudioButton=document.getElementById('santaAudioToggle');
+  function visitorDistanceText(meters){const miles=meters/1609.344;return miles<.1?Math.round(meters*3.28084)+' feet':miles.toFixed(2)+' miles';}
+  function playVisitorSantaAlert(){
+    if(!visitorAudioEnabled||!visitorLocation||Date.now()-lastVisitorAlertAt<60000)return;
+    lastVisitorAlertAt=Date.now();
+    try{
+      const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+      if(!AudioContextClass)return;
+      if(!visitorAudioContext)visitorAudioContext=new AudioContextClass();
+      if(visitorAudioContext.state==='suspended')visitorAudioContext.resume();
+      const ctx=visitorAudioContext,now=ctx.currentTime;
+      [0,0.28,0.56].forEach((offset,index)=>{
+        const oscillator=ctx.createOscillator(),gain=ctx.createGain();
+        oscillator.type='sine';oscillator.frequency.value=index===1?880:660;
+        gain.gain.setValueAtTime(.0001,now+offset);
+        gain.gain.exponentialRampToValueAtTime(.16,now+offset+.025);
+        gain.gain.exponentialRampToValueAtTime(.0001,now+offset+.2);
+        oscillator.connect(gain);gain.connect(ctx.destination);
+        oscillator.start(now+offset);oscillator.stop(now+offset+.22);
+      });
+    }catch(error){console.warn('Santa distance alert audio unavailable:',error);}
+  }
+  function refreshVisitorDistance(){
+    if(!visitorLocation)return;
+    if(!santaGpsLive||!latestSantaGpsPosition){
+      visitorDistanceStatus.textContent='Santa is not sharing a recent GPS location. Check the schedule.';
+      return;
+    }
+    const meters=distanceMeters(visitorLocation.lat,visitorLocation.lng,latestSantaGpsPosition.lat,latestSantaGpsPosition.lng);
+    const threshold=Number(visitorDistanceSelect.value)*1609.344;
+    visitorDistanceStatus.textContent='Santa is approximately '+visitorDistanceText(meters)+' away.';
+    if(meters<=threshold&&visitorAlertArmed){
+      visitorAlertArmed=false;
+      visitorListeningStatus.textContent='🎅 Santa is within '+visitorDistanceSelect.options[visitorDistanceSelect.selectedIndex].text+' of your location!';
+      playVisitorSantaAlert();
+    }else if(meters>threshold){
+      visitorAlertArmed=true;
+      visitorListeningStatus.textContent=visitorAudioEnabled?'Listening for Santa. Keep this tab open and sound enabled.':'Listening for Santa. Audible alerts are disabled.';
+    }
+  }
+  function stopVisitorLocation(){
+    if(visitorLocationWatch!==null&&navigator.geolocation)navigator.geolocation.clearWatch(visitorLocationWatch);
+    visitorLocationWatch=null;visitorLocation=null;visitorAlertArmed=true;
+    visitorStartButton.disabled=false;visitorStopButton.disabled=true;
+    visitorDistanceStatus.textContent='Location sharing stopped. Santa’s location is not being compared with yours.';
+    visitorListeningStatus.textContent='Location alerts are off.';
+  }
+  visitorStartButton.addEventListener('click',()=>{
+    if(!navigator.geolocation){visitorDistanceStatus.textContent='Location services are not supported by this browser.';return;}
+    if(visitorLocationWatch!==null)return;
+    visitorStartButton.disabled=true;
+    visitorDistanceStatus.textContent='Waiting for permission to use your location…';
+    visitorListeningStatus.textContent='Requesting your location. Your location stays in this browser and is not sent to the department.';
+    if(visitorAudioContext&&visitorAudioContext.state==='suspended')visitorAudioContext.resume().catch(()=>{});
+    visitorLocationWatch=navigator.geolocation.watchPosition(position=>{
+      visitorLocation={lat:position.coords.latitude,lng:position.coords.longitude};
+      visitorStopButton.disabled=false;
+      refreshVisitorDistance();
+    },error=>{
+      visitorStartButton.disabled=false;visitorStopButton.disabled=true;
+      visitorLocationWatch=null;
+      const messages={1:'Location permission was denied. Allow location access in your browser settings to use this feature.',2:'Your location could not be determined. Try again where GPS reception is better.',3:'Location request timed out. Try again.'};
+      visitorDistanceStatus.textContent=messages[error.code]||'Unable to get your location. Please try again.';
+      visitorListeningStatus.textContent='Location alerts are off.';
+    },{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
+  });
+  visitorStopButton.addEventListener('click',stopVisitorLocation);
+  visitorDistanceSelect.addEventListener('change',()=>{visitorAlertArmed=true;refreshVisitorDistance();});
+  visitorAudioButton.addEventListener('click',()=>{
+    visitorAudioEnabled=!visitorAudioEnabled;
+    visitorAudioButton.textContent=visitorAudioEnabled?'Disable Audible Alert':'Enable Audible Alert';
+    if(!visitorAudioEnabled)visitorListeningStatus.textContent=visitorLocation?'Listening for Santa. Audible alerts are disabled.':'Location alerts are off.';
+    else if(visitorLocation)visitorListeningStatus.textContent='Listening for Santa. Keep this tab open and sound enabled.';
+  });
+  // Update the distance display whenever Firebase provides a fresh Santa fix.
   // Compare transmitter timestamps against Firebase server time, not each
   // visitor's device clock, so browsers with clock skew agree on live status.
   let firebaseServerTimeOffset = 0;
@@ -906,6 +1032,7 @@ body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeh
       if(statusBarEl){statusBarEl.classList.remove('is-live');statusBarEl.classList.add('is-off');}
       santaInitialZoomSet=false;
       latestSantaGpsPosition=null;
+      refreshVisitorDistance();
       pendingSnapPosition=null;
       setMapEffects(false);
       if(santaMarker){map.removeLayer(santaMarker);santaMarker=null;}
@@ -924,6 +1051,7 @@ body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeh
     statusEl.textContent='Santa’s location is updating live.';
     setMapEffects(true);
     latestSantaGpsPosition={lat,lng};
+    refreshVisitorDistance();
     addLiveGpsBreadcrumb(lat,lng);
     setSantaDirection(lat,lng);
     // Move the live marker immediately on every Firebase update; road snapping

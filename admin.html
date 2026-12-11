@@ -55,7 +55,19 @@ body{background-image:url('https://pearlriverfire.github.io/santa-tracker/assets
   .head{width:100%;max-width:none}
   .head img{width:100%;height:auto}
 }
-</style></head><body>
+</style>
+<style id="rounded-admin-banner">
+
+/* Match the rounded corners used by the admin content sections. */
+.head{
+  border-radius:14px;
+  overflow:hidden;
+}
+.head img{
+  border-radius:inherit;
+}
+</style>
+</head><body>
 <header class="head"><img class="admin-site-header" src="https://pearlriverfire.github.io/santa-tracker/assets/1b.png" alt="Pearl River Santa Tracker Command Center"></header>
 <main class="wrap">
 <section class="panel" id="loginPanel"><h2>Administrator sign in</h2><label for="password">Access password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter password"><button id="loginBtn">Sign in</button><p class="small">Authorized personnel only.</p></section>

@@ -12,14 +12,14 @@
   "theme_color": "#123d2d",
   "icons": [
     {
-      "src": "../assets/santa-tracker-app-icon.png",
-      "sizes": "1254x1254",
+      "src": "../assets/appicon.png",
+      "sizes": "any",
       "type": "image/png",
       "purpose": "any"
     },
     {
       "src": "../assets/santa-tracker-app-icon.png",
-      "sizes": "1024x1024",
+      "sizes": "any",
       "type": "image/png",
       "purpose": "maskable"
     }

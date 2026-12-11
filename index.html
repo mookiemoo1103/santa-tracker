@@ -48,6 +48,15 @@
     .santa-distance-content select{width:min(100%,420px);border:2px solid #b9d0c5;background:#fff;color:#17352d}
     .santa-distance-status{color:#ffe2a0;font-size:clamp(16px,1.35vw,20px);font-weight:800;line-height:1.45;overflow-wrap:anywhere}
     .santa-distance-note{margin:0;color:#e8f0eb;font-size:clamp(15px,1.2vw,18px);font-weight:600;line-height:1.5}
+    .santa-distance-accordion.is-approaching{border:2px solid #e5b64e!important;box-shadow:0 0 0 2px rgba(199,25,59,.5),0 0 22px rgba(229,182,78,.38);animation:santaApproachGlow 1.5s ease-in-out infinite}
+    .santa-approach-visual{display:flex;align-items:center;gap:12px;padding:13px 16px;border:2px solid #f2c65d;border-radius:12px;background:linear-gradient(110deg,#a90f2e,#d12b36 55%,#8f1028);color:#fff;box-shadow:0 3px 12px #0005}
+    .santa-approach-visual[hidden]{display:none}
+    .santa-approach-icon{font-size:clamp(28px,3vw,40px);line-height:1}
+    .santa-approach-copy{display:grid;gap:3px}
+    .santa-approach-copy strong{font-size:clamp(20px,2vw,27px);font-weight:1000;letter-spacing:.04em}
+    .santa-approach-copy span{font-size:clamp(15px,1.25vw,18px);font-weight:750}
+    @keyframes santaApproachGlow{0%,100%{box-shadow:0 0 0 2px rgba(199,25,59,.4),0 0 12px rgba(229,182,78,.22)}50%{box-shadow:0 0 0 3px rgba(199,25,59,.65),0 0 24px rgba(229,182,78,.5)}}
+    @media(prefers-reduced-motion:reduce){.santa-distance-accordion.is-approaching{animation:none}}
     .media-submit-panel{min-width:0;box-sizing:border-box;padding:11px 14px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:linear-gradient(135deg,rgba(22,83,57,.96),rgba(13,40,34,.98));display:flex;flex-direction:column;justify-content:center;gap:7px}
     .media-submit-panel h2{margin:0;color:#ffe2a0;font-size:clamp(20px,2.1vw,26px);font-weight:900;line-height:1.25}
     .media-submit-panel p{margin:0;color:#e8f0eb;font-size:clamp(16px,1.35vw,20px);font-weight:750;line-height:1.4}
@@ -574,10 +583,14 @@ body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeh
       <button type="button" id="findSantaBtn" class="find-santa-button" aria-label="Find Santa's current live GPS location">📍 FIND SANTA</button>
     </section>
   </div>
-  <section class="media-submit-panel santa-distance-accordion" aria-label="How far away is Santa and approaching alerts">
+  <section class="media-submit-panel santa-distance-accordion" id="santaDistancePanel" aria-label="Get notified when Santa is close">
     <details id="santaDistanceDetails">
-      <summary class="santa-distance-toggle"><span>📍 How Far Away Is Santa? &amp; Approaching Alerts</span><span class="santa-distance-chevron" aria-hidden="true">▼</span></summary>
+      <summary class="santa-distance-toggle"><span>🎅 Get Notified When Santa Is Close!</span><span class="santa-distance-chevron" aria-hidden="true">▼</span></summary>
       <div class="santa-distance-content">
+        <div id="santaApproachVisual" class="santa-approach-visual" role="status" aria-live="assertive" hidden>
+          <span class="santa-approach-icon" aria-hidden="true">🎅</span>
+          <span class="santa-approach-copy"><strong>SANTA IS CLOSE!</strong><span id="santaApproachMessage">Santa has entered your selected alert distance.</span></span>
+        </div>
         <div class="santa-distance-actions">
           <button type="button" id="santaDistanceStart">Check My Distance / Arrival</button>
           <button type="button" class="secondary" id="santaDistanceStop" disabled>Stop Using My Location</button>
@@ -825,30 +838,43 @@ body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeh
   const visitorStopButton=document.getElementById('santaDistanceStop');
   const visitorDistanceSelect=document.getElementById('santaAlertDistance');
   const visitorAudioButton=document.getElementById('santaAudioToggle');
+  const visitorDistancePanel=document.getElementById('santaDistancePanel');
+  const visitorApproachVisual=document.getElementById('santaApproachVisual');
+  const visitorApproachMessage=document.getElementById('santaApproachMessage');
+  const visitorAlertAudio=new Audio('https://static.wixstatic.com/mp3/3ee633_6b91f5603cb940c89af536f21c878338.mp3');
+  visitorAlertAudio.preload='auto';visitorAlertAudio.volume=1;
+  let visitorAudioUnlocked=false;
+  function unlockVisitorAlertAudio(){
+    if(visitorAudioUnlocked||!visitorAudioEnabled)return;
+    visitorAlertAudio.muted=true;
+    const attempt=visitorAlertAudio.play();
+    if(attempt&&typeof attempt.then==='function'){
+      attempt.then(()=>{visitorAlertAudio.pause();visitorAlertAudio.currentTime=0;visitorAlertAudio.muted=false;visitorAudioUnlocked=true;})
+        .catch(()=>{visitorAlertAudio.muted=false;});
+    }else{visitorAlertAudio.pause();visitorAlertAudio.currentTime=0;visitorAlertAudio.muted=false;visitorAudioUnlocked=true;}
+  }
+  function setVisitorApproaching(active,message){
+    visitorDistancePanel.classList.toggle('is-approaching',active);
+    visitorApproachVisual.hidden=!active;
+    if(active&&message)visitorApproachMessage.textContent=message;
+  }
   function visitorDistanceText(meters){const miles=meters/1609.344;return miles<.1?Math.round(meters*3.28084)+' feet':miles.toFixed(2)+' miles';}
   function playVisitorSantaAlert(){
     if(!visitorAudioEnabled||!visitorLocation||Date.now()-lastVisitorAlertAt<60000)return;
     lastVisitorAlertAt=Date.now();
     try{
-      const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-      if(!AudioContextClass)return;
-      if(!visitorAudioContext)visitorAudioContext=new AudioContextClass();
-      if(visitorAudioContext.state==='suspended')visitorAudioContext.resume();
-      const ctx=visitorAudioContext,now=ctx.currentTime;
-      [0,0.28,0.56].forEach((offset,index)=>{
-        const oscillator=ctx.createOscillator(),gain=ctx.createGain();
-        oscillator.type='sine';oscillator.frequency.value=index===1?880:660;
-        gain.gain.setValueAtTime(.0001,now+offset);
-        gain.gain.exponentialRampToValueAtTime(.16,now+offset+.025);
-        gain.gain.exponentialRampToValueAtTime(.0001,now+offset+.2);
-        oscillator.connect(gain);gain.connect(ctx.destination);
-        oscillator.start(now+offset);oscillator.stop(now+offset+.22);
+      visitorAlertAudio.pause();visitorAlertAudio.currentTime=0;visitorAlertAudio.muted=false;
+      const playback=visitorAlertAudio.play();
+      if(playback&&typeof playback.catch==='function')playback.catch(error=>{
+        console.warn('Santa sleigh-bell alert could not play; visitor interaction may be required:',error);
+        visitorListeningStatus.textContent='Santa is close! Tap Enable Audible Alert to allow the sound.';
       });
-    }catch(error){console.warn('Santa distance alert audio unavailable:',error);}
+    }catch(error){console.warn('Santa sleigh-bell alert unavailable:',error);}
   }
   function refreshVisitorDistance(){
     if(!visitorLocation)return;
     if(!santaGpsLive||!latestSantaGpsPosition){
+      setVisitorApproaching(false);
       visitorDistanceStatus.textContent='Santa is not sharing a recent GPS location. Check the schedule.';
       return;
     }
@@ -860,18 +886,21 @@ body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeh
       distanceMessage+=' Approximate arrival at the current speed: '+etaMinutes+' min.';
     }
     visitorDistanceStatus.textContent=distanceMessage;
-    if(meters<=threshold&&visitorAlertArmed){
-      visitorAlertArmed=false;
-      visitorListeningStatus.textContent='🎅 Santa is within '+visitorDistanceSelect.options[visitorDistanceSelect.selectedIndex].text+' of your location!';
-      playVisitorSantaAlert();
-    }else if(meters>threshold){
+    if(meters<=threshold){
+      const alertMessage='Santa is within '+visitorDistanceSelect.options[visitorDistanceSelect.selectedIndex].text+' of your location!';
+      setVisitorApproaching(true,alertMessage);
+      visitorListeningStatus.textContent='🎅 '+alertMessage;
+      if(visitorAlertArmed){visitorAlertArmed=false;playVisitorSantaAlert();}
+    }else{
       visitorAlertArmed=true;
+      setVisitorApproaching(false);
       visitorListeningStatus.textContent=visitorAudioEnabled?'Listening for Santa. Keep this tab open and sound enabled.':'Listening for Santa. Audible alerts are disabled.';
     }
   }
   function stopVisitorLocation(){
     if(visitorLocationWatch!==null&&navigator.geolocation)navigator.geolocation.clearWatch(visitorLocationWatch);
     visitorLocationWatch=null;visitorLocation=null;visitorAlertArmed=true;
+    setVisitorApproaching(false);
     visitorStartButton.disabled=false;visitorStopButton.disabled=true;
     visitorDistanceStatus.textContent='Location sharing stopped. Santa’s location is not being compared with yours.';
     visitorListeningStatus.textContent='Location alerts are off.';
@@ -882,6 +911,7 @@ body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeh
     visitorStartButton.disabled=true;
     visitorDistanceStatus.textContent='Waiting for permission to use your location…';
     visitorListeningStatus.textContent='Requesting your location. Your location stays in this browser and is not sent to the department.';
+    unlockVisitorAlertAudio();
     try{
       const AudioContextClass=window.AudioContext||window.webkitAudioContext;
       if(AudioContextClass&&!visitorAudioContext)visitorAudioContext=new AudioContextClass();
@@ -904,6 +934,7 @@ body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeh
   visitorAudioButton.addEventListener('click',()=>{
     visitorAudioEnabled=!visitorAudioEnabled;
     visitorAudioButton.textContent=visitorAudioEnabled?'Disable Audible Alert':'Enable Audible Alert';
+    if(visitorAudioEnabled)unlockVisitorAlertAudio();
     if(!visitorAudioEnabled)visitorListeningStatus.textContent=visitorLocation?'Listening for Santa. Audible alerts are disabled.':'Location alerts are off.';
     else if(visitorLocation)visitorListeningStatus.textContent='Listening for Santa. Keep this tab open and sound enabled.';
   });

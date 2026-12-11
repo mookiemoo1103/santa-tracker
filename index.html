@@ -1289,6 +1289,46 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
  .map-photo-workspace-panel .photo-form{gap:4px!important}
  .map-photo-workspace-panel .photo-form textarea{height:40px!important;min-height:40px!important}
 }
+</style><style id="photo-buttons-and-map-overlay-centering">
+/* Close controls remain perfectly round at every viewport and font scale. */
+.map-photo-workspace-close,.gallery-photo-close,.photo-map-close{
+ box-sizing:border-box!important;display:grid!important;place-items:center!important;
+ width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;
+ max-width:38px!important;max-height:38px!important;flex:0 0 38px!important;
+ aspect-ratio:1/1!important;padding:0!important;border-radius:50%!important;
+ line-height:1!important;white-space:nowrap!important;
+}
+/* Shorter photo action buttons; keep all three identical in size. */
+.schedule-photo-submit,.schedule-photo-camera,.schedule-photo-gallery,
+.split-map-layout .schedule-photo-submit,.split-map-layout .schedule-photo-camera,.split-map-layout .schedule-photo-gallery{
+ height:40px!important;min-height:40px!important;padding:6px 10px!important;
+ font-size:.9rem!important;line-height:1!important;
+}
+.schedule-photo-gallery{background:linear-gradient(180deg,#aeb5ba,#858f96)!important;color:#fff!important}
+.schedule-photo-gallery:hover{background:linear-gradient(180deg,#bbc2c7,#929ba2)!important;color:#fff!important}
+/* Center the status banner and map key in the exposed map column, not over the schedule panel. */
+@media(min-width:701px){
+ .split-map-layout #mapStatusBar{
+  left:calc(44% + 22px)!important;right:12px!important;
+  width:auto!important;max-width:none!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;
+  justify-items:stretch!important;
+ }
+ .split-map-layout .map-legend{
+  left:calc(44% + 22px)!important;right:12px!important;
+  display:flex!important;justify-content:center!important;align-items:center!important;
+  transform-origin:bottom center!important;
+ }
+}
+/* On stacked phone/tablet layouts the map has its own full-width row. */
+@media(max-width:700px){
+ .split-map-layout #mapStatusBar{left:8px!important;right:8px!important;width:auto!important;max-width:none!important}
+ .split-map-layout .map-legend{left:8px!important;right:8px!important;justify-content:center!important}
+ .schedule-photo-submit,.schedule-photo-camera,.schedule-photo-gallery,
+ .split-map-layout .schedule-photo-submit,.split-map-layout .schedule-photo-camera,.split-map-layout .schedule-photo-gallery{
+  height:36px!important;min-height:36px!important;padding:5px 8px!important;font-size:.78rem!important;
+ }
+}
 </style></head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>

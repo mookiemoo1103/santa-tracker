@@ -1372,6 +1372,9 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   content:none!important;
   display:none!important;
 }
+</style><style id="hide-map-live-banner-unless-real-gps">
+/* Safety net: inactive/stale/demo states must never render the live GPS banner. */
+#mapStatusBar.is-off{display:none!important}
 </style></head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>
@@ -2079,8 +2082,10 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
       if(demoRouteLayer.getLayers()[0]._renderer&&demoRouteLayer.getLayers()[0]._renderer._update)demoRouteLayer.getLayers()[0]._renderer._update();
 
     }
-    if(statusBarEl){statusBarEl.style.display='';statusBarEl.classList.remove('is-off');statusBarEl.classList.add('is-live');}
-    if(streetCardEl)streetCardEl.style.display='flex';
+    // Demo playback is not a live transmitter GPS fix; never show the live
+    // map banner for demo-only coordinates.
+    if(statusBarEl){statusBarEl.style.display='none';statusBarEl.classList.remove('is-live');statusBarEl.classList.add('is-off');}
+    if(streetCardEl)streetCardEl.style.display='none';
     label.textContent='SANTA IS ON THE MOVE';
     dot.className='dot live';
     statusEl.textContent='Santa’s location is updating live.';

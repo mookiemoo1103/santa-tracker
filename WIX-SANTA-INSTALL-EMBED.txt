@@ -8,6 +8,21 @@
   var DISMISS_KEY = "pr11SantaInstallPopupDismissed";
   if (localStorage.getItem(DISMISS_KEY) === "1") return;
 
+  // Advertise the user's original Santa Tracker artwork as the site shortcut icon.
+  var iconUrl = "https://mookiemoo1103.github.io/santa-tracker/assets/santa-tracker-app-icon.png";
+  function addIconLink(rel, sizes) {
+    var link = document.querySelector('link[rel="' + rel + '"]');
+    if (!link) {
+      link = document.createElement("link");
+      link.rel = rel;
+      document.head.appendChild(link);
+    }
+    link.href = iconUrl;
+    if (sizes) link.sizes = sizes;
+  }
+  addIconLink("icon", "192x192");
+  addIconLink("apple-touch-icon", "180x180");
+
   function showPopup() {
     if (document.getElementById("pr11-santa-install-overlay")) return;
 

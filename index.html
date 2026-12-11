@@ -1197,7 +1197,99 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
  .map-photo-workspace-panel{padding:44px 9px 10px;border-radius:13px}
  .map-photo-workspace-title{font-size:1.05rem}
 }
-</style><style id="gallery-image-modal-layer-fix">.gallery-photo-modal{z-index:6200!important}</style></head>
+</style><style id="gallery-image-modal-layer-fix">.gallery-photo-modal{z-index:6200!important}</style><style id="photo-modal-top-layer-and-sizing">
+/* Match all three photo actions exactly; Snap Photo is a slightly deeper green. */
+.schedule-photo-submit,.schedule-photo-camera,.schedule-photo-gallery{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ box-sizing:border-box!important;min-height:46px!important;height:46px!important;
+ padding:9px 12px!important;min-width:0!important;
+ border:2px solid #e2bd69!important;border-radius:12px!important;
+ font-family:inherit!important;font-size:1rem!important;font-weight:900!important;
+ line-height:1!important;white-space:nowrap!important;
+}
+.schedule-photo-camera{
+ background:linear-gradient(180deg,#26945b,#126d40)!important;color:#fff!important;
+}
+.schedule-photo-camera:hover{background:linear-gradient(180deg,#31a96a,#18794a)!important}
+.schedule-photo-gallery{
+ background:linear-gradient(180deg,#e2e5e7,#bfc6cb)!important;color:#20302c!important;
+}
+/* Mount over the entire page, not inside Leaflet's clipped map stacking context. */
+.map-photo-workspace{
+ position:fixed!important;inset:0!important;z-index:1000000!important;
+ display:none!important;align-items:center!important;justify-content:center!important;
+ padding:clamp(8px,2vw,20px)!important;box-sizing:border-box!important;
+}
+.map-photo-workspace.open{display:flex!important}
+.map-photo-workspace-panel{
+ position:relative!important;z-index:1000001!important;
+ width:min(760px,calc(100vw - 32px))!important;
+ max-height:calc(100dvh - 32px)!important;height:auto!important;
+ box-sizing:border-box!important;overflow:hidden!important;
+ padding:48px 16px 14px!important;
+ border:2px solid #d4b45e!important;border-radius:16px!important;
+ background:linear-gradient(145deg,#194337,#102b25)!important;
+ box-shadow:0 10px 32px #000b!important;
+}
+.map-photo-workspace-title{margin:0 48px 8px 4px!important}
+.map-photo-workspace-panel .media-submit-panel{
+ max-height:none!important;margin:0!important;padding:0!important;
+ border:0!important;background:transparent!important;box-shadow:none!important;
+}
+.map-photo-workspace-panel details{display:block!important}
+.map-photo-workspace-panel .photo-submit-content{
+ padding:0 4px 2px!important;overflow:visible!important;
+}
+.map-photo-workspace-panel .photo-submit-content>p{
+ margin:0 0 5px!important;font-size:clamp(12px,1.1vw,15px)!important;line-height:1.25!important;
+}
+.map-photo-workspace-panel .photo-form{
+ display:grid!important;gap:6px!important;margin-top:4px!important;
+}
+.map-photo-workspace-panel .photo-form label{font-size:clamp(12px,1vw,14px)!important;line-height:1.2!important}
+.map-photo-workspace-panel .photo-form input[type=file],
+.map-photo-workspace-panel .photo-form input[type=text],
+.map-photo-workspace-panel .photo-form textarea{
+ padding:7px!important;font-size:13px!important;
+}
+.map-photo-workspace-panel .photo-form textarea{min-height:48px!important;height:48px!important}
+.map-photo-workspace-panel .photo-datetime-row input,
+.map-photo-workspace-panel .photo-datetime-row button{padding:7px!important;font-size:13px!important}
+.map-photo-workspace-panel .photo-actions{gap:6px!important}
+.map-photo-workspace-panel .photo-actions button,
+.map-photo-workspace-panel .photo-submit{padding:8px 10px!important;font-size:13px!important}
+.map-photo-workspace-panel .photo-location-status,
+.map-photo-workspace-panel #photoLocationStatus,
+.map-photo-workspace-panel #photoSelectionStatus{font-size:11px!important;line-height:1.2!important}
+.map-photo-workspace-panel .photo-waiver{gap:7px!important;font-size:11px!important;line-height:1.2!important}
+.map-photo-workspace-panel .photo-waiver input{flex:0 0 auto!important}
+.map-photo-workspace-panel #photoSubmitStatus{font-size:12px!important;line-height:1.2!important}
+.map-photo-workspace-panel .photo-gallery-content{
+ max-height:calc(100dvh - 150px)!important;overflow-y:auto!important;
+ padding:0 4px 6px!important;
+}
+.map-photo-workspace-panel .photo-gallery-content>p{margin:0 0 8px!important}
+.map-photo-workspace-panel .photo-gallery-grid{
+ max-height:none!important;overflow:visible!important;
+}
+@media(max-width:700px){
+ .schedule-photo-submit,.schedule-photo-camera,.schedule-photo-gallery{
+  min-height:38px!important;height:38px!important;padding:6px 9px!important;font-size:.78rem!important;
+ }
+ .map-photo-workspace{padding:7px!important}
+ .map-photo-workspace-panel{
+  width:calc(100vw - 14px)!important;max-height:calc(100dvh - 14px)!important;
+  padding:43px 9px 9px!important;border-radius:13px!important;
+ }
+ .map-photo-workspace-title{font-size:1.05rem!important}
+ .map-photo-workspace-panel .photo-gallery-content{max-height:calc(100dvh - 135px)!important}
+}
+@media(max-height:650px){
+ .map-photo-workspace-panel{padding-top:40px!important}
+ .map-photo-workspace-panel .photo-form{gap:4px!important}
+ .map-photo-workspace-panel .photo-form textarea{height:40px!important;min-height:40px!important}
+}
+</style></head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>
 <header class="tracker-image-header">
@@ -1284,7 +1376,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
 (() => {
   const photoSubmitSection=document.querySelector('.photo-submit-accordion');
   const photoGallerySection=document.querySelector('.photo-gallery-accordion');
-  const mapElement=document.getElementById('map');
+  const mapElement=document.body;
   const makePhotoModal=(id,label,section)=>{
     if(!mapElement||!section)return null;
     const overlay=document.createElement('div');

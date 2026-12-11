@@ -36,6 +36,15 @@
   <link rel="icon" type="image/svg+xml" href="https://pearlriverfire.github.io/santa-tracker/favicon.svg?v=1">
   <link rel="alternate icon" type="image/webp" href="https://pearlriverfire.github.io/santa-tracker/live-santa-supplied.webp?v=4">
   <meta name="theme-color" content="#102b25">
+  <link rel="apple-touch-icon" href="https://pearlriverfire.github.io/santa-tracker/assets/appicon.png">
+  <script id="santa-early-install-capture">
+    window.santaDeferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', function(event) {
+      event.preventDefault();
+      window.santaDeferredInstallPrompt = event;
+      window.dispatchEvent(new Event('santa-install-ready'));
+    });
+  </script>
   <title>Santa Tracker | Pearl River Fire District 11</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <style>
@@ -1666,7 +1675,7 @@ header.tracker-image-header img{
  const laterBtn=document.getElementById('santaInstallLater');
  const help=document.getElementById('santaInstallHelp');
  if(!backdrop||!installBtn||!laterBtn)return;
- let deferredPrompt=null;
+ let deferredPrompt=window.santaDeferredInstallPrompt||null;
  const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
  function rememberAndClose(choice){
    try{localStorage.setItem(key,choice);}catch(e){}
@@ -1679,23 +1688,41 @@ header.tracker-image-header img{
    backdrop.setAttribute('aria-hidden','false');
    document.body.style.overflow='hidden';
  }
- window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
- window.addEventListener('appinstalled',()=>{deferredPrompt=null;rememberAndClose('installed');});
+ window.addEventListener('santa-install-ready',()=>{deferredPrompt=window.santaDeferredInstallPrompt||deferredPrompt;});
+ window.addEventListener('appinstalled',()=>{deferredPrompt=null;window.santaDeferredInstallPrompt=null;rememberAndClose('installed');});
  laterBtn.addEventListener('click',()=>rememberAndClose('not-now'));
  installBtn.addEventListener('click',async()=>{
-   if(deferredPrompt){
-     deferredPrompt.prompt();
-     const result=await deferredPrompt.userChoice;
-     deferredPrompt=null;
-     if(result&&result.outcome==='accepted')rememberAndClose('installed');
+   const promptEvent=deferredPrompt||window.santaDeferredInstallPrompt;
+   if(promptEvent){
+     try{
+       await promptEvent.prompt();
+       const result=await promptEvent.userChoice;
+       deferredPrompt=null;
+       window.santaDeferredInstallPrompt=null;
+       if(result&&result.outcome==='accepted')rememberAndClose('installed');
+       else{
+         help.textContent='Installation was not completed. You can try again from your browser menu.';
+         help.style.display='block';
+       }
+     }catch(error){
+       help.textContent='Your browser could not open the install prompt. Use the browser menu and choose “Install app” or “Add to Home Screen.”';
+       help.style.display='block';
+     }
      return;
    }
    const ua=navigator.userAgent||'';
    const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+   const isSafari=/Safari/.test(ua)&&!/Chrome|CriOS|Edg|OPR|FxiOS/.test(ua);
+   const isMac=/Macintosh|Mac OS X/.test(ua);
+   const isAndroid=/Android/.test(ua);
    if(isIOS){
-     help.textContent='To add the app on iPhone or iPad: open this page in Safari, tap Share, then choose “Add to Home Screen.”';
+     help.textContent='To install on iPhone or iPad, open this page in Safari, tap Share, then choose “Add to Home Screen.”';
+   }else if(isMac&&isSafari){
+     help.textContent='In Safari, choose File → Add to Dock to install Santa Tracker on your Mac.';
+   }else if(isAndroid){
+     help.textContent='Open your browser menu and choose “Install app” or “Add to Home Screen.” Chrome and supported Android browsers can install Santa Tracker.';
    }else{
-     help.textContent='To install, use the Install App icon in your browser address bar or choose “Install app” from the browser menu. Chrome or Edge supports desktop and mobile installation.';
+     help.textContent='In Chrome or Edge, select the Install icon in the address bar or open the browser menu and choose “Install app.” Other browsers may not support app installation.';
    }
    help.style.display='block';
  });

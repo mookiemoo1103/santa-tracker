@@ -1077,6 +1077,47 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
 @media(max-width:700px){
  .split-map-layout>.schedule-panel>h2{white-space:normal!important;font-size:clamp(1rem,4.2vw,1.3rem)!important;line-height:1.18!important}
 }
+</style><style id="status-label-dot-and-overlay-corner-fix">
+/* Keep the full live status phrase visible in the compact desktop map banner. */
+@media(min-width:701px){
+ .split-map-layout #mapStatusBar{
+  grid-template-columns:minmax(175px,1.3fr) minmax(105px,.8fr) auto!important;
+  column-gap:8px!important;padding:8px 10px!important;
+ }
+ .split-map-layout #mapStatusBar .map-status-left{overflow:visible!important}
+ .split-map-layout #mapStatusBar .map-status-left .live{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  flex-wrap:nowrap!important;gap:7px!important;white-space:nowrap!important;
+  width:max-content!important;max-width:100%!important;font-size:clamp(.68rem,.88vw,.88rem)!important;
+ }
+ .split-map-layout #mapStatusBar .map-status-left .live span:last-child{
+  display:inline!important;flex:0 0 auto!important;min-width:max-content!important;
+  overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;
+ }
+ .split-map-layout #mapStatusBar .map-street-card{min-width:0!important}
+ .split-map-layout #mapStatusBar .map-street-card strong{
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ }
+}
+/* The dot also has the .live class; override generic .live flex typography so its animation renders. */
+#mapStatusBar #liveDot.dot.live{
+ display:block!important;flex:0 0 10px!important;width:10px!important;height:10px!important;
+ min-width:10px!important;min-height:10px!important;padding:0!important;margin:0!important;
+ border-radius:50%!important;animation:santa-gps-light 1.8s ease-in-out infinite!important;
+ will-change:background-color,box-shadow!important;
+}
+@keyframes santa-gps-light{
+ 0%,100%{background-color:#38e879!important;box-shadow:0 0 5px rgba(56,232,121,.65),0 0 10px rgba(56,232,121,.35)!important}
+ 50%{background-color:#ef3434!important;box-shadow:0 0 5px rgba(239,52,52,.7),0 0 10px rgba(239,52,52,.4)!important}
+}
+/* Use a real gold border for the schedule overlay. Hide its old candy-cane pseudo-frame
+   so the map container's trim cannot show through its rounded corners. */
+.split-map-layout>.schedule-panel{
+ border:2px solid #d4b45e!important;border-color:#d4b45e!important;
+ border-radius:14px!important;overflow:hidden!important;
+ background:linear-gradient(135deg,#173b31,#102b25)!important;
+}
+.split-map-layout>.schedule-panel:before{display:none!important;content:none!important}
 </style></head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>

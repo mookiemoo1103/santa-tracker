@@ -908,6 +908,47 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
  .split-map-layout #mapStatusBar .map-status-left .live{font-size:.62rem!important}
  .split-map-layout #mapStatusBar #findSantaBtn{padding:6px!important;font-size:.56rem!important}
 }
+</style><style id="map-status-position-final-fix">
+/* Live status belongs only in the exposed right-hand map area, never over the schedule. */
+.split-map-layout #mapStatusBar{
+ left:calc(min(44%,470px) + 24px)!important;right:12px!important;top:12px!important;bottom:auto!important;
+ width:auto!important;max-width:none!important;min-width:0!important;transform:none!important;
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;
+ align-items:center!important;gap:8px!important;padding:8px 10px!important;
+}
+.split-map-layout #mapStatusBar .map-status-left{
+ grid-column:1!important;grid-row:1!important;min-width:0!important;width:100%!important;
+ display:flex!important;flex-direction:row!important;align-items:center!important;gap:7px!important;
+}
+.split-map-layout #mapStatusBar .map-status-left .live{
+ min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;
+ flex-wrap:nowrap!important;white-space:nowrap!important;font-size:clamp(.66rem,.9vw,.9rem)!important;line-height:1.15!important;gap:6px!important;
+}
+.split-map-layout #mapStatusBar .map-status-left .live span:last-child{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.split-map-layout #mapStatusBar #mapVisitorDistance{flex:1 1 auto!important;width:auto!important;min-width:0!important;margin:0!important;padding:5px 7px!important;font-size:clamp(.62rem,.82vw,.78rem)!important;white-space:nowrap!important}
+.split-map-layout #mapStatusBar .map-street-card{
+ grid-column:2!important;grid-row:1!important;position:static!important;inset:auto!important;
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+ gap:7px!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+ padding:2px 6px!important;overflow:hidden!important;
+}
+.split-map-layout #mapStatusBar .map-street-card .telemetry-label{flex:0 0 auto!important;white-space:nowrap!important;font-size:clamp(.58rem,.75vw,.7rem)!important}
+.split-map-layout #mapStatusBar .map-street-card strong{
+ display:block!important;flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important;
+ overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important;word-break:normal!important;
+ font-size:clamp(.76rem,1vw,.94rem)!important;line-height:1.15!important;
+}
+.split-map-layout #mapStatusBar #findSantaBtn{grid-column:3!important;grid-row:1!important;justify-self:end!important;align-self:center!important;padding:7px 9px!important;font-size:clamp(.6rem,.78vw,.76rem)!important}
+@media(max-width:700px){
+ .split-map-layout #mapStatusBar{left:8px!important;right:8px!important;top:8px!important;bottom:auto!important;width:auto!important;max-width:none!important;grid-template-columns:minmax(0,1fr) auto!important;gap:5px!important;padding:7px!important}
+ .split-map-layout #mapStatusBar .map-status-left{grid-column:1!important;grid-row:1!important;flex-wrap:nowrap!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important}
+ .split-map-layout #mapStatusBar .map-status-left .live{font-size:clamp(.68rem,2.5vw,.84rem)!important;max-width:100%!important}
+ .split-map-layout #mapStatusBar #mapVisitorDistance{width:100%!important;flex:0 1 auto!important;font-size:clamp(.62rem,2.2vw,.74rem)!important}
+ .split-map-layout #mapStatusBar .map-street-card{grid-column:1!important;grid-row:2!important;flex-direction:row!important;align-items:center!important;gap:6px!important;padding:1px 0!important}
+ .split-map-layout #mapStatusBar .map-street-card .telemetry-label{font-size:clamp(.55rem,1.9vw,.66rem)!important}
+ .split-map-layout #mapStatusBar .map-street-card strong{font-size:clamp(.72rem,2.4vw,.88rem)!important}
+ .split-map-layout #mapStatusBar #findSantaBtn{grid-column:2!important;grid-row:1/span 2!important;padding:7px 8px!important;font-size:clamp(.58rem,2vw,.7rem)!important}
+}
 </style></head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>

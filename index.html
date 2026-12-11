@@ -609,11 +609,10 @@ body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeh
       }
     }
   
-    /* SANTA_SWAMP_SITE_BACKGROUND — full-bleed backdrop on desktop and mobile */
-    html { min-height:100%; background:#061a20 !important; }
-    body {
-      min-height:100vh;
-      min-height:100svh;
+    /* SANTA_SWAMP_SITE_BACKGROUND — apply image to the root canvas (not just body).
+       This also works when the page is hosted inside an embedded browser frame. */
+    html {
+      min-height:100%;
       background-color:#061a20 !important;
       background-image:url('https://pearlriverfire.github.io/santa-tracker/assets/santa-swamp-background.webp') !important;
       background-position:center center !important;
@@ -621,8 +620,13 @@ body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeh
       background-repeat:no-repeat !important;
       background-attachment:fixed !important;
     }
-    @media (max-width: 900px), (hover:none), (pointer:coarse) {
-      body { background-attachment:scroll !important; }
+    body {
+      min-height:100vh;
+      min-height:100svh;
+      background:transparent !important;
+    }
+    @media (max-width:900px), (hover:none), (pointer:coarse) {
+      html { background-attachment:scroll !important; }
     }
   </style>
 </head>

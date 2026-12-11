@@ -1115,10 +1115,11 @@ header.tracker-image-header img{
     visitorLocationWatch=navigator.geolocation.watchPosition(position=>{
       visitorLocation={lat:position.coords.latitude,lng:position.coords.longitude};
       visitorStopButton.disabled=false;visitorStopButton.classList.remove('is-off');visitorStopButton.textContent='Opt Out';
-      visitorStartButton.disabled=false;visitorStartButton.classList.add('is-active');
+      visitorStartButton.disabled=false;visitorStartButton.classList.add('is-active');visitorStartButton.textContent='ACTIVATED';
+      visitorListeningStatus.hidden=true;visitorListeningStatus.textContent='';
       refreshVisitorDistance();
     },error=>{
-      visitorStartButton.disabled=false;visitorStartButton.classList.remove('is-active');
+      visitorStartButton.disabled=false;visitorStartButton.classList.remove('is-active');visitorStartButton.textContent='Activate Notification';
       visitorStopButton.disabled=true;visitorStopButton.classList.remove('is-off');visitorStopButton.textContent='Opt Out';
       visitorLocationWatch=null;visitorListeningStatus.hidden=true;
       const messages={1:'Location permission was denied. Allow location access in your browser settings to use this feature.',2:'Your location could not be determined. Try again where GPS reception is better.',3:'Location request timed out. Try again.'};

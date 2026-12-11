@@ -721,6 +721,9 @@ header.tracker-image-header img{
       text-align:left!important;
     }
 </style>
+  <link rel="manifest" href="https://pearlriverfire.github.io/santa-tracker/pwa/manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Santa Tracker">
 </head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>
@@ -1627,5 +1630,64 @@ header.tracker-image-header img{
     window.setInterval(updateChristmasCountdown,60000);
   })();
 </script>
+
+<style id="first-visit-install-modal-styles">
+  #santaInstallBackdrop{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.72);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+  #santaInstallBackdrop.visible{display:flex}
+  #santaInstallDialog{width:min(520px,94vw);max-height:94dvh;overflow:auto;text-align:center;position:relative}
+  #santaInstallArtwork{display:block;width:100%;height:auto;max-height:70dvh;object-fit:contain;border-radius:16px;box-shadow:0 12px 45px #000b}
+  #santaInstallActions{display:flex;justify-content:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+  #santaInstallActions button{min-width:160px;border:2px solid #ffe6a0;border-radius:10px;padding:13px 18px;font:900 15px system-ui;cursor:pointer;box-shadow:0 4px 12px #0008}
+  #santaInstallNow{background:#176b3c;color:white}
+  #santaInstallLater{background:#263b32;color:white}
+  #santaInstallHelp{color:#fff;background:#102b25;border-radius:10px;padding:10px 12px;margin-top:10px;font-weight:700;display:none}
+</style>
+<div id="santaInstallBackdrop" aria-hidden="true">
+ <section id="santaInstallDialog" role="dialog" aria-modal="true" aria-label="Add Pearl River Santa Tracker to your home screen">
+  <img id="santaInstallArtwork" src="https://pearlriverfire.github.io/santa-tracker/assets/popup.png" alt="Add Santa Tracker to your home screen">
+  <div id="santaInstallActions">
+   <button id="santaInstallNow" type="button">ADD TO HOME SCREEN</button>
+   <button id="santaInstallLater" type="button">MAYBE LATER</button>
+  </div>
+  <div id="santaInstallHelp" role="status"></div>
+ </section>
+</div>
+<script id="santa-first-visit-install">
+(function(){
+ const key='pearlRiverSantaInstallChoice_v1';
+ const backdrop=document.getElementById('santaInstallBackdrop');
+ const installBtn=document.getElementById('santaInstallNow');
+ const laterBtn=document.getElementById('santaInstallLater');
+ const help=document.getElementById('santaInstallHelp');
+ if(!backdrop||!installBtn||!laterBtn)return;
+ let deferredPrompt=null;
+ const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ function close(choice){try{localStorage.setItem(key,choice);}catch(e){}backdrop.classList.remove('visible');backdrop.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+ function show(){backdrop.classList.add('visible');backdrop.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
+ window.addEventListener('appinstalled',()=>{deferredPrompt=null;close('installed');});
+ laterBtn.addEventListener('click',()=>close('later'));
+ installBtn.addEventListener('click',async()=>{
+   if(deferredPrompt){
+     deferredPrompt.prompt();
+     const result=await deferredPrompt.userChoice;
+     deferredPrompt=null;
+     if(result&&result.outcome==='accepted')close('installed');
+     else close('later');
+     return;
+   }
+   const ua=navigator.userAgent||'';
+   const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+   if(isIOS){
+     help.textContent='To install: tap the Share button in Safari, then choose “Add to Home Screen.”';
+   }else{
+     help.textContent='If your browser offers an install option, use the install icon in the address bar or the browser menu. If it is not available yet, open this page in Chrome or Edge and try again.';
+   }
+   help.style.display='block';
+ });
+ try{if(!isStandalone&&!localStorage.getItem(key))window.addEventListener('load',()=>setTimeout(show,700),{once:true});}catch(e){}
+})();
+</script>
+<script id="santa-pwa-register">if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/santa-tracker/service-worker.js',{scope:'/santa-tracker/'}).catch(e=>console.warn('PWA registration:',e)));}</script>
 </body>
 </html>

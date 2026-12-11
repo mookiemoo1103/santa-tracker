@@ -1632,23 +1632,21 @@ header.tracker-image-header img{
 </script>
 
 <style id="first-visit-install-modal-styles">
-  #santaInstallBackdrop{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.80);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+  #santaInstallBackdrop{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.76);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
   #santaInstallBackdrop.visible{display:flex}
-  #santaInstallDialog{width:min(520px,94vw);max-height:94dvh;overflow:auto;text-align:center;position:relative}
-  #santaInstallArtwork{display:block;width:100%;height:auto;max-height:70dvh;object-fit:contain;border-radius:16px;box-shadow:0 12px 45px #000b}
-  #santaInstallDialog{position:relative}
-  #santaInstallArtwork{position:relative;z-index:1}
-  .santa-install-hotspot{position:absolute;z-index:2;display:block;width:max-content;max-width:90%;height:auto;padding:0;margin:0;border:0;border-radius:0;background:transparent;cursor:pointer;font-family:Georgia,serif;font-size:clamp(13px,3.2vw,22px);font-weight:900;line-height:1.1;text-align:center;text-transform:uppercase;white-space:nowrap;text-shadow:0 2px 3px rgba(0,0,0,.55);transform:translateX(-50%)}
-  .santa-install-hotspot:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:3px}
-  #santaInstallNow{left:50%;top:78%;color:#fff}
-  #santaInstallLater{left:50%;top:89%;color:#d7192d}
+  #santaInstallDialog{width:min(520px,94vw);max-height:94dvh;overflow:visible;text-align:center;position:relative;filter:drop-shadow(0 10px 20px rgba(0,0,0,.42))}
+  #santaInstallArtwork{display:block;width:100%;height:auto;max-height:88dvh;object-fit:contain;border:0;border-radius:0;background:transparent;filter:drop-shadow(0 5px 9px rgba(0,0,0,.38))}
+  .santa-install-hotspot{position:absolute;z-index:2;display:block;padding:0;margin:0;border:0;border-radius:28px;background:transparent;cursor:pointer;color:transparent;font-size:0;line-height:0}
+  .santa-install-hotspot:focus-visible{outline:3px solid #fff;outline-offset:4px}
+  #santaInstallNow{left:14%;top:14%;width:72%;height:30%}
+  #santaInstallLater{left:18%;top:46%;width:64%;height:24%}
   #santaInstallHelp{color:#fff;background:#102b25;border-radius:10px;padding:10px 12px;margin-top:10px;font-weight:700;display:none}
 </style>
 <div id="santaInstallBackdrop" aria-hidden="true">
  <section id="santaInstallDialog" role="dialog" aria-modal="true" aria-label="Add Pearl River Santa Tracker to your home screen">
-  <img id="santaInstallArtwork" src="https://pearlriverfire.github.io/santa-tracker/assets/popup.png?v=2" alt="Santa Tracker installation popup">
-  <button id="santaInstallNow" class="santa-install-hotspot" type="button" aria-label="ADD TO MY HOME SCREEN. Install Pearl River Santa Tracker on this device.">ADD TO MY HOME SCREEN</button>
-  <button id="santaInstallLater" class="santa-install-hotspot" type="button" aria-label="MAYBE LATER. Close this popup and do not show it again.">MAYBE LATER</button>
+  <img id="santaInstallArtwork" src="https://pearlriverfire.github.io/santa-tracker/assets/popup.png?v=3" alt="Santa Tracker installation popup">
+  <button id="santaInstallNow" class="santa-install-hotspot" type="button" aria-label="ADD TO MY HOME SCREEN. Install Pearl River Santa Tracker on this device."></button>
+  <button id="santaInstallLater" class="santa-install-hotspot" type="button" aria-label="MAYBE LATER. Close this popup and do not show it again."></button>
   <div id="santaInstallHelp" role="status"></div>
  </section>
 </div>
@@ -1673,15 +1671,14 @@ header.tracker-image-header img{
      const result=await deferredPrompt.userChoice;
      deferredPrompt=null;
      if(result&&result.outcome==='accepted')close('installed');
-     else close('later');
      return;
    }
    const ua=navigator.userAgent||'';
    const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
    if(isIOS){
-     help.textContent='To install: tap the Share button in Safari, then choose “Add to Home Screen.”';
+     help.textContent='To install: tap Share in Safari, then choose “Add to Home Screen.”';
    }else{
-     help.textContent='If your browser offers an install option, use the install icon in the address bar or the browser menu. If it is not available yet, open this page in Chrome or Edge and try again.';
+     help.textContent='To install, use your browser’s Install App option in the address bar or browser menu. If it is unavailable, open this page in Chrome or Edge.';
    }
    help.style.display='block';
  });

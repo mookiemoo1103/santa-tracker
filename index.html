@@ -1636,19 +1636,19 @@ header.tracker-image-header img{
   #santaInstallBackdrop.visible{display:flex}
   #santaInstallDialog{width:min(520px,94vw);max-height:94dvh;overflow:auto;text-align:center;position:relative}
   #santaInstallArtwork{display:block;width:100%;height:auto;max-height:70dvh;object-fit:contain;border-radius:16px;box-shadow:0 12px 45px #000b}
-  #santaInstallActions{display:flex;justify-content:center;gap:12px;margin-top:14px;flex-wrap:wrap}
-  #santaInstallActions button{min-width:160px;border:2px solid #ffe6a0;border-radius:10px;padding:13px 18px;font:900 15px system-ui;cursor:pointer;box-shadow:0 4px 12px #0008}
-  #santaInstallNow{background:#176b3c;color:white}
-  #santaInstallLater{background:#263b32;color:white}
+  #santaInstallDialog{position:relative}
+  #santaInstallArtwork{position:relative;z-index:1}
+  .santa-install-hotspot{position:absolute;z-index:2;display:block;padding:0;margin:0;border:0;border-radius:28px;background:transparent;cursor:pointer}
+  .santa-install-hotspot:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px #176b3c}
+  #santaInstallNow{left:14%;top:13%;width:72%;height:30%}
+  #santaInstallLater{left:18%;top:46%;width:64%;height:24%}
   #santaInstallHelp{color:#fff;background:#102b25;border-radius:10px;padding:10px 12px;margin-top:10px;font-weight:700;display:none}
 </style>
 <div id="santaInstallBackdrop" aria-hidden="true">
  <section id="santaInstallDialog" role="dialog" aria-modal="true" aria-label="Add Pearl River Santa Tracker to your home screen">
-  <img id="santaInstallArtwork" src="https://pearlriverfire.github.io/santa-tracker/assets/popup.png" alt="Add Santa Tracker to your home screen">
-  <div id="santaInstallActions">
-   <button id="santaInstallNow" type="button">ADD TO HOME SCREEN</button>
-   <button id="santaInstallLater" type="button">MAYBE LATER</button>
-  </div>
+  <img id="santaInstallArtwork" src="https://pearlriverfire.github.io/santa-tracker/assets/popup.png" alt="Santa Tracker installation popup">
+  <button id="santaInstallNow" class="santa-install-hotspot" type="button" aria-label="Add to home screen"></button>
+  <button id="santaInstallLater" class="santa-install-hotspot" type="button" aria-label="Maybe later"></button>
   <div id="santaInstallHelp" role="status"></div>
  </section>
 </div>

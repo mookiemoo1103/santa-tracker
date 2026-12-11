@@ -707,8 +707,9 @@ header.tracker-image-header img{
   header.tracker-image-header{width:calc(100% - 20px);max-width:none;margin-bottom:6px;padding:5px;border-radius:12px}
   header.tracker-image-header img{border-radius:7px}
 }
-/* Match the banner-to-schedule spacing to the 12px gap between the schedule and map. */
-header.tracker-image-header + .schedule-panel{margin-top:-20px!important}
+/* The schedule sits inside main, so remove most of main's top padding to tighten the banner gap. */
+header.tracker-image-header + main{padding-top:2px!important}
+header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
 
     /* Give the live-status banner enough horizontal room for its full message. */
     @media(min-width:761px){
@@ -802,7 +803,7 @@ header.tracker-image-header + .schedule-panel{margin-top:-20px!important}
           <button type="button" id="santaAudioToggle">Disable Audible Alert</button>
         </div>
         <div id="santaDistanceListening" class="santa-distance-status" hidden></div>
-        <p class="santa-distance-note">Keep this tab open &amp; sound enabled for audible alerts. Alerts use straight-line distance, not a guarantee Santa will pass your location. Arrival estimates are approximate and exclude stops and emergency calls.</p>
+        <p class="santa-distance-note">Keep This Tab Open &amp; Sound Enabled.</p>
       </div>
     </details>
   </section>

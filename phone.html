@@ -154,6 +154,39 @@
     @media(prefers-reduced-motion:reduce){.tracking-icon-btn{transform:none!important}}
 
   body{text-transform:capitalize}input,textarea{text-transform:none}input::placeholder,textarea::placeholder{text-transform:capitalize}
+
+  /* Full-screen mobile-app presentation on every device and browser mode. */
+  html,body{width:100%;min-width:0;min-height:100%;margin:0;padding:0}
+  body{
+    display:block;
+    min-height:100vh;
+    min-height:100svh;
+    min-height:100dvh;
+    height:auto;
+    padding:0;
+    overflow-x:hidden;
+    -webkit-text-size-adjust:100%;
+  }
+  .card{
+    display:flex;
+    flex-direction:column;
+    width:100%;
+    max-width:none;
+    min-height:100vh;
+    min-height:100svh;
+    min-height:100dvh;
+    margin:0;
+    padding:clamp(12px,2.5vw,22px);
+    border-radius:0;
+    border-left:0;
+    border-right:0;
+    box-shadow:none;
+  }
+  #trackerPanel{flex:1 0 auto}
+  #miniMap{width:100%;height:clamp(180px,28vh,320px);min-height:160px}
+  @supports(height:100dvh){
+    body,.card{min-height:100dvh}
+  }
 </style>
 </head>
 <body>

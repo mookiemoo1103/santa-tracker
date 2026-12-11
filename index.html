@@ -10,9 +10,9 @@
     @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@500;700;800;900&display=swap');
     :root{color-scheme:normal;--bg:transparent;--panel:#102b25;--gold:#f5c65b;--red:#c83d3d;--muted:#b8cbc4}
     *{box-sizing:border-box}html,body{background:transparent!important;background-color:transparent!important}body{margin:0;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
-    header{position:relative;isolation:isolate;overflow:hidden;padding:22px 18px 20px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#1c4770 0%,#102e42 48%,#071d2d 100%);border-bottom:5px solid #e9b94f;box-shadow:0 5px 22px #0007}
-    header:before,header:after{content:"✦  ❄  ✧  ❄  ✦  ❄  ✧  ❄  ✦";position:absolute;z-index:-1;color:#d8edff55;font-size:22px;letter-spacing:22px;white-space:nowrap;top:14px;left:-10px;right:-10px;pointer-events:none}
-    header:after{top:auto;bottom:12px;left:10%;font-size:14px;color:#f7d98a77;letter-spacing:30px}
+    header.tracker-image-header{padding:0;margin:0;background:transparent;border:0;box-shadow:none;overflow:hidden;line-height:0}
+header.tracker-image-header img{display:block;width:100%;height:auto;margin:0;border:0;object-fit:contain}
+header.tracker-image-header:before,header.tracker-image-header:after{content:none}
     .header-inner{max-width:1150px;margin:auto;position:relative}
     .eyebrow{font-family:Montserrat,system-ui,sans-serif;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:#ffe5a1;font-weight:900;text-shadow:0 2px 4px #000}
     .title-ribbon{display:inline-block;position:relative;margin:9px auto 5px;padding:8px clamp(20px,5vw,64px) 12px;background:linear-gradient(180deg,#d92e31,#941a25 55%,#671421);border:2px solid #ffd878;border-radius:16px 16px 24px 24px;box-shadow:0 5px 0 #4d1018,0 10px 20px #0008,inset 0 2px 2px #ffffff70}
@@ -555,12 +555,8 @@ body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeh
 </head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>
-<header>
-  <div class="header-inner">
-    <div class="eyebrow">St. Tammany Fire Protection District No. 11 · Pearl River, Louisiana</div>
-    <div class="title-ribbon"><h1><span class="title-sparkle">✦</span> Santa Tracker <span class="title-sparkle">✦</span></h1></div>
-    <p class="sub">A magical Christmas Eve journey · Brought to you by Pearl River Fire Rescue EMS</p>
-  </div>
+<header class="tracker-image-header">
+  <img src="assets/santa-tracker-header.png" alt="Pearl River Santa Tracker — swamp scene with Santa in a pirogue">
 </header>
 <main>
   <section class="schedule-panel" aria-label="Scheduled Santa routes or visits"><div class="schedule-photo-group"><div class="schedule-photo-heading">Share your Santa Photos!</div><div class="schedule-photo-actions" aria-label="Santa photo actions"><a class="schedule-photo-submit" id="photoSubmitJump" href="#photoSubmitDetails">🎅 Submit Photo</a><button class="schedule-photo-camera" id="photoCameraJump" type="button">📷 Snap Photo</button></div></div><h2><span class="schedule-tree-icon">🎄</span> SANTA'S SCHEDULED ROUTES OR VISITS</h2><p class="schedule-hint">Click date, then location to see route on the map below.</p><div class="schedule-layout"><section class="schedule-column schedule-dates-column"><h3 class="schedule-column-heading">Dates</h3><div id="plannedDates" class="date-chips" aria-label="Dates with scheduled routes"></div></section><section class="schedule-column schedule-locations-column"><div style="display:flex;align-items:center;justify-content:flex-start;gap:12px;margin-bottom:10px;flex-wrap:wrap"><h3 class="schedule-column-heading" style="margin:0">Locations</h3><button id="displayAllRoutes" type="button" style="border:1px solid #777;border-radius:7px;background:#bdbdbd;color:#111;min-height:22px!important;height:22px;padding:1px 10px;font:800 .72rem/1.1 Arial,sans-serif;letter-spacing:.025em;white-space:nowrap;cursor:pointer;box-shadow:0 2px 5px #0004">DISPLAY ALL SANTA ROUTES &amp; VISITS</button></div><div id="plannedRouteChoices" class="route-choices" aria-live="polite"></div></section></div><p class="schedule-note" id="plannedNote" hidden>Dates with scheduled Santa routes or visits will appear here. Select a date to see scheduled times and locations.</p></section>

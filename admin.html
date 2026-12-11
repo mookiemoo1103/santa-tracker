@@ -107,6 +107,21 @@ body{background-image:linear-gradient(rgba(0,0,0,.68),rgba(0,0,0,.68)),url('http
 }
 /* Desktop composition is retained on touch devices; viewport scaling is handled above. */
 </style>
+<style id="center-admin-map-attribution">
+/* Center map data attribution along the bottom edge of each admin map. */
+.leaflet-container .leaflet-control-attribution{
+  position:absolute!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:0!important;
+  transform:translateX(-50%);
+  width:max-content;
+  max-width:calc(100% - 12px);
+  text-align:center!important;
+  white-space:normal;
+  border-radius:5px 5px 0 0;
+}
+</style>
 <style id="admin-banner-section-spacing">
 /* Bring the admin console sections closer to the banner without changing their internal spacing. */
 main.wrap{padding-top:4px!important}

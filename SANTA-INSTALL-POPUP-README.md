@@ -1,32 +1,38 @@
-# Pearl River Santa Tracker — Wix install popup
+# Pearl River Santa Tracker — Wix home-screen shortcut popup
 
-This is a separate overlay for the Wix page at https://www.pearlriverfire.org/santa.
+This popup is intended for the Wix page at https://www.pearlriverfire.org/santa.
 It does not modify the public tracker, map, routes, GPS transmitter, or admin console.
 
-## Required image assets
+## Original image assets
 
-Upload the two original images supplied for this project to the repository's `assets/` folder using these exact names:
+The Wix embed references the original popup graphic at:
 
-- `assets/santa-tracker-app-icon.png` — original square Santa/map-pin app icon.
-- `assets/santa-tracker-install-popup.png` — original portrait "Follow Santa!" popup artwork.
+- https://mookiemoo1103.github.io/santa-tracker/assets/santa-tracker-install-popup.png
 
-The popup uses the portrait image as supplied. The two button hit areas are transparent clickable layers positioned over the printed buttons. The image itself is not edited.
+The original app icon remains in the repository at:
 
-## Publish
+- assets/santa-tracker-app-icon.png
 
-GitHub Pages should be enabled for the `main` branch and repository root. The popup page will be:
+The popup artwork is displayed as supplied; transparent button hotspots sit over the printed buttons.
 
-https://mookiemoo1103.github.io/santa-tracker/install-popup.html
+## Install on Wix
 
-## Add it to Wix
+1. Open the repository file `WIX-SANTA-INSTALL-EMBED.txt`.
+2. Copy its complete contents.
+3. In Wix Dashboard, open Settings → Custom Code → Add Custom Code.
+4. Replace the previous Santa install popup code with the new contents.
+5. Choose **Body - end**, select only the Santa page (`/santa`), and set it to load once.
+6. Publish the Wix site.
 
-In Wix Dashboard, open Settings → Custom Code → Add Custom Code.
-Paste the contents of `WIX-SANTA-INSTALL-EMBED.txt`.
-Choose Body - end, select only the Santa page (/santa), and set the code to load once.
-Publish the Wix site.
+The new code runs directly on the Wix page. It does not open or embed a GitHub-hosted installation webpage. GitHub is used only to serve the original popup image asset; the visitor remains on the Wix Santa Tracker URL.
 
-The overlay displays once per browser. "Maybe Later" closes it and stores a dismissal flag. The Add to Home Screen hotspot shows device-specific steps and a link to open the Santa page in a browser.
+## What visitors see
 
-## Important platform limitation
+- The existing popup artwork and transparent button hotspots.
+- Android instructions to use the current browser's Add to Home screen / Create shortcut command.
+- iPhone/iPad instructions to use Safari Share → Add to Home Screen.
+- The shortcut is created from the Wix page itself, so its destination is https://www.pearlriverfire.org/santa.
 
-The GitHub-hosted overlay can display the popup over Wix, but it cannot make the Wix domain itself a fully installable PWA. iPhone visitors use Safari's Share → Add to Home Screen. Android visitors use Chrome's Add to Home screen / Install app menu. A true automatic Android install prompt for the Wix domain requires a manifest and service worker served from the Wix origin.
+## Platform limitation
+
+A normal website cannot programmatically create a home-screen shortcut or force the browser's native Add to Home Screen menu to open. The browser/operating system controls that action. This implementation keeps the user on the Wix domain and guides them through the browser's own shortcut feature. Browser menus and wording vary by device.

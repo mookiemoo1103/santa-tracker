@@ -1756,7 +1756,11 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
     const wasTrackingOn=santaGpsLive;
     const trackingOn=hasCoordinates&&current.status!=='stopped'&&age>=-30000&&age<120000;
     santaGpsLive=trackingOn;
-    if(streetCardEl)streetCardEl.style.display=trackingOn?'flex':'none';
+    // Keep the map status banner visible at all times, including when Santa's
+    // transmitter is stopped or the last GPS fix has gone stale. The banner
+    // communicates the unavailable state rather than disappearing.
+    if(statusBarEl)statusBarEl.style.display='';
+    if(streetCardEl)streetCardEl.style.display='flex';
     if(!trackingOn){
       updateMapVisitorDistance(NaN);
       if(statusBarEl){statusBarEl.classList.remove('is-live');statusBarEl.classList.add('is-off');}
@@ -1771,7 +1775,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
       timeEl.textContent='Last update: —';
       dot.className='dot';
       label.textContent='SANTA TRACKING OFF';
-      if(!hasCoordinates)streetEl.textContent='Waiting for live GPS location…';
+      if(!hasCoordinates)streetEl.textContent='Location unavailable';
       return;
     }
     if(statusBarEl){statusBarEl.style.display='';statusBarEl.classList.remove('is-off');statusBarEl.classList.add('is-live');}

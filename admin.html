@@ -41,8 +41,22 @@ button.danger{background:#b52e35!important;color:#fff!important;border-color:#e0
 
 .demo-map{height:min(58vh,620px);min-height:360px;border-radius:12px;border:2px solid #527364;overflow:hidden;background:#dce8df}.demo-map[hidden]{display:none}#demoModeAccordion .grid{align-items:end}.demo-actions{display:flex;gap:10px;align-items:stretch}.demo-actions button{flex:1;min-height:54px;font-size:1.05rem;font-weight:950;letter-spacing:.03em}.demo-actions .demo-start{background:linear-gradient(180deg,#f5d477,#d8a83f)!important;color:#211b0b!important}.demo-actions .demo-start.is-running{background:linear-gradient(180deg,#36d66b,#159447)!important;color:#fff!important;border-color:#83f0a5!important;box-shadow:0 0 0 2px #36d66b55,0 3px 12px #0007}.demo-actions .demo-stop{background:linear-gradient(180deg,#d94141,#a71925)!important;color:#fff!important;border-color:#ff8b8b!important;box-shadow:0 2px 0 #64121a}.demo-actions .demo-stop.is-selected{background:linear-gradient(180deg,#ff5555,#bd101d)!important;box-shadow:0 0 0 3px #ff555577,0 3px 12px #0008}.demo-actions button:disabled{opacity:.52;filter:saturate(.65)}.demo-status{font-weight:850;color:#f5d477!important;min-height:24px}
 @media(max-width:650px){.demo-map{height:48vh;min-height:300px}}
+ 
+/* PUBLIC-PAGE MATCHED RESPONSIVE FRAME — admin only */
+html,body{min-height:100%;background:#061a20}
+body{background-image:url('https://pearlriverfire.github.io/santa-tracker/assets/santa-swamp-background.webp');background-position:center center;background-size:cover;background-repeat:no-repeat;background-attachment:fixed}
+.admin-site-header{display:block;width:100%;max-width:1012px;height:auto;margin:0 auto;object-fit:contain}
+.wrap{width:calc(100% - 48px);max-width:1012px;margin:0 auto;padding:20px}
+.head{max-width:1012px;margin:0 auto;padding:0;background:transparent;border:0;box-shadow:none;line-height:0}
+.head img{display:block;width:100%;height:auto;object-fit:contain}
+@media(max-width:767px),(hover:none),(pointer:coarse){
+  body{background-attachment:scroll}
+  .wrap{width:100%;max-width:none;padding:12px}
+  .head{width:100%;max-width:none}
+  .head img{width:100%;height:auto}
+}
 </style></head><body>
-<div class="head"><h1>🎅 Santa Tracker · Admin Control</h1><p>ST. TAMMANY FIRE PROTECTION DISTRICT NO. 11</p></div>
+<header class="head"><img class="admin-site-header" src="assets/santa-tracker-header.png" alt="Pearl River Santa Tracker Command Center"></header>
 <main class="wrap">
 <section class="panel" id="loginPanel"><h2>Administrator sign in</h2><label for="password">Access password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter password"><button id="loginBtn">Sign in</button><p class="small">Authorized personnel only.</p></section>
 <div id="adminPanel" class="hidden">

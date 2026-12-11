@@ -1017,6 +1017,66 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
  .split-map-layout #mapStatusBar .map-street-card strong{font-size:clamp(.68rem,2.3vw,.84rem)!important}
  .split-map-layout #mapStatusBar #findSantaBtn{grid-column:3!important;grid-row:1!important;padding:6px!important;font-size:clamp(.54rem,1.9vw,.68rem)!important}
 }
+</style><style id="desktop-no-overlap-and-gold-schedule">
+/* Desktop map status: reserve distinct columns so status, street and button never collide. */
+@media(min-width:701px){
+ .split-map-layout #mapStatusBar{
+  left:calc(min(44%,470px) + 24px)!important;right:12px!important;
+  width:auto!important;max-width:none!important;min-width:0!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr) auto!important;
+  column-gap:10px!important;align-items:center!important;
+  box-sizing:border-box!important;padding:8px 10px!important;
+ }
+ .split-map-layout #mapStatusBar .map-status-left{
+  grid-column:1!important;grid-row:1!important;
+  width:100%!important;min-width:0!important;overflow:hidden!important;
+ }
+ .split-map-layout #mapStatusBar .map-status-left .live{
+  width:100%!important;max-width:100%!important;
+  font-size:clamp(.68rem,.82vw,.82rem)!important;
+  gap:6px!important;white-space:nowrap!important;
+ }
+ .split-map-layout #mapStatusBar .map-status-left .live span:last-child{
+  min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+ }
+ .split-map-layout #mapStatusBar #mapVisitorDistance{
+  width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+  font-size:clamp(.62rem,.76vw,.76rem)!important;padding:5px 6px!important;
+ }
+ .split-map-layout #mapStatusBar .map-street-card{
+  grid-column:2!important;grid-row:1!important;
+  min-width:0!important;width:100%!important;overflow:hidden!important;
+  display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+  gap:3px!important;padding:2px 5px!important;
+ }
+ .split-map-layout #mapStatusBar .map-street-card .telemetry-label{
+  font-size:clamp(.56rem,.68vw,.68rem)!important;white-space:nowrap!important;
+ }
+ .split-map-layout #mapStatusBar .map-street-card strong{
+  width:100%!important;min-width:0!important;font-size:clamp(.76rem,.92vw,.9rem)!important;
+  line-height:1.15!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ }
+ .split-map-layout #mapStatusBar #findSantaBtn{
+  grid-column:3!important;grid-row:1!important;justify-self:end!important;
+  white-space:nowrap!important;padding:7px 9px!important;font-size:clamp(.6rem,.72vw,.74rem)!important;
+ }
+ /* The desktop section heading stays on one line; phones keep their existing two-line wrap. */
+ .split-map-layout>.schedule-panel>h2{
+  font-size:clamp(.86rem,1.05vw,1rem)!important;
+  line-height:1.15!important;white-space:nowrap!important;
+  letter-spacing:0!important;max-width:none!important;
+ }
+ .split-map-layout>.schedule-panel>h2 .schedule-tree-icon{font-size:1.05em!important}
+}
+/* Replace the candy-cane trim on the schedule panel only with the matching gold outline. */
+.split-map-layout>.schedule-panel:before{
+ background:linear-gradient(135deg,#f6dc91 0%,#c99a3d 48%,#f8e7ad 100%)!important;
+ padding:2px!important;border-radius:inherit!important;
+}
+@media(max-width:700px){
+ .split-map-layout>.schedule-panel>h2{white-space:normal!important;font-size:clamp(1rem,4.2vw,1.3rem)!important;line-height:1.18!important}
+}
 </style></head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>

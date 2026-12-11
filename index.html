@@ -1329,6 +1329,16 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   height:36px!important;min-height:36px!important;padding:5px 8px!important;font-size:.78rem!important;
  }
 }
+</style><style id="extend-live-banner-toward-schedule">
+/* Extend the live status banner leftward into the map column, leaving a narrow gutter beside the schedule panel. */
+@media(min-width:701px){
+ .split-map-layout #mapStatusBar{
+  left:calc(min(44%,470px) + 8px)!important;
+  right:12px!important;
+  width:auto!important;
+  max-width:none!important;
+ }
+}
 </style></head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>

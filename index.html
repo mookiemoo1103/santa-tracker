@@ -1638,17 +1638,17 @@ header.tracker-image-header img{
   #santaInstallArtwork{display:block;width:100%;height:auto;max-height:70dvh;object-fit:contain;border-radius:16px;box-shadow:0 12px 45px #000b}
   #santaInstallDialog{position:relative}
   #santaInstallArtwork{position:relative;z-index:1}
-  .santa-install-hotspot{position:absolute;z-index:2;display:block;padding:0;margin:0;border:0;border-radius:28px;background:transparent;cursor:pointer}
+  .santa-install-hotspot{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;padding:4px 12px;margin:0;border:0;border-radius:28px;background:transparent;cursor:pointer;font-family:Georgia,serif;font-size:clamp(13px,3.2vw,22px);font-weight:1000;line-height:1.05;text-align:center;text-transform:uppercase;white-space:normal;text-shadow:0 1px 1px rgba(0,0,0,.18)}
   .santa-install-hotspot:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px #176b3c}
-  #santaInstallNow{left:14%;top:13%;width:72%;height:30%}
-  #santaInstallLater{left:18%;top:46%;width:64%;height:24%}
+  #santaInstallNow{left:14%;top:13%;width:72%;height:30%;color:#075b2b}
+  #santaInstallLater{left:18%;top:46%;width:64%;height:24%;color:#b31324}
   #santaInstallHelp{color:#fff;background:#102b25;border-radius:10px;padding:10px 12px;margin-top:10px;font-weight:700;display:none}
 </style>
 <div id="santaInstallBackdrop" aria-hidden="true">
  <section id="santaInstallDialog" role="dialog" aria-modal="true" aria-label="Add Pearl River Santa Tracker to your home screen">
   <img id="santaInstallArtwork" src="https://pearlriverfire.github.io/santa-tracker/assets/popup.png?v=2" alt="Santa Tracker installation popup">
-  <button id="santaInstallNow" class="santa-install-hotspot" type="button" aria-label="ADD TO MY HOME SCREEN. Install Pearl River Santa Tracker on this device."></button>
-  <button id="santaInstallLater" class="santa-install-hotspot" type="button" aria-label="MAYBE LATER. Close this popup and do not show it again."></button>
+  <button id="santaInstallNow" class="santa-install-hotspot" type="button" aria-label="ADD TO MY HOME SCREEN. Install Pearl River Santa Tracker on this device.">ADD TO MY HOME SCREEN</button>
+  <button id="santaInstallLater" class="santa-install-hotspot" type="button" aria-label="MAYBE LATER. Close this popup and do not show it again.">MAYBE LATER</button>
   <div id="santaInstallHelp" role="status"></div>
  </section>
 </div>

@@ -1,9 +1,9 @@
 {
-  "id": "https://www.pearlriverfire.org/santa",
+  "id": "https://www.pearlriverfire.org/",
   "name": "Pearl River Santa Tracker",
   "short_name": "Santa Tracker",
   "description": "Follow Santa's live location, scheduled visits, routes, and community photos from Pearl River Fire.",
-  "start_url": "https://www.pearlriverfire.org/santa",
+  "start_url": "https://www.pearlriverfire.org/",
   "scope": "https://www.pearlriverfire.org/",
   "display": "standalone",
   "display_override": [
@@ -16,15 +16,9 @@
   "icons": [
     {
       "src": "../assets/appicon.png",
-      "sizes": "any",
+      "sizes": "1254x1254",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "../assets/santa-tracker-app-icon.png",
-      "sizes": "any",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }

@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "Pearl River Santa Tracker",
+  "short_name": "Santa Tracker",
+  "description": "Follow Santa's live location, scheduled visits, routes, and community photos from Pearl River Fire.",
+  "start_url": "./index.html?source=homescreen",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#082b20",
+  "theme_color": "#123d2d",
+  "icons": [
+    {
+      "src": "../assets/santa-tracker-app-icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../assets/santa-tracker-app-icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

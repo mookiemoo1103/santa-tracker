@@ -69,6 +69,8 @@ header.tracker-image-header:before,header.tracker-image-header:after{content:non
     .map-status-card{position:absolute;top:14px;left:54px;z-index:800;width:min(370px,calc(50% - 35px));min-width:0;margin:0;padding:10px 12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;background:rgba(10,35,29,.94);backdrop-filter:blur(5px);border:1px solid #a8843d;border-radius:10px;box-shadow:0 3px 14px #0008}
     .map-status-card .live{gap:7px;font-size:1.14rem}
     .map-status-card #status{font-size:.96rem;line-height:1.3;white-space:normal;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box}
+    .map-visitor-distance{margin-top:5px;padding:6px 11px;width:100%;border:1px solid #ffd36a;border-radius:8px;background:linear-gradient(110deg,#a90f2e,#d12b36 55%,#8f1028);color:#fff;font-size:clamp(14px,1.15vw,17px);font-weight:1000;line-height:1.2;text-align:center;text-transform:uppercase;box-shadow:0 2px 9px #0007}
+    .map-visitor-distance[hidden]{display:none}
     .map-street-card{position:absolute;top:14px;right:14px;z-index:820;width:min(300px,calc(50% - 35px));min-width:0;background:rgba(10,35,29,.94);backdrop-filter:blur(5px);border:1px solid #a8843d;border-radius:10px;padding:10px 13px;box-shadow:0 3px 14px #0008;display:flex;flex-direction:column;gap:4px}
     .map-street-card .telemetry-label{font-size:.936rem}.map-street-card strong{font-size:1.296rem;line-height:1.3;color:#fff;overflow-wrap:anywhere}
     .media-submit-below{margin:12px 0 0}
@@ -100,7 +102,8 @@ header.tracker-image-header:before,header.tracker-image-header:after{content:non
     .santa-distance-status{color:#ffe2a0;font-size:clamp(16px,1.35vw,20px);font-weight:800;line-height:1.45;overflow-wrap:anywhere}
     .santa-distance-note{margin:0;color:#e8f0eb;font-size:clamp(13px,1vw,15px);font-weight:600;line-height:1.4}
     .santa-distance-accordion.is-approaching{border:2px solid #e5b64e!important;box-shadow:0 0 0 2px rgba(199,25,59,.5),0 0 22px rgba(229,182,78,.38);animation:santaApproachGlow 1.5s ease-in-out infinite}
-    .santa-approach-visual{display:flex;align-items:center;gap:12px;padding:13px 16px;border:2px solid #f2c65d;border-radius:12px;background:linear-gradient(110deg,#a90f2e,#d12b36 55%,#8f1028);color:#fff;box-shadow:0 3px 12px #0005}
+    .santa-approach-visual{display:flex;align-items:center;justify-content:center;gap:12px;padding:13px 16px;border:2px solid #f2c65d;border-radius:12px;background:linear-gradient(110deg,#a90f2e,#d12b36 55%,#8f1028);color:#fff;box-shadow:0 3px 12px #0005;text-align:center}
+    .santa-approach-copy{justify-items:center;text-align:center;flex:1}
     .santa-approach-visual[hidden]{display:none}
     .santa-approach-icon{font-size:clamp(28px,3vw,40px);line-height:1}
     .santa-approach-copy{display:grid;gap:3px}
@@ -765,7 +768,7 @@ header.tracker-image-header img{
       <span class="legend-item"><i class="legend-camera camera-pin-key" aria-hidden="true"><span>📷</span></i> Click for Photo</span>
     </div>
     <section id="mapStatusBar" class="statusbar map-status-card is-off" aria-live="polite">
-      <div class="map-status-left"><div class="live"><span id="liveDot" class="dot"></span><span id="liveLabel">WAITING FOR SANTA</span></div><div id="status">Awaiting Santa to share his current location.</div></div>
+      <div class="map-status-left"><div class="live"><span id="liveDot" class="dot"></span><span id="liveLabel">WAITING FOR SANTA</span></div><div id="status">Awaiting Santa to share his current location.</div><div id="mapVisitorDistance" class="map-visitor-distance" hidden></div></div>
       <div class="map-street-card" aria-label="Santa's current street" style="display:none"><span class="telemetry-label">CURRENT STREET</span><strong id="santaStreet">Waiting for GPS location…</strong></div>
       <button type="button" id="findSantaBtn" class="find-santa-button" aria-label="Find Santa's current live GPS location">📍 FIND SANTA</button>
     </section>
@@ -1032,6 +1035,21 @@ header.tracker-image-header img{
   const visitorDistancePanel=document.getElementById('santaDistancePanel');
   const visitorApproachVisual=document.getElementById('santaApproachVisual');
   const visitorApproachMessage=document.getElementById('santaApproachMessage');
+  const mapVisitorDistance=document.getElementById('mapVisitorDistance');
+  let visitorNotificationsActive=false;
+  function mapVisitorDistanceLabel(meters){
+    if(meters<160.934)return Math.max(10,Math.round(meters*3.28084/10)*10)+' Feet Away';
+    const quarterMiles=Math.max(1,Math.round((meters/1609.344)*4));
+    return (quarterMiles===1?'¼':quarterMiles===2?'½':quarterMiles===3?'¾':(quarterMiles/4).toFixed(2))+' Mile'+(quarterMiles===1?'':'s')+' Away';
+  }
+  function updateMapVisitorDistance(meters){
+    if(!mapVisitorDistance)return;
+    if(!visitorNotificationsActive||!Number.isFinite(meters)||!visitorLocation||!santaGpsLive||!latestSantaGpsPosition){
+      mapVisitorDistance.hidden=true;mapVisitorDistance.textContent='';return;
+    }
+    mapVisitorDistance.textContent=mapVisitorDistanceLabel(meters);
+    mapVisitorDistance.hidden=false;
+  }
   const visitorAlertAudio=new Audio('https://static.wixstatic.com/mp3/3ee633_6b91f5603cb940c89af536f21c878338.mp3');
   visitorAlertAudio.preload='auto';visitorAlertAudio.volume=1;
   let visitorAudioUnlocked=false;
@@ -1077,8 +1095,9 @@ header.tracker-image-header img{
       distanceMessage+=' Approximate arrival at the current speed: '+etaMinutes+' min.';
     }
     visitorDistanceStatus.textContent=distanceMessage;
+    updateMapVisitorDistance(meters);
     if(meters<=threshold){
-      const alertMessage='Santa is within '+visitorDistanceSelect.options[visitorDistanceSelect.selectedIndex].text+' of your location!';
+      const alertMessage=visitorDistanceText(meters)+' away';
       setVisitorApproaching(true,alertMessage);
       visitorListeningStatus.innerHTML='<span class="santa-nearby-dot" aria-hidden="true"></span> '+alertMessage;
       if(visitorAlertArmed){visitorAlertArmed=false;playVisitorSantaAlert();}
@@ -1091,7 +1110,8 @@ header.tracker-image-header img{
   }
   function stopVisitorLocation(){
     if(visitorLocationWatch!==null&&navigator.geolocation)navigator.geolocation.clearWatch(visitorLocationWatch);
-    visitorLocationWatch=null;visitorLocation=null;visitorAlertArmed=true;
+    visitorLocationWatch=null;visitorLocation=null;visitorAlertArmed=true;visitorNotificationsActive=false;
+    updateMapVisitorDistance(NaN);
     setVisitorApproaching(false);
     visitorStartButton.disabled=false;visitorStartButton.classList.remove('is-active');visitorStartButton.textContent='Activate Notification';
     visitorStopButton.disabled=false;visitorStopButton.classList.add('is-off');visitorStopButton.textContent='Off';
@@ -1116,6 +1136,7 @@ header.tracker-image-header img{
       visitorLocation={lat:position.coords.latitude,lng:position.coords.longitude};
       visitorStopButton.disabled=false;visitorStopButton.classList.remove('is-off');visitorStopButton.textContent='Opt Out';
       visitorStartButton.disabled=false;visitorStartButton.classList.add('is-active');visitorStartButton.textContent='ACTIVATED';
+      visitorNotificationsActive=true;
       visitorListeningStatus.hidden=true;visitorListeningStatus.textContent='';
       refreshVisitorDistance();
     },error=>{

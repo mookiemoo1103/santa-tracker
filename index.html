@@ -1339,6 +1339,39 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   max-width:none!important;
  }
 }
+</style><style id="photo-workspace-single-outer-candy-border">
+/* Keep one candy-cane frame around the complete photo workspace; remove inner frames. */
+.map-photo-workspace-panel{
+  border:7px solid transparent!important;
+  border-radius:18px!important;
+  background:
+    linear-gradient(145deg,#194337,#102b25) padding-box,
+    repeating-linear-gradient(45deg,#d93636 0 10px,#fff 10px 20px) border-box!important;
+  overflow:auto!important;
+}
+.map-photo-workspace-panel .media-submit-panel,
+.map-photo-workspace-panel .photo-submit-accordion,
+.map-photo-workspace-panel .photo-gallery-accordion,
+.map-photo-workspace-panel .photo-submit-content,
+.map-photo-workspace-panel .photo-gallery-content{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+}
+.map-photo-workspace-panel .media-submit-panel::before,
+.map-photo-workspace-panel .media-submit-panel::after,
+.map-photo-workspace-panel .photo-submit-accordion::before,
+.map-photo-workspace-panel .photo-submit-accordion::after,
+.map-photo-workspace-panel .photo-gallery-accordion::before,
+.map-photo-workspace-panel .photo-gallery-accordion::after,
+.map-photo-workspace-panel .photo-submit-content::before,
+.map-photo-workspace-panel .photo-submit-content::after,
+.map-photo-workspace-panel .photo-gallery-content::before,
+.map-photo-workspace-panel .photo-gallery-content::after{
+  content:none!important;
+  display:none!important;
+}
 </style></head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>

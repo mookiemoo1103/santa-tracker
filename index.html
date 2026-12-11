@@ -1800,6 +1800,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   }
   document.addEventListener('click',function(event){
     const target=event.target instanceof Element?event.target:null;
+    if(target&&target.closest('header.tracker-image-header'))return;
     const icon=target&&target.closest('img,svg,i[class*="icon"],[class*="icon"],[aria-hidden="true"],.dot,.santa-nearby-dot');
     if(!icon&&!clickedEmoji(event))return;
     try{
@@ -1808,6 +1809,22 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
       if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
     }catch(error){}
   },true);
+})();
+</script>
+<script id="santa-banner-song">
+(function(){
+  const banner=document.querySelector('header.tracker-image-header');
+  if(!banner)return;
+  const song=new Audio('https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3');
+  song.preload='auto';
+  banner.style.cursor='pointer';
+  banner.addEventListener('click',function(){
+    try{
+      song.currentTime=0;
+      const playback=song.play();
+      if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
+    }catch(error){}
+  });
 })();
 </script>
 </body>

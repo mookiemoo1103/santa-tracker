@@ -1152,6 +1152,29 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   transform:scale(.9)!important;transform-origin:top left!important;
  }
 }
+</style><style id="map-banner-type-and-panel-corner-fix">
+/* Give the live label a little more room for the street details. */
+.split-map-layout #mapStatusBar .map-status-left .live{
+  font-size:clamp(.70rem,.94vw,.88rem)!important;
+  letter-spacing:0!important;
+}
+.split-map-layout #mapStatusBar .map-street-card .telemetry-label{
+  font-size:clamp(.72rem,.9vw,.86rem)!important;
+}
+.split-map-layout #mapStatusBar .map-street-card strong{
+  font-size:clamp(.94rem,1.2vw,1.12rem)!important;
+  line-height:1.18!important;
+}
+@media(max-width:700px){
+ .split-map-layout #mapStatusBar .map-status-left .live{font-size:clamp(.62rem,2.35vw,.78rem)!important}
+ .split-map-layout #mapStatusBar .map-street-card .telemetry-label{font-size:clamp(.64rem,2.2vw,.78rem)!important}
+ .split-map-layout #mapStatusBar .map-street-card strong{font-size:clamp(.84rem,2.9vw,1rem)!important}
+}
+/* Remove the stray decorative corner layer on the schedule panel only. */
+.split-map-layout>.schedule-panel::before,
+.split-map-layout>.schedule-panel::after{
+  content:none!important;display:none!important;
+}
 </style></head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>

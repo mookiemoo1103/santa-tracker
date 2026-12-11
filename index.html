@@ -580,7 +580,31 @@ header.tracker-image-header:before,header.tracker-image-header:after{content:non
     .map-status-card.is-live{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important}
     @media(max-width:640px){.map-status-card.is-live{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}.map-status-card.is-live #findSantaBtn{grid-column:1/-1;justify-self:center;align-self:center;padding:7px 13px;font-size:.72rem}}
 body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeholder,textarea::placeholder{text-transform:capitalize}.public-safety-notice,.below,footer{text-transform:none!important}
-</style>
+
+    /* SANTA_WIDE_DESKTOP_CONTENT_WIDTH
+       Desktop computers only: center the page content and header at one shared width.
+       Touch devices and narrow/tablet layouts are intentionally unaffected. */
+    @media screen and (min-width:1200px) and (hover:hover) and (pointer:fine) {
+      main {
+        width:calc(100% - 48px);
+        max-width:1500px;
+        margin-left:auto;
+        margin-right:auto;
+      }
+      header.tracker-image-header {
+        width:100%;
+        max-width:1500px;
+        margin-left:auto;
+        margin-right:auto;
+      }
+      header.tracker-image-header img {
+        display:block;
+        width:100%;
+        height:auto;
+        object-fit:contain;
+      }
+    }
+  </style>
 </head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>

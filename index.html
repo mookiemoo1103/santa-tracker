@@ -803,7 +803,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
           <button type="button" id="santaAudioToggle">Disable Audible Alert</button>
         </div>
         <div id="santaDistanceListening" class="santa-distance-status" hidden></div>
-        <p class="santa-distance-note">Keep This Tab Open &amp; Sound Enabled.</p>
+        <p id="santaDistanceNote" class="santa-distance-note" hidden>Keep This Tab Open &amp; Sound Enabled.</p>
       </div>
     </details>
   </section>
@@ -1038,6 +1038,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   const visitorDistanceSelect=document.getElementById('santaAlertDistance');
   const visitorAudioButton=document.getElementById('santaAudioToggle');
   const visitorDistancePanel=document.getElementById('santaDistancePanel');
+  const visitorDistanceNote=document.getElementById('santaDistanceNote');
   const visitorApproachVisual=document.getElementById('santaApproachVisual');
   const visitorApproachMessage=document.getElementById('santaApproachMessage');
   const mapVisitorDistance=document.getElementById('mapVisitorDistance');
@@ -1116,6 +1117,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   function stopVisitorLocation(){
     if(visitorLocationWatch!==null&&navigator.geolocation)navigator.geolocation.clearWatch(visitorLocationWatch);
     visitorLocationWatch=null;visitorLocation=null;visitorAlertArmed=true;visitorNotificationsActive=false;
+    if(visitorDistanceNote)visitorDistanceNote.hidden=true;
     updateMapVisitorDistance(NaN);
     setVisitorApproaching(false);
     visitorStartButton.disabled=false;visitorStartButton.classList.remove('is-active');visitorStartButton.textContent='Activate Notification';
@@ -1142,6 +1144,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
       visitorStopButton.disabled=false;visitorStopButton.classList.remove('is-off');visitorStopButton.textContent='Opt Out';
       visitorStartButton.disabled=false;visitorStartButton.classList.add('is-active');visitorStartButton.textContent='ACTIVATED';
       visitorNotificationsActive=true;
+      if(visitorDistanceNote)visitorDistanceNote.hidden=false;
       visitorListeningStatus.hidden=true;visitorListeningStatus.textContent='';
       refreshVisitorDistance();
     },error=>{

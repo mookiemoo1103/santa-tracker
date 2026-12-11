@@ -1782,37 +1782,27 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
 <script id="santa-pwa-register">if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/santa-tracker/service-worker.js',{scope:'/santa-tracker/'}).catch(e=>console.warn('PWA registration:',e)));}</script>
 <script id="site-icon-click-sound">
 (function(){
-  const iconClickSound=new Audio('https://static.wixstatic.com/mp3/3ee633_6b81e4071ab74e1a81db8aa8e56e39da.mp3');
-  iconClickSound.preload='auto';
-  function clickedEmoji(event){
+  const santaClickSound=new Audio('https://static.wixstatic.com/mp3/3ee633_6b81e4071ab74e1a81db8aa8e56e39da.mp3');
+  santaClickSound.preload='auto';
+  function clickedSantaEmoji(event){
     if(typeof document.caretRangeFromPoint!=='function')return false;
     const range=document.caretRangeFromPoint(event.clientX,event.clientY);
     if(!range||!range.startContainer||range.startContainer.nodeType!==Node.TEXT_NODE)return false;
     const text=range.startContainer.textContent||'';
     const offset=range.startOffset;
-    const chars=Array.from(text);
-    let position=0;
-    for(const character of chars){
-      const length=character.length;
-      if(offset>=position&&offset<position+length)return /\p{Extended_Pictographic}/u.test(character);
-      position+=length;
-    }
-    return false;
+    const santa='🎅';
+    const index=text.indexOf(santa);
+    return index>=0&&offset>=index&&offset<index+santa.length;
   }
   document.addEventListener('click',function(event){
     const target=event.target instanceof Element?event.target:null;
-    if(target&&target.closest('header.tracker-image-header'))return;
-    const icon=target&&target.closest('.santa-head-marker,.map-legend .legend-item i,img,svg,i[class*="icon"],[class*="icon"],[aria-hidden="true"],.dot,.santa-nearby-dot');
-    if(!icon&&!clickedEmoji(event))return;
-    const linkedIcon=icon&&icon.closest('a');
-    if(linkedIcon){
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }
-    if(icon&&icon.closest('.santa-head-marker,.map-legend .legend-item i'))event.stopPropagation();
+    const santaIcon=target&&target.closest(
+      '.santa-head-marker,.santa-visit-map-icon,.legend-santa,#santaInstallIcon'
+    );
+    if(!santaIcon&&!clickedSantaEmoji(event))return;
     try{
-      iconClickSound.currentTime=0;
-      const playback=iconClickSound.play();
+      santaClickSound.currentTime=0;
+      const playback=santaClickSound.play();
       if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
     }catch(error){}
   },true);

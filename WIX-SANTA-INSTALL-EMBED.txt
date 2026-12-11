@@ -1,39 +1,93 @@
-<!-- Pearl River Santa Tracker install popup — add this code to Wix Custom Code.
-Set: Add Code to = Body - end; Pages = Specific page: /santa; Load = Once.
-Replace the URL below only if your GitHub Pages username/repository changes. -->
+<!-- Pearl River Santa Tracker home-screen shortcut popup.
+     Wix Custom Code: Body - end; Specific page: /santa; Load once.
+     This version runs directly on the Wix page. It does not open or embed a GitHub webpage.
+     The shortcut must be added while this Wix page is open so its destination is
+     https://www.pearlriverfire.org/santa. -->
 <script>
 (function () {
-  var POPUP_URL = "https://mookiemoo1103.github.io/santa-tracker/install-popup.html";
   var DISMISS_KEY = "pr11SantaInstallPopupDismissed";
   if (localStorage.getItem(DISMISS_KEY) === "1") return;
 
-  function showSantaInstallPopup() {
-    if (document.getElementById("pr11-santa-install-frame")) return;
-    var frame = document.createElement("iframe");
-    frame.id = "pr11-santa-install-frame";
-    frame.src = POPUP_URL;
-    frame.title = "Pearl River Santa Tracker installation";
-    frame.setAttribute("allow", "clipboard-write");
-    frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
-    frame.style.cssText = "position:fixed;inset:0;width:100vw;height:100dvh;border:0;z-index:2147483647;background:transparent;";
-    document.body.appendChild(frame);
+  function showPopup() {
+    if (document.getElementById("pr11-santa-install-overlay")) return;
 
-    window.addEventListener("message", function (event) {
-      if (event.origin !== "https://mookiemoo1103.github.io") return;
-      if (!event.data || event.data.type !== "SANTA_INSTALL_POPUP_CLOSE") return;
+    var overlay = document.createElement("div");
+    overlay.id = "pr11-santa-install-overlay";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Add Pearl River Santa Tracker to your home screen");
+
+    var style = document.createElement("style");
+    style.textContent = `
+      #pr11-santa-install-overlay{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(0,0,0,.78);font-family:Arial,Helvetica,sans-serif;box-sizing:border-box}
+      #pr11-santa-install-overlay *{box-sizing:border-box}
+      #pr11-santa-install-poster{position:relative;height:min(96dvh,calc(100vw * 1.5));width:min(64dvh,96vw);max-width:96vw;aspect-ratio:2/3;flex:none}
+      #pr11-santa-install-poster img{display:block;width:100%;height:100%;object-fit:fill;border:0}
+      #pr11-santa-install-overlay .hotspot{position:absolute;border:0;background:transparent;padding:0;cursor:pointer;z-index:3;border-radius:30px}
+      #pr11-santa-install-overlay .hotspot:focus-visible{outline:4px solid #fff;outline-offset:3px}
+      #pr11-santa-install-overlay #pr11-install{left:12.8%;top:71.4%;width:74.5%;height:8.5%}
+      #pr11-santa-install-overlay #pr11-later{left:17.5%;top:80.7%;width:65%;height:7.2%}
+      #pr11-santa-help{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.84);z-index:5}
+      #pr11-santa-help.show{display:flex}
+      #pr11-santa-help-card{width:min(440px,100%);max-height:90%;overflow:auto;padding:22px 20px;background:linear-gradient(160deg,#123f2c,#06251b);border:4px solid #e8bd51;border-radius:18px;color:#fff;box-shadow:0 12px 45px #000b;text-align:left}
+      #pr11-santa-help-card h2{margin:0 0 12px;text-align:center;color:#ffe28b;font-size:clamp(22px,5vw,30px)}
+      #pr11-santa-help-card p{font-size:16px;line-height:1.5;margin:10px 0}
+      #pr11-santa-help-card ol{padding-left:24px;line-height:1.65}
+      #pr11-santa-help-card .action{display:block;width:100%;border:2px solid #ffe28b;border-radius:12px;padding:13px 16px;margin-top:12px;font-size:17px;font-weight:900;text-align:center;text-decoration:none;cursor:pointer}
+      #pr11-santa-close-help{background:#0a5a37;color:#fff}
+      #pr11-santa-open-page{background:#f5c84f;color:#153322}
+      @media(max-height:650px){#pr11-santa-install-overlay{padding:5px}#pr11-santa-install-poster{height:98dvh;width:auto;max-width:98vw}#pr11-santa-help-card{padding:15px}}
+    `;
+    overlay.innerHTML = `
+      <div id="pr11-santa-install-poster">
+        <img src="https://mookiemoo1103.github.io/santa-tracker/assets/santa-tracker-install-popup.png" alt="Follow Santa — Add the Pearl River Santa Tracker to your home screen">
+        <button id="pr11-install" class="hotspot" type="button" aria-label="Add to Home Screen"></button>
+        <button id="pr11-later" class="hotspot" type="button" aria-label="Maybe Later"></button>
+      </div>
+      <section id="pr11-santa-help" aria-live="polite">
+        <div id="pr11-santa-help-card">
+          <h2>Add Santa Tracker</h2>
+          <div id="pr11-santa-steps"></div>
+          <a id="pr11-santa-open-page" class="action" href="https://www.pearlriverfire.org/santa">OPEN SANTA TRACKER</a>
+          <button id="pr11-santa-close-help" class="action" type="button">CLOSE</button>
+        </div>
+      </section>`;
+    document.head.appendChild(style);
+    document.body.appendChild(overlay);
+
+    function closePopup() {
       localStorage.setItem(DISMISS_KEY, "1");
-      frame.remove();
+      overlay.remove();
+      style.remove();
+    }
+    overlay.querySelector("#pr11-later").addEventListener("click", closePopup);
+    overlay.querySelector("#pr11-santa-close-help").addEventListener("click", function () {
+      overlay.querySelector("#pr11-santa-help").classList.remove("show");
+    });
+    overlay.querySelector("#pr11-install").addEventListener("click", function () {
+      var ua = navigator.userAgent || "";
+      var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      var android = /Android/i.test(ua);
+      var steps = overlay.querySelector("#pr11-santa-steps");
+      if (ios) {
+        steps.innerHTML = "<p><strong>On iPhone or iPad:</strong></p><ol><li>Tap the <strong>Share</strong> button in Safari.</li><li>Scroll down and choose <strong>Add to Home Screen</strong>.</li><li>Keep the name Santa Tracker and tap <strong>Add</strong>.</li></ol><p>Make sure this page is open in Safari when you add it.</p>";
+      } else if (android) {
+        steps.innerHTML = "<p><strong>On Android:</strong></p><ol><li>Open this page in your preferred browser.</li><li>Tap the browser menu (usually <strong>⋮</strong>).</li><li>Choose <strong>Add to Home screen</strong> or <strong>Create shortcut</strong>.</li><li>Confirm <strong>Add</strong>.</li></ol><p>Add the shortcut while this Pearl River Fire website is open. It will point directly to <strong>pearlriverfire.org/santa</strong>.</p>";
+      } else {
+        steps.innerHTML = "<p>Open this page on your phone, then use your browser menu's <strong>Add to Home screen</strong> or <strong>Create shortcut</strong> option.</p>";
+      }
+      overlay.querySelector("#pr11-santa-help").classList.add("show");
     });
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", showSantaInstallPopup, { once: true });
+    document.addEventListener("DOMContentLoaded", showPopup, { once: true });
   } else {
-    showSantaInstallPopup();
+    showPopup();
   }
 })();
 </script>
 
-<!-- To test the popup again after dismissing it, run this in the browser console:
+<!-- To show the popup again for testing, run this in the browser console:
 localStorage.removeItem("pr11SantaInstallPopupDismissed"); location.reload();
 -->

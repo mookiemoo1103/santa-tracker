@@ -103,7 +103,6 @@ header.tracker-image-header:before,header.tracker-image-header:after{content:non
     .santa-distance-note{margin:0;color:#e8f0eb;font-size:clamp(11px,.85vw,12.75px);font-weight:600;line-height:1.4}
     /* Distance is displayed in the map badge and close alert; hide the duplicate status line. */
     #santaDistanceStatus{display:none!important}
-    .santa-distance-accordion.is-approaching{border:2px solid #e5b64e!important;box-shadow:0 0 0 2px rgba(199,25,59,.5),0 0 22px rgba(229,182,78,.38);animation:santaApproachGlow 1.5s ease-in-out infinite}
     .santa-approach-visual{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:13px 16px;border:2px solid #f2c65d;border-radius:12px;background:linear-gradient(110deg,#a90f2e,#d12b36 55%,#8f1028);color:#fff;box-shadow:0 3px 12px #0005;text-align:left}
     .santa-approach-copy{justify-items:start;text-align:left;flex:0 1 auto;min-width:0}
     .santa-approach-visual[hidden]{display:none}
@@ -111,8 +110,6 @@ header.tracker-image-header:before,header.tracker-image-header:after{content:non
     .santa-approach-copy{display:grid;gap:3px}
     .santa-approach-copy strong{font-size:clamp(20px,2vw,27px);font-weight:1000;letter-spacing:.04em}
     .santa-approach-copy span{font-size:clamp(15px,1.25vw,18px);font-weight:750}
-    @keyframes santaApproachGlow{0%,100%{box-shadow:0 0 0 2px rgba(199,25,59,.4),0 0 12px rgba(229,182,78,.22)}50%{box-shadow:0 0 0 3px rgba(199,25,59,.65),0 0 24px rgba(229,182,78,.5)}}
-    @media(prefers-reduced-motion:reduce){.santa-distance-accordion.is-approaching{animation:none}}
     .media-submit-panel{min-width:0;box-sizing:border-box;padding:11px 14px;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:linear-gradient(135deg,rgba(22,83,57,.96),rgba(13,40,34,.98));display:flex;flex-direction:column;justify-content:center;gap:7px}
     .media-submit-panel h2{margin:0;color:#ffe2a0;font-size:clamp(20px,2.1vw,26px);font-weight:900;line-height:1.25}
     .media-submit-panel p{margin:0;color:#e8f0eb;font-size:clamp(16px,1.35vw,20px);font-weight:750;line-height:1.4}
@@ -1069,7 +1066,6 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
     }else{visitorAlertAudio.pause();visitorAlertAudio.currentTime=0;visitorAlertAudio.muted=false;visitorAudioUnlocked=true;}
   }
   function setVisitorApproaching(active,message){
-    visitorDistancePanel.classList.toggle('is-approaching',active);
     visitorApproachVisual.hidden=!active;
     if(active&&message)visitorApproachMessage.textContent=message;
   }

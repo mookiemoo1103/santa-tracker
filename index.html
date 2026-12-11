@@ -1634,25 +1634,33 @@ header.tracker-image-header img{
 <style id="first-visit-install-modal-styles">
   #santaInstallBackdrop{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.76);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
   #santaInstallBackdrop.visible{display:flex}
-  #santaInstallDialog{width:min(520px,94vw);max-height:94dvh;overflow:visible;text-align:center;position:relative;filter:drop-shadow(0 10px 20px rgba(0,0,0,.42))}
-  #santaInstallArtwork{display:block;width:100%;height:auto;max-height:88dvh;object-fit:contain;border:0;border-radius:0;background:transparent;filter:drop-shadow(0 5px 9px rgba(0,0,0,.38))}
-  .santa-install-hotspot{position:absolute;z-index:2;display:block;padding:0;margin:0;border:0;border-radius:28px;background:transparent;cursor:pointer;color:transparent;font-size:0;line-height:0}
-  .santa-install-hotspot:focus-visible{outline:3px solid #fff;outline-offset:4px}
-  #santaInstallNow{left:14%;top:14%;width:72%;height:30%}
-  #santaInstallLater{left:18%;top:46%;width:64%;height:24%}
-  #santaInstallHelp{color:#fff;background:#102b25;border-radius:10px;padding:10px 12px;margin-top:10px;font-weight:700;display:none}
+  #santaInstallDialog{box-sizing:border-box;width:min(420px,92vw);max-height:94dvh;overflow:auto;padding:24px 24px 28px;text-align:center;position:relative;background:#164638;border:2px solid #f2c65d;border-radius:22px;box-shadow:0 12px 38px rgba(0,0,0,.48);color:#fff}
+  #santaInstallIcon{display:block;width:92px;height:92px;object-fit:contain;margin:0 auto 12px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+  #santaInstallTitle{margin:0 0 12px;color:#fff;font-size:clamp(25px,5vw,31px);font-weight:950;line-height:1.15;text-shadow:0 2px 3px rgba(0,0,0,.38)}
+  #santaInstallMessage{margin:0 auto 18px;max-width:360px;color:#fff;font-size:clamp(15px,3.5vw,17px);font-weight:550;line-height:1.5;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+  #santaInstallActions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+  .santa-install-action{min-width:118px;padding:11px 17px;border:2px solid #f2c65d;border-radius:10px;color:#fff;font:900 15px/1.15 system-ui,sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.35);cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+  #santaInstallNow{background:#176b3c}
+  #santaInstallLater{background:#b51f2b}
+  .santa-install-action:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  #santaInstallHelp{display:none;margin:15px 0 0;padding:10px 12px;border-radius:9px;background:#0c3027;color:#fff;font-weight:700;font-size:14px;line-height:1.45}
+  @media(max-width:420px){#santaInstallDialog{padding:20px 17px 22px}#santaInstallIcon{width:82px;height:82px}#santaInstallActions{gap:8px}.santa-install-action{min-width:112px;padding:11px 13px}}
 </style>
 <div id="santaInstallBackdrop" aria-hidden="true">
- <section id="santaInstallDialog" role="dialog" aria-modal="true" aria-label="Add Pearl River Santa Tracker to your home screen">
-  <img id="santaInstallArtwork" src="https://pearlriverfire.github.io/santa-tracker/assets/popup.png?v=3" alt="Santa Tracker installation popup">
-  <button id="santaInstallNow" class="santa-install-hotspot" type="button" aria-label="ADD TO MY HOME SCREEN. Install Pearl River Santa Tracker on this device."></button>
-  <button id="santaInstallLater" class="santa-install-hotspot" type="button" aria-label="MAYBE LATER. Close this popup and do not show it again."></button>
+ <section id="santaInstallDialog" role="dialog" aria-modal="true" aria-labelledby="santaInstallTitle" aria-describedby="santaInstallMessage">
+  <img id="santaInstallIcon" src="https://pearlriverfire.github.io/santa-tracker/assets/appicon.png" alt="Pearl River Santa Tracker app icon">
+  <h2 id="santaInstallTitle">FOLLOW SANTA!</h2>
+  <p id="santaInstallMessage">Add the Pearl River Santa Tracker app to your home screen for quick access to Santa's routes, scheduled visits, live location and community photos.</p>
+  <div id="santaInstallActions">
+   <button id="santaInstallNow" class="santa-install-action" type="button">Install App</button>
+   <button id="santaInstallLater" class="santa-install-action" type="button">Not Now</button>
+  </div>
   <div id="santaInstallHelp" role="status"></div>
  </section>
 </div>
 <script id="santa-first-visit-install">
 (function(){
- const key='pearlRiverSantaInstallChoice_v1';
+ const key='pearlRiverSantaInstallChoice_v2';
  const backdrop=document.getElementById('santaInstallBackdrop');
  const installBtn=document.getElementById('santaInstallNow');
  const laterBtn=document.getElementById('santaInstallLater');
@@ -1660,29 +1668,40 @@ header.tracker-image-header img{
  if(!backdrop||!installBtn||!laterBtn)return;
  let deferredPrompt=null;
  const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
- function close(choice){try{localStorage.setItem(key,choice);}catch(e){}backdrop.classList.remove('visible');backdrop.setAttribute('aria-hidden','true');document.body.style.overflow='';}
- function show(){backdrop.classList.add('visible');backdrop.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
+ function rememberAndClose(choice){
+   try{localStorage.setItem(key,choice);}catch(e){}
+   backdrop.classList.remove('visible');
+   backdrop.setAttribute('aria-hidden','true');
+   document.body.style.overflow='';
+ }
+ function show(){
+   backdrop.classList.add('visible');
+   backdrop.setAttribute('aria-hidden','false');
+   document.body.style.overflow='hidden';
+ }
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;});
- window.addEventListener('appinstalled',()=>{deferredPrompt=null;close('installed');});
- laterBtn.addEventListener('click',()=>close('later'));
+ window.addEventListener('appinstalled',()=>{deferredPrompt=null;rememberAndClose('installed');});
+ laterBtn.addEventListener('click',()=>rememberAndClose('not-now'));
  installBtn.addEventListener('click',async()=>{
    if(deferredPrompt){
      deferredPrompt.prompt();
      const result=await deferredPrompt.userChoice;
      deferredPrompt=null;
-     if(result&&result.outcome==='accepted')close('installed');
+     if(result&&result.outcome==='accepted')rememberAndClose('installed');
      return;
    }
    const ua=navigator.userAgent||'';
    const isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
    if(isIOS){
-     help.textContent='To install: tap Share in Safari, then choose “Add to Home Screen.”';
+     help.textContent='To add the app on iPhone or iPad: open this page in Safari, tap Share, then choose “Add to Home Screen.”';
    }else{
-     help.textContent='To install, use your browser’s Install App option in the address bar or browser menu. If it is unavailable, open this page in Chrome or Edge.';
+     help.textContent='To install, use the Install App icon in your browser address bar or choose “Install app” from the browser menu. Chrome or Edge supports desktop and mobile installation.';
    }
    help.style.display='block';
  });
- try{if(!isStandalone&&!localStorage.getItem(key))window.addEventListener('load',()=>setTimeout(show,700),{once:true});}catch(e){}
+ try{
+   if(!isStandalone&&!localStorage.getItem(key))window.addEventListener('load',()=>setTimeout(show,700),{once:true});
+ }catch(e){}
 })();
 </script>
 <script id="santa-pwa-register">if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/santa-tracker/service-worker.js',{scope:'/santa-tracker/'}).catch(e=>console.warn('PWA registration:',e)));}</script>

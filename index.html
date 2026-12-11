@@ -2175,15 +2175,16 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   plannedChoicesEl.addEventListener('click',()=>{});
   function updateRouteArrowVisibility(){
      const zoom=map.getZoom();
+     // Keep the 30px START/END image markers visible at every map zoom.
+     // Only directional arrows retain the original zoom-16 visibility threshold.
+     if(!map.hasLayer(routeEndpointLayer))routeEndpointLayer.addTo(map);
      if(zoom>=routeArrowMinZoom){
        if(!map.hasLayer(routeArrowLayer))routeArrowLayer.addTo(map);
-       if(!map.hasLayer(routeEndpointLayer))routeEndpointLayer.addTo(map);
        routeArrowLayer.clearLayers();
        const occupied=[];
        plannedRouteArrowPaths.forEach(points=>addNonOverlappingRouteArrows(points,occupied));
      }else{
        if(map.hasLayer(routeArrowLayer))map.removeLayer(routeArrowLayer);
-       if(map.hasLayer(routeEndpointLayer))map.removeLayer(routeEndpointLayer);
      }
      const smoothFactor=zoom>=18?0.45:zoom>=17?0.75:zoom>=16?1.05:1.5;
      plannedRouteLines.forEach(line=>{line.options.smoothFactor=smoothFactor;line.redraw();});

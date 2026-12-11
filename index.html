@@ -76,6 +76,12 @@ header.tracker-image-header:before,header.tracker-image-header:after{content:non
     .santa-distance-accordion details{width:100%}
     .santa-distance-toggle{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;cursor:pointer;user-select:none}
     .santa-distance-toggle::-webkit-details-marker{display:none}
+    .santa-distance-heading{display:inline-flex;align-items:center;gap:9px}
+    .santa-distance-heading img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 1px 2px #0008)}
+    .santa-approach-check{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:#168a43;color:#fff;font-size:29px;font-weight:1000;line-height:1;border:2px solid #baf2c8;box-shadow:0 0 10px #168a43aa}
+    .santa-nearby-dot{display:inline-block;width:12px;height:12px;flex:0 0 12px;border-radius:50%;background:#27c85a;box-shadow:0 0 0 2px #d6ffe0,0 0 8px #27c85a;animation:santaNearbyBlink 2.2s ease-in-out infinite}
+    @keyframes santaNearbyBlink{0%,100%{opacity:1;box-shadow:0 0 0 2px #d6ffe0,0 0 8px #27c85a}50%{opacity:.35;box-shadow:0 0 0 2px #d6ffe0,0 0 3px #27c85a}}
+    @media(prefers-reduced-motion:reduce){.santa-nearby-dot{animation:none}}
     .santa-distance-toggle span:first-child{color:#ffe2a0;font-size:clamp(20px,2.1vw,26px);font-weight:900;line-height:1.25}
     .santa-distance-chevron{color:#ffe2a0;font-size:1.15rem;transition:transform .2s ease}
     .santa-distance-accordion details[open] .santa-distance-chevron{transform:rotate(180deg)}
@@ -762,15 +768,15 @@ header.tracker-image-header img{
   </div>
   <section class="media-submit-panel santa-distance-accordion" id="santaDistancePanel" aria-label="Get notified when Santa is close">
     <details id="santaDistanceDetails">
-      <summary class="santa-distance-toggle"><span>🎅 Get Notified When Santa Is Close!</span><span class="santa-distance-chevron" aria-hidden="true">▼</span></summary>
+      <summary class="santa-distance-toggle"><span class="santa-distance-heading"><img src="./live-santa-supplied.webp?v=4" alt="" aria-hidden="true"> Get Notified When Santa Is Close!</span><span class="santa-distance-chevron" aria-hidden="true">▼</span></summary>
       <div class="santa-distance-content">
         <div id="santaApproachVisual" class="santa-approach-visual" role="status" aria-live="assertive" hidden>
-          <span class="santa-approach-icon" aria-hidden="true">🎅</span>
+          <span class="santa-approach-icon santa-approach-check" aria-hidden="true">✓</span>
           <span class="santa-approach-copy"><strong>SANTA IS CLOSE!</strong><span id="santaApproachMessage">Santa has entered your selected alert distance.</span></span>
         </div>
         <div class="santa-distance-actions">
-          <button type="button" id="santaDistanceStart">Check My Distance / Arrival</button>
-          <button type="button" class="secondary" id="santaDistanceStop" disabled>Stop Using My Location</button>
+          <button type="button" id="santaDistanceStart">Active Notification</button>
+          <button type="button" class="secondary" id="santaDistanceStop" disabled>Opt Out</button>
         </div>
         <div id="santaDistanceStatus" class="santa-distance-status" role="status" aria-live="polite">Santa is not sharing a recent GPS location. Check the schedule.</div>
         <label for="santaAlertDistance">Alert Distance</label>
@@ -1070,7 +1076,7 @@ header.tracker-image-header img{
     if(meters<=threshold){
       const alertMessage='Santa is within '+visitorDistanceSelect.options[visitorDistanceSelect.selectedIndex].text+' of your location!';
       setVisitorApproaching(true,alertMessage);
-      visitorListeningStatus.textContent='🎅 '+alertMessage;
+      visitorListeningStatus.innerHTML='<span class="santa-nearby-dot" aria-hidden="true"></span> '+alertMessage;
       if(visitorAlertArmed){visitorAlertArmed=false;playVisitorSantaAlert();}
     }else{
       visitorAlertArmed=true;

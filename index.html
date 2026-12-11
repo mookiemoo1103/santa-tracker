@@ -32,9 +32,9 @@
       });
     })();
   </script>
-  <!-- Browser tab favicon: Live Santa tracking icon -->
-  <link rel="icon" type="image/webp" sizes="any" href="https://pearlriverfire.github.io/santa-tracker/live-santa-supplied.webp?v=3">
-  <link rel="shortcut icon" type="image/webp" href="https://pearlriverfire.github.io/santa-tracker/live-santa-supplied.webp?v=3">
+  <!-- Browser tab favicon: Live Santa icon framed in the department green circle -->
+  <link rel="icon" type="image/svg+xml" href="https://pearlriverfire.github.io/santa-tracker/favicon.svg?v=1">
+  <link rel="alternate icon" type="image/webp" href="https://pearlriverfire.github.io/santa-tracker/live-santa-supplied.webp?v=4">
   <meta name="theme-color" content="#102b25">
   <title>Santa Tracker | Pearl River Fire District 11</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
@@ -696,6 +696,16 @@ header.tracker-image-header img{
       .map-status-card #liveLabel{
         font-size:clamp(.78rem,1vw,.95rem)!important;
         letter-spacing:-.025em;
+        white-space:nowrap;
+      }
+    }
+
+    /* Desktop live-status label: slightly larger, while keeping clear of street details. */
+    @media(min-width:641px){
+      .map-status-card.is-live .map-status-left .live,
+      .map-status-card.is-live .map-status-left #liveLabel{
+        font-size:clamp(.90rem,1.08vw,1.02rem)!important;
+        letter-spacing:-.03em;
         white-space:nowrap;
       }
     }

@@ -1049,7 +1049,8 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   }
   function updateMapVisitorDistance(meters){
     if(!mapVisitorDistance)return;
-    if(!visitorNotificationsActive||!Number.isFinite(meters)||!visitorLocation||!santaGpsLive||!latestSantaGpsPosition){
+    const selectedRange=Number(visitorDistanceSelect&&visitorDistanceSelect.value)*1609.344;
+    if(!visitorNotificationsActive||!Number.isFinite(meters)||!visitorLocation||!santaGpsLive||!latestSantaGpsPosition||!Number.isFinite(selectedRange)||meters>selectedRange){
       mapVisitorDistance.hidden=true;mapVisitorDistance.textContent='';return;
     }
     mapVisitorDistance.textContent=mapVisitorDistanceLabel(meters);

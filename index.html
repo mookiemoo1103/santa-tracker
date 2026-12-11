@@ -3,6 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+    /* SANTA_DESKTOP_LAYOUT_ALL_TOUCH_DEVICES
+       Keep the desktop composition on narrow touch screens, scaled to fit.
+       A 1024px layout viewport bypasses the existing phone-only stacked CSS;
+       initial-scale fits that desktop canvas to the physical screen width. */
+    (function () {
+      var viewport = document.querySelector('meta[name="viewport"]');
+      if (!viewport || !window.screen) return;
+      function applyDesktopTouchViewport() {
+        var screenWidth = Number(window.screen.width) || 0;
+        var touchDevice = ('ontouchstart' in window) ||
+          (navigator.maxTouchPoints && navigator.maxTouchPoints > 0);
+        if (!touchDevice || screenWidth >= 1024) {
+          viewport.setAttribute('content', 'width=device-width, initial-scale=1');
+          return;
+        }
+        var scale = Math.max(0.25, Math.min(1, screenWidth / 1024));
+        viewport.setAttribute(
+          'content',
+          'width=1024, initial-scale=' + scale.toFixed(3) +
+          ', minimum-scale=0.25, maximum-scale=5, user-scalable=yes'
+        );
+      }
+      applyDesktopTouchViewport();
+      window.addEventListener('orientationchange', function () {
+        window.setTimeout(applyDesktopTouchViewport, 150);
+      });
+    })();
+  </script>
   <meta name="theme-color" content="#102b25">
   <title>Santa Tracker | Pearl River Fire District 11</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">

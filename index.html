@@ -814,6 +814,7 @@ body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeh
     map.setView([Number(target.lat),Number(target.lng)],santaFollowZoom,{animate:true});
   });
   let santaGpsLive = false;
+  let latestSantaSpeedMps=null;
   // Visitor-side distance alerts use the browser's location permission only
   // after the visitor explicitly starts them. Location is stopped on request.
   let visitorLocationWatch=null,visitorLocation=null,visitorAlertArmed=true,visitorAudioEnabled=true;
@@ -853,7 +854,12 @@ body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeh
     }
     const meters=distanceMeters(visitorLocation.lat,visitorLocation.lng,latestSantaGpsPosition.lat,latestSantaGpsPosition.lng);
     const threshold=Number(visitorDistanceSelect.value)*1609.344;
-    visitorDistanceStatus.textContent='Santa is approximately '+visitorDistanceText(meters)+' away.';
+    let distanceMessage='Santa is approximately '+visitorDistanceText(meters)+' away.';
+    if(Number.isFinite(latestSantaSpeedMps)&&latestSantaSpeedMps>1){
+      const etaMinutes=Math.max(1,Math.round((meters/latestSantaSpeedMps)/60));
+      distanceMessage+=' Approximate arrival at the current speed: '+etaMinutes+' min.';
+    }
+    visitorDistanceStatus.textContent=distanceMessage;
     if(meters<=threshold&&visitorAlertArmed){
       visitorAlertArmed=false;
       visitorListeningStatus.textContent='🎅 Santa is within '+visitorDistanceSelect.options[visitorDistanceSelect.selectedIndex].text+' of your location!';
@@ -876,7 +882,11 @@ body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeh
     visitorStartButton.disabled=true;
     visitorDistanceStatus.textContent='Waiting for permission to use your location…';
     visitorListeningStatus.textContent='Requesting your location. Your location stays in this browser and is not sent to the department.';
-    if(visitorAudioContext&&visitorAudioContext.state==='suspended')visitorAudioContext.resume().catch(()=>{});
+    try{
+      const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+      if(AudioContextClass&&!visitorAudioContext)visitorAudioContext=new AudioContextClass();
+      if(visitorAudioContext&&visitorAudioContext.state==='suspended')visitorAudioContext.resume().catch(()=>{});
+    }catch(error){console.warn('Santa alert audio could not be initialized:',error);}
     visitorLocationWatch=navigator.geolocation.watchPosition(position=>{
       visitorLocation={lat:position.coords.latitude,lng:position.coords.longitude};
       visitorStopButton.disabled=false;
@@ -1032,6 +1042,7 @@ body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeh
       if(statusBarEl){statusBarEl.classList.remove('is-live');statusBarEl.classList.add('is-off');}
       santaInitialZoomSet=false;
       latestSantaGpsPosition=null;
+      latestSantaSpeedMps=null;
       refreshVisitorDistance();
       pendingSnapPosition=null;
       setMapEffects(false);
@@ -1051,6 +1062,8 @@ body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeh
     statusEl.textContent='Santa’s location is updating live.';
     setMapEffects(true);
     latestSantaGpsPosition={lat,lng};
+    const reportedSpeed=Number(current.speedMps);
+    latestSantaSpeedMps=Number.isFinite(reportedSpeed)&&reportedSpeed>1&&reportedSpeed<45?reportedSpeed:null;
     refreshVisitorDistance();
     addLiveGpsBreadcrumb(lat,lng);
     setSantaDirection(lat,lng);

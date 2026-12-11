@@ -67,6 +67,34 @@ body{background-image:url('https://pearlriverfire.github.io/santa-tracker/assets
   border-radius:inherit;
 }
 </style>
+
+<style id="banner-width-candy-border-admin">
+
+/* Align the admin banner with the content area inside .wrap and add matching holiday trim. */
+.head{
+  width:calc(100% - 88px);
+  max-width:972px;
+  margin:0 auto 16px;
+  padding:7px;
+  box-sizing:border-box;
+  border:0;
+  border-radius:14px;
+  overflow:hidden;
+  background:repeating-linear-gradient(45deg,#c92832 0 8px,#fff 8px 16px,#16834b 16px 24px,#fff 24px 32px);
+  line-height:0;
+}
+.head img{
+  display:block;
+  width:100%;
+  height:auto;
+  border-radius:8px;
+  object-fit:contain;
+}
+@media(max-width:767px),(hover:none),(pointer:coarse){
+  .head{width:calc(100% - 24px);max-width:none;margin-bottom:10px;padding:5px;border-radius:12px}
+  .head img{border-radius:7px}
+}
+</style>
 </head><body>
 <header class="head"><img class="admin-site-header" src="https://pearlriverfire.github.io/santa-tracker/assets/1b.png" alt="Pearl River Santa Tracker Command Center"></header>
 <main class="wrap">

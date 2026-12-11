@@ -65,8 +65,8 @@ button.danger{background:#b52e35!important;color:#fff!important;border-color:#e0
 /* PUBLIC-PAGE MATCHED RESPONSIVE FRAME — admin only */
 html,body{min-height:100%;background:#061a20!important}
 body{position:relative!important;isolation:isolate;background:transparent!important;background-image:none!important}
-body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,.78)),url('https://pearlriverfire.github.io/santa-tracker/assets/back.png') center center / cover no-repeat}
-body>header,body>main{position:relative;z-index:1}
+#admin-bg-overlay{position:fixed!important;inset:0!important;z-index:0!important;display:block!important;pointer-events:none!important;background-image:linear-gradient(rgba(0,0,0,.85),rgba(0,0,0,.85)),url('https://pearlriverfire.github.io/santa-tracker/assets/back.png')!important;background-position:center center!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
+body>*:not(#admin-bg-overlay){position:relative;z-index:1}
 .admin-site-header{display:block;width:100%;max-width:1012px;height:auto;margin:0 auto;object-fit:contain}
 .wrap{width:calc(100% - 48px);max-width:1012px;margin:0 auto;padding:20px}
 .head{max-width:1012px;margin:0 auto;padding:0;background:transparent;border:0;box-shadow:none;line-height:0}
@@ -129,7 +129,7 @@ body>header,body>main{position:relative;z-index:1}
 main.wrap{padding-top:4px!important}
 header.head{margin-bottom:8px!important}
 </style>
-</head><body>
+</head><body>\n<div id="admin-bg-overlay" aria-hidden="true"></div>
 <header class="head"><img class="admin-site-header" src="https://pearlriverfire.github.io/santa-tracker/assets/1b.png" alt="Pearl River Santa Tracker Command Center"></header>
 <main class="wrap">
 <section class="panel" id="loginPanel"><h2>Administrator sign in</h2><label for="password">Access password</label><input id="password" type="password" autocomplete="current-password" placeholder="Enter password"><button id="loginBtn">Sign in</button><p class="small">Authorized personnel only.</p></section>

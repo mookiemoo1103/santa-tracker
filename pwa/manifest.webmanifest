@@ -1,10 +1,10 @@
 {
-  "id": "./",
+  "id": "../",
   "name": "Pearl River Santa Tracker",
   "short_name": "Santa Tracker",
   "description": "Follow Santa's live location, scheduled visits, routes, and community photos from Pearl River Fire.",
-  "start_url": "./index.html?source=homescreen",
-  "scope": "./",
+  "start_url": "../index.html?source=homescreen",
+  "scope": "../",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",

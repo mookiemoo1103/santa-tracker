@@ -682,6 +682,12 @@ header.tracker-image-header img{
   header.tracker-image-header{width:calc(100% - 20px);max-width:none;margin-bottom:10px;padding:5px;border-radius:12px}
   header.tracker-image-header img{border-radius:7px}
 }
+
+    /* Give the live-status banner enough horizontal room for its full message. */
+    @media(min-width:761px){
+      .map-status-card{width:min(470px,calc(62% - 35px));}
+      .map-status-card .live,#liveLabel{white-space:nowrap;}
+    }
 </style>
 </head>
 <body>

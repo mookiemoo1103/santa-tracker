@@ -1779,5 +1779,36 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
 })();
 </script>
 <script id="santa-pwa-register">if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/santa-tracker/service-worker.js',{scope:'/santa-tracker/'}).catch(e=>console.warn('PWA registration:',e)));}</script>
+<script id="site-icon-click-sound">
+(function(){
+  const iconClickSound=new Audio('https://static.wixstatic.com/mp3/3ee633_6b81e4071ab74e1a81db8aa8e56e39da.mp3');
+  iconClickSound.preload='auto';
+  function clickedEmoji(event){
+    if(typeof document.caretRangeFromPoint!=='function')return false;
+    const range=document.caretRangeFromPoint(event.clientX,event.clientY);
+    if(!range||!range.startContainer||range.startContainer.nodeType!==Node.TEXT_NODE)return false;
+    const text=range.startContainer.textContent||'';
+    const offset=range.startOffset;
+    const chars=Array.from(text);
+    let position=0;
+    for(const character of chars){
+      const length=character.length;
+      if(offset>=position&&offset<position+length)return /\p{Extended_Pictographic}/u.test(character);
+      position+=length;
+    }
+    return false;
+  }
+  document.addEventListener('click',function(event){
+    const target=event.target instanceof Element?event.target:null;
+    const icon=target&&target.closest('img,svg,i[class*="icon"],[class*="icon"],[aria-hidden="true"],.dot,.santa-nearby-dot');
+    if(!icon&&!clickedEmoji(event))return;
+    try{
+      iconClickSound.currentTime=0;
+      const playback=iconClickSound.play();
+      if(playback&&typeof playback.catch==='function')playback.catch(()=>{});
+    }catch(error){}
+  },true);
+})();
+</script>
 </body>
 </html>

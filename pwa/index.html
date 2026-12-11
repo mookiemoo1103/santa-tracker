@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123d2d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Santa Tracker">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/santa-tracker-app-icon.png">
+<title>Pearl River Santa Tracker</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#082b20;font-family:Arial,Helvetica,sans-serif}
+#site{position:fixed;inset:0;width:100%;height:100%;border:0;background:#082b20}
+#fallback{position:fixed;z-index:5;left:50%;top:env(safe-area-inset-top,8px);transform:translateX(-50%);padding:9px 15px;border-radius:24px;background:#f4c84f;color:#153322;font-size:13px;font-weight:900;text-decoration:none;box-shadow:0 2px 12px #0006;white-space:nowrap}
+#loading{position:fixed;inset:0;display:grid;place-items:center;color:#fff;text-align:center;padding:30px;pointer-events:none;z-index:1}
+#loading img{width:104px;height:104px;object-fit:contain;border-radius:20px}
+#loading p{font-weight:700}
+</style>
+</head>
+<body>
+<div id="loading"><div><img src="../assets/santa-tracker-app-icon.png" alt=""><p>Loading Pearl River Santa Tracker…</p></div></div>
+<iframe id="site" title="Pearl River Santa Tracker" src="https://www.pearlriverfire.org/santa" allow="camera; geolocation; fullscreen" allowfullscreen></iframe>
+<a id="fallback" href="https://www.pearlriverfire.org/santa" target="_blank" rel="noopener">OPEN SANTA TRACKER WEBSITE</a>
+<script>
+(function(){
+  const frame=document.getElementById('site');
+  const loading=document.getElementById('loading');
+  frame.addEventListener('load',()=>{loading.style.display='none';});
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}));
+  }
+})();
+</script>
+</body>
+</html>

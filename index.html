@@ -633,6 +633,14 @@ body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeh
       html { background-attachment:scroll !important; }
     }
   </style>
+
+<style id="santa-swamp-background-fix">
+html{min-height:100%;background:#071b16!important}
+html,body{background-color:transparent!important}
+body{position:relative;isolation:isolate;min-height:100vh;background:transparent!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:url("https://pearlriverfire.github.io/santa-tracker/assets/back.png");background-position:center center;background-repeat:no-repeat;background-size:cover}
+@media(max-width:767px),(hover:none),(pointer:coarse){body::before{position:fixed;background-attachment:scroll}}
+</style>
 </head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>

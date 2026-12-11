@@ -608,6 +608,22 @@ body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeh
         height:clamp(420px,66svh,740px);
       }
     }
+  
+    /* SANTA_SWAMP_SITE_BACKGROUND — full-bleed backdrop on desktop and mobile */
+    html { min-height:100%; background:#061a20 !important; }
+    body {
+      min-height:100vh;
+      min-height:100svh;
+      background-color:#061a20 !important;
+      background-image:url('./assets/santa-swamp-background.webp') !important;
+      background-position:center center !important;
+      background-size:cover !important;
+      background-repeat:no-repeat !important;
+      background-attachment:fixed !important;
+    }
+    @media (max-width: 900px), (hover:none), (pointer:coarse) {
+      body { background-attachment:scroll !important; }
+    }
   </style>
 </head>
 <body>

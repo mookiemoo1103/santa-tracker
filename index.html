@@ -1118,6 +1118,40 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
  background:linear-gradient(135deg,#173b31,#102b25)!important;
 }
 .split-map-layout>.schedule-panel:before{display:none!important;content:none!important}
+</style><style id="map-area-10-percent-compact">
+/* Compact the split map footprint and its map-only overlays by approximately 10%. */
+@media(min-width:701px){
+ .split-map-layout{
+  height:clamp(504px,64.8vh,738px)!important;
+  min-height:504px!important;
+ }
+ .split-map-layout #mapStatusBar{
+  transform:scale(.9)!important;transform-origin:top right!important;
+ }
+ .split-map-layout .map-legend{
+  transform:scale(.9)!important;transform-origin:bottom right!important;
+ }
+ .split-map-layout .santa-radar-marker{transform:scale(.9)!important}
+ .split-map-layout #map .leaflet-top.leaflet-left{
+  transform:scale(.9)!important;transform-origin:top left!important;
+ }
+}
+@media(max-width:700px){
+ .split-map-layout #map{
+  height:clamp(351px,55.8svh,504px)!important;
+  min-height:351px!important;
+ }
+ .split-map-layout #mapStatusBar{
+  transform:scale(.9)!important;transform-origin:bottom right!important;
+ }
+ .split-map-layout .map-legend{
+  transform:scale(.9)!important;transform-origin:bottom center!important;
+ }
+ .split-map-layout .santa-radar-marker{transform:scale(.9)!important}
+ .split-map-layout #map .leaflet-top.leaflet-left{
+  transform:scale(.9)!important;transform-origin:top left!important;
+ }
+}
 </style></head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>

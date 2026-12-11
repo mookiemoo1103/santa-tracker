@@ -1085,6 +1085,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   function refreshVisitorDistance(){
     if(!visitorLocation)return;
     if(!santaGpsLive||!latestSantaGpsPosition){
+      updateMapVisitorDistance(NaN);
       setVisitorApproaching(false);
       visitorDistanceStatus.textContent='Santa is not sharing a recent GPS location. Check the schedule.';
       return;
@@ -1293,6 +1294,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
     santaGpsLive=trackingOn;
     if(streetCardEl)streetCardEl.style.display=trackingOn?'flex':'none';
     if(!trackingOn){
+      updateMapVisitorDistance(NaN);
       if(statusBarEl){statusBarEl.classList.remove('is-live');statusBarEl.classList.add('is-off');}
       santaInitialZoomSet=false;
       latestSantaGpsPosition=null;

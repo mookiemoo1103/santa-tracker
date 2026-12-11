@@ -609,21 +609,25 @@ body{text-transform:capitalize}input,textarea{ text-transform:none}input::placeh
       }
     }
   
-    /* SANTA_SWAMP_SITE_BACKGROUND — apply image to the root canvas (not just body).
-       This also works when the page is hosted inside an embedded browser frame. */
+    /* /* SANTA_SWAMP_SITE_BACKGROUND — fixed viewport layer behind public tracker */
     html {
       min-height:100%;
-      background-color:#061a20 !important;
-      background-image:url('https://pearlriverfire.github.io/santa-tracker/assets/santa-swamp-background.webp') !important;
-      background-position:center center !important;
-      background-size:cover !important;
-      background-repeat:no-repeat !important;
-      background-attachment:fixed !important;
+      background:#061a20 url('https://pearlriverfire.github.io/santa-tracker/assets/santa-swamp-background.webp') center center / cover no-repeat fixed !important;
     }
     body {
       min-height:100vh;
       min-height:100svh;
+      position:relative;
+      isolation:isolate;
       background:transparent !important;
+    }
+    body::before {
+      content:"";
+      position:fixed;
+      inset:0;
+      z-index:-1;
+      pointer-events:none;
+      background:#061a20 url('https://pearlriverfire.github.io/santa-tracker/assets/santa-swamp-background.webp') center center / cover no-repeat;
     }
     @media (max-width:900px), (hover:none), (pointer:coarse) {
       html { background-attachment:scroll !important; }

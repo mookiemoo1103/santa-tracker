@@ -6,6 +6,22 @@
 <script>
 (function () {
   var DISMISS_KEY = "pr11SantaInstallPopupDismissed";
+  var deferredInstallPrompt = null;
+
+  // Use the browser's genuine install confirmation whenever Wix's page
+  // receives an eligible beforeinstallprompt event. This cannot be forced.
+  window.addEventListener("beforeinstallprompt", function (event) {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+  });
+
+  window.addEventListener("appinstalled", function () {
+    deferredInstallPrompt = null;
+    localStorage.setItem(DISMISS_KEY, "1");
+    var overlay = document.getElementById("pr11-santa-install-overlay");
+    if (overlay) overlay.remove();
+  });
+
   if (localStorage.getItem(DISMISS_KEY) === "1") return;
 
   // Advertise the user's original Santa Tracker artwork as the site shortcut icon.
@@ -79,17 +95,32 @@
     overlay.querySelector("#pr11-santa-close-help").addEventListener("click", function () {
       overlay.querySelector("#pr11-santa-help").classList.remove("show");
     });
-    overlay.querySelector("#pr11-install").addEventListener("click", function () {
+    overlay.querySelector("#pr11-install").addEventListener("click", async function () {
+      // If the browser has offered a native install prompt for this Wix page,
+      // invoke it directly from this real button tap.
+      if (deferredInstallPrompt) {
+        var promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        await promptEvent.prompt();
+        var choice = await promptEvent.userChoice;
+        var steps = overlay.querySelector("#pr11-santa-steps");
+        steps.innerHTML = choice && choice.outcome === "accepted"
+          ? "<p><strong>Santa Tracker installation accepted.</strong> Look for its icon on your home screen.</p>"
+          : "<p>Installation was not completed. You can try again when your browser offers installation.</p>";
+        overlay.querySelector("#pr11-santa-help").classList.add("show");
+        return;
+      }
+
       var ua = navigator.userAgent || "";
       var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       var android = /Android/i.test(ua);
       var steps = overlay.querySelector("#pr11-santa-steps");
       if (ios) {
-        steps.innerHTML = "<p><strong>On iPhone or iPad:</strong></p><ol><li>Tap the <strong>Share</strong> button in Safari.</li><li>Scroll down and choose <strong>Add to Home Screen</strong>.</li><li>Keep the name Santa Tracker and tap <strong>Add</strong>.</li></ol><p>Make sure this page is open in Safari when you add it.</p>";
+        steps.innerHTML = "<p><strong>On iPhone or iPad:</strong></p><ol><li>Open this page in Safari.</li><li>Tap the <strong>Share</strong> button.</li><li>Choose <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</li></ol><p>Apple does not allow websites to open this installation prompt automatically.</p>";
       } else if (android) {
-        steps.innerHTML = "<p><strong>On Android:</strong></p><ol><li>Open this page in your preferred browser.</li><li>Tap the browser menu (usually <strong>⋮</strong>).</li><li>Choose <strong>Add to Home screen</strong> or <strong>Create shortcut</strong>.</li><li>Confirm <strong>Add</strong>.</li></ol><p>Add the shortcut while this Pearl River Fire website is open. It will point directly to <strong>pearlriverfire.org/santa</strong>.</p>";
+        steps.innerHTML = "<p><strong>Your browser has not made its one-tap install prompt available for this Wix page.</strong></p><p>Android does not allow a website to force that prompt. If your browser offers it, use its menu to choose <strong>Add to Home screen</strong> or <strong>Create shortcut</strong>. The shortcut will point to <strong>https://www.pearlriverfire.org/santa</strong>.</p>";
       } else {
-        steps.innerHTML = "<p>Open this page on your phone, then use your browser menu's <strong>Add to Home screen</strong> or <strong>Create shortcut</strong> option.</p>";
+        steps.innerHTML = "<p>This browser has not provided a one-tap installation prompt. On a phone, use its browser menu to add this page to the home screen.</p>";
       }
       overlay.querySelector("#pr11-santa-help").classList.add("show");
     });

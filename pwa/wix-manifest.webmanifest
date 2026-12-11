@@ -16,15 +16,9 @@
   "icons": [
     {
       "src": "https://mookiemoo1103.github.io/santa-tracker/assets/santa-tracker-app-icon.png",
-      "sizes": "192x192 512x512",
+      "sizes": "1254x1254",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "https://mookiemoo1103.github.io/santa-tracker/assets/santa-tracker-app-icon.png",
-      "sizes": "192x192 512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }

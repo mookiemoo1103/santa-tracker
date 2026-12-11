@@ -872,6 +872,42 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
  .split-map-layout #mapStatusBar #findSantaBtn{grid-column:2!important;grid-row:1/span 2!important;padding:6px!important;font-size:.6rem!important}
  .split-map-layout #mapStatusBar .map-status-left .live{font-size:.68rem!important}
 }
+</style><style id="split-map-top-status-and-gold-panel">
+/* Remove the temporary classic-layout control and give the schedule panel a matching gold outline. */
+.split-map-layout>.schedule-panel{border:2px solid #d4b45e!important;outline:0!important;box-shadow:0 3px 14px #0008!important}
+/* Put the live status strip across the top of the complete map area. */
+.split-map-layout #mapStatusBar{
+  left:12px!important;right:12px!important;top:12px!important;bottom:auto!important;
+  width:auto!important;max-width:none!important;min-width:0!important;
+  transform:none!important;box-sizing:border-box!important;
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto!important;
+  align-items:center!important;gap:10px!important;padding:9px 12px!important;
+  z-index:1200!important;
+}
+.split-map-layout #mapStatusBar .map-status-left{grid-column:1!important;grid-row:1!important;min-width:0!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important}
+.split-map-layout #mapStatusBar .map-status-left .live{font-size:clamp(.78rem,1.1vw,1rem)!important;white-space:nowrap!important}
+.split-map-layout #mapStatusBar #mapVisitorDistance{width:auto!important;max-width:100%!important;min-width:110px!important;margin:0!important;padding:6px 9px!important;white-space:nowrap!important}
+.split-map-layout #mapStatusBar .map-street-card{grid-column:2!important;grid-row:1!important;position:static!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;padding:2px 8px!important}
+.split-map-layout #mapStatusBar .map-street-card .telemetry-label{white-space:nowrap!important;font-size:clamp(.62rem,.82vw,.78rem)!important}
+.split-map-layout #mapStatusBar .map-street-card strong{min-width:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:clamp(.82rem,1.1vw,1rem)!important}
+.split-map-layout #mapStatusBar #findSantaBtn{grid-column:3!important;grid-row:1!important;justify-self:end!important;white-space:nowrap!important}
+@media(max-width:700px){
+ .split-map-layout>.schedule-panel{top:94px!important;left:8px!important;right:8px!important;bottom:8px!important;width:auto!important;min-width:0!important}
+ .split-map-layout #mapStatusBar{left:8px!important;right:8px!important;top:8px!important;bottom:auto!important;grid-template-columns:minmax(0,1fr) auto!important;gap:5px!important;padding:7px!important}
+ .split-map-layout #mapStatusBar .map-status-left{grid-column:1!important;grid-row:1!important;flex-wrap:nowrap!important}
+ .split-map-layout #mapStatusBar .map-status-left .live{font-size:clamp(.66rem,2.6vw,.86rem)!important;gap:5px!important}
+ .split-map-layout #mapStatusBar #mapVisitorDistance{grid-column:1!important;grid-row:2!important;width:100%!important;min-width:0!important;font-size:clamp(.62rem,2.4vw,.78rem)!important;padding:4px 6px!important}
+ .split-map-layout #mapStatusBar .map-street-card{grid-column:1!important;grid-row:3!important;width:100%!important;padding:1px 0!important;gap:5px!important}
+ .split-map-layout #mapStatusBar .map-street-card .telemetry-label{font-size:clamp(.54rem,2vw,.68rem)!important}
+ .split-map-layout #mapStatusBar .map-street-card strong{font-size:clamp(.7rem,2.5vw,.88rem)!important}
+ .split-map-layout #mapStatusBar #findSantaBtn{grid-column:2!important;grid-row:1/span 3!important;padding:7px 8px!important;font-size:clamp(.58rem,2.2vw,.72rem)!important}
+}
+@media(max-width:380px){
+ .split-map-layout>.schedule-panel{top:104px!important}
+ .split-map-layout #mapStatusBar{gap:4px!important;padding:6px!important}
+ .split-map-layout #mapStatusBar .map-status-left .live{font-size:.62rem!important}
+ .split-map-layout #mapStatusBar #findSantaBtn{padding:6px!important;font-size:.56rem!important}
+}
 </style></head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>
@@ -883,7 +919,6 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   <section class="schedule-panel" aria-label="Scheduled Santa routes or visits"><h2><span class="schedule-tree-icon">🎄</span> SANTA'S SCHEDULED ROUTES OR VISITS</h2><p class="schedule-hint">Click date, then location to see route on the map below.</p><div class="schedule-layout"><section class="schedule-column schedule-dates-column"><h3 class="schedule-column-heading">Dates</h3><div id="plannedDates" class="date-chips" aria-label="Dates with scheduled routes"></div></section><section class="schedule-column schedule-locations-column"><div style="display:flex;align-items:center;justify-content:flex-start;gap:12px;margin-bottom:10px;flex-wrap:wrap"><h3 class="schedule-column-heading" style="margin:0">Locations</h3><button id="displayAllRoutes" type="button" style="border:1px solid #777;border-radius:7px;background:#bdbdbd;color:#111;min-height:22px!important;height:22px;padding:1px 10px;font:800 .72rem/1.1 Arial,sans-serif;letter-spacing:.025em;white-space:nowrap;cursor:pointer;box-shadow:0 2px 5px #0004">DISPLAY ALL SANTA ROUTES &amp; VISITS</button></div><div id="plannedRouteChoices" class="route-choices" aria-live="polite"></div></section></div><div class="schedule-photo-group"><div class="schedule-photo-heading">Share your Santa Photos!</div><div class="schedule-photo-actions" aria-label="Santa photo actions"><a class="schedule-photo-submit" id="photoSubmitJump" href="#photoSubmitDetails">🎅 Submit Photo</a><button class="schedule-photo-camera" id="photoCameraJump" type="button">📷 Snap Photo</button></div></div><p class="schedule-note" id="plannedNote" hidden>Dates with scheduled Santa routes or visits will appear here. Select a date to see scheduled times and locations.</p></section>
     <div id="map" role="application" aria-label="Live map showing Santa's current location and traveled route"></div>
     
-    <a class="classic-layout-return" href="./index-classic-layout-backup-20261211.html" title="Return to the original full-width schedule layout">CLASSIC LAYOUT</a>
     <div id="mapSnow" class="map-snow" aria-hidden="true"><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span></div>
     <div class="map-legend" aria-label="Map legend">
       <span class="legend-item"><i class="legend-route"></i> Route</span>

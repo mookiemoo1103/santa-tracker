@@ -1175,6 +1175,28 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
 .split-map-layout>.schedule-panel::after{
   content:none!important;display:none!important;
 }
+</style><style id="map-photo-workspace-ui">
+.schedule-photo-camera{background:linear-gradient(180deg,#36a96b,#197747)!important;color:#fff!important}
+.schedule-photo-camera:hover{background:linear-gradient(180deg,#49c17d,#218b55)!important}
+.schedule-photo-gallery{display:flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:46px;padding:9px 13px;border:2px solid #e2bd69;border-radius:12px;background:linear-gradient(180deg,#e2e5e7,#bfc6cb);color:#20302c;font-family:inherit;font-size:1rem;font-weight:900;cursor:pointer;box-shadow:0 3px 9px #0005}
+.schedule-photo-gallery:hover{background:linear-gradient(180deg,#f0f2f3,#d0d5d8)}
+.map-photo-workspace{position:absolute;inset:0;z-index:5000;display:none;align-items:center;justify-content:center;padding:clamp(8px,2vw,20px);box-sizing:border-box;background:rgba(0,0,0,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.map-photo-workspace.open{display:flex}
+.map-photo-workspace-panel{position:relative;box-sizing:border-box;width:min(760px,100%);max-height:100%;overflow:auto;padding:48px 14px 14px;border:2px solid #d4b45e;border-radius:16px;background:linear-gradient(145deg,#194337,#102b25);box-shadow:0 10px 32px #000b;scrollbar-width:thin}
+.map-photo-workspace-title{margin:0 48px 12px 4px;color:#ffe2a0;font-size:clamp(1.05rem,2vw,1.45rem);line-height:1.2}
+.map-photo-workspace-close{position:absolute;top:8px;right:9px;z-index:2;width:38px;height:38px;border:2px solid #f4d27d;border-radius:50%;background:#b51f2b;color:#fff;font:bold 30px/30px Arial,sans-serif;cursor:pointer;box-shadow:0 2px 7px #0008}
+.map-photo-workspace-panel .media-submit-panel{margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+.map-photo-workspace-panel .photo-submit-toggle,.map-photo-workspace-panel .photo-gallery-toggle{display:none!important}
+.map-photo-workspace-panel details{display:block!important}
+.map-photo-workspace-panel .photo-submit-content,.map-photo-workspace-panel .photo-gallery-content{padding:0 4px 6px!important}
+.map-photo-workspace-panel .photo-gallery-grid{max-height:65vh;overflow:auto}
+@media(max-width:700px){
+ .schedule-photo-actions{flex-wrap:wrap!important;gap:6px!important}
+ .schedule-photo-submit,.schedule-photo-camera,.schedule-photo-gallery{min-height:38px!important;padding:6px 9px!important;font-size:.78rem!important}
+ .map-photo-workspace{padding:7px!important}
+ .map-photo-workspace-panel{padding:44px 9px 10px;border-radius:13px}
+ .map-photo-workspace-title{font-size:1.05rem}
+}
 </style></head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>
@@ -1183,7 +1205,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
 </header>
 <main>
   <div class="map-wrap split-map-layout">
-  <section class="schedule-panel" aria-label="Scheduled Santa routes or visits"><h2><span class="schedule-tree-icon">🎄</span> SANTA'S SCHEDULED ROUTES OR VISITS</h2><p class="schedule-hint">Click date, then location to see route on the map below.</p><div class="schedule-layout"><section class="schedule-column schedule-dates-column"><h3 class="schedule-column-heading">Dates</h3><div id="plannedDates" class="date-chips" aria-label="Dates with scheduled routes"></div></section><section class="schedule-column schedule-locations-column"><div style="display:flex;align-items:center;justify-content:flex-start;gap:12px;margin-bottom:10px;flex-wrap:wrap"><h3 class="schedule-column-heading" style="margin:0">Locations</h3><button id="displayAllRoutes" type="button" style="border:1px solid #777;border-radius:7px;background:#bdbdbd;color:#111;min-height:22px!important;height:22px;padding:1px 10px;font:800 .72rem/1.1 Arial,sans-serif;letter-spacing:.025em;white-space:nowrap;cursor:pointer;box-shadow:0 2px 5px #0004">DISPLAY ALL SANTA ROUTES &amp; VISITS</button></div><div id="plannedRouteChoices" class="route-choices" aria-live="polite"></div></section></div><div class="schedule-photo-group"><div class="schedule-photo-heading">Share your Santa Photos!</div><div class="schedule-photo-actions" aria-label="Santa photo actions"><a class="schedule-photo-submit" id="photoSubmitJump" href="#photoSubmitDetails">🎅 Submit Photo</a><button class="schedule-photo-camera" id="photoCameraJump" type="button">📷 Snap Photo</button></div></div><p class="schedule-note" id="plannedNote" hidden>Dates with scheduled Santa routes or visits will appear here. Select a date to see scheduled times and locations.</p></section>
+  <section class="schedule-panel" aria-label="Scheduled Santa routes or visits"><h2><span class="schedule-tree-icon">🎄</span> SANTA'S SCHEDULED ROUTES OR VISITS</h2><p class="schedule-hint">Click date, then location to see route on the map below.</p><div class="schedule-layout"><section class="schedule-column schedule-dates-column"><h3 class="schedule-column-heading">Dates</h3><div id="plannedDates" class="date-chips" aria-label="Dates with scheduled routes"></div></section><section class="schedule-column schedule-locations-column"><div style="display:flex;align-items:center;justify-content:flex-start;gap:12px;margin-bottom:10px;flex-wrap:wrap"><h3 class="schedule-column-heading" style="margin:0">Locations</h3><button id="displayAllRoutes" type="button" style="border:1px solid #777;border-radius:7px;background:#bdbdbd;color:#111;min-height:22px!important;height:22px;padding:1px 10px;font:800 .72rem/1.1 Arial,sans-serif;letter-spacing:.025em;white-space:nowrap;cursor:pointer;box-shadow:0 2px 5px #0004">DISPLAY ALL SANTA ROUTES &amp; VISITS</button></div><div id="plannedRouteChoices" class="route-choices" aria-live="polite"></div></section></div><div class="schedule-photo-group"><div class="schedule-photo-heading">Share your Santa Photos!</div><div class="schedule-photo-actions" aria-label="Santa photo actions"><button class="schedule-photo-submit" id="photoSubmitJump" type="button">🎅 Submit Photo</button><button class="schedule-photo-camera" id="photoCameraJump" type="button">📷 Snap Photo</button><button class="schedule-photo-gallery" id="photoGalleryJump" type="button">🖼️ Gallery</button></div></div><p class="schedule-note" id="plannedNote" hidden>Dates with scheduled Santa routes or visits will appear here. Select a date to see scheduled times and locations.</p></section>
     <div id="map" role="application" aria-label="Live map showing Santa's current location and traveled route"></div>
     
     <div id="mapSnow" class="map-snow" aria-hidden="true"><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span></div>
@@ -1260,18 +1282,32 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script><link href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css" rel="stylesheet"><script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script><script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script><script src="https://unpkg.com/leaflet-polylinedecorator@1.6.0/dist/leaflet.polylineDecorator.js"></script>
 <script>
 (() => {
-  const photoSubmitJump=document.getElementById('photoSubmitJump');
-  photoSubmitJump?.addEventListener('click',event=>{
-    event.preventDefault();
-    const details=document.getElementById('photoSubmitDetails');
-    if(!details)return;
-    details.open=true;
-    history.replaceState(null,'','#photoSubmitDetails');
-    window.setTimeout(()=>{
-      details.scrollIntoView({behavior:'smooth',block:'start'});
-      details.focus({preventScroll:true});
-    },80);
-  });
+  const photoSubmitSection=document.querySelector('.photo-submit-accordion');
+  const photoGallerySection=document.querySelector('.photo-gallery-accordion');
+  const mapElement=document.getElementById('map');
+  const makePhotoModal=(id,label,section)=>{
+    if(!mapElement||!section)return null;
+    const overlay=document.createElement('div');
+    overlay.className='map-photo-workspace';overlay.id=id;
+    overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+    overlay.setAttribute('aria-label',label);overlay.setAttribute('aria-hidden','true');
+    const panel=document.createElement('div');panel.className='map-photo-workspace-panel';
+    const close=document.createElement('button');close.type='button';
+    close.className='map-photo-workspace-close';close.textContent='×';
+    close.setAttribute('aria-label','Close '+label);
+    const title=document.createElement('h2');title.className='map-photo-workspace-title';title.textContent=label;
+    panel.append(close,title,section);overlay.append(panel);mapElement.append(overlay);
+    const details=section.querySelector('details');
+    if(details){details.open=true;const summary=details.querySelector('summary');if(summary)summary.hidden=true;}
+    const hide=()=>{overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');};
+    close.addEventListener('click',hide);
+    overlay.addEventListener('click',event=>{if(event.target===overlay)hide();});
+    return {hide,show(){overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');close.focus();}};
+  };
+  const submitWorkspace=makePhotoModal('photoSubmitWorkspace','Submit Your Santa Photos',photoSubmitSection);
+  const galleryWorkspace=makePhotoModal('photoGalleryWorkspace','Santa Photo Gallery',photoGallerySection);
+  document.getElementById('photoSubmitJump')?.addEventListener('click',()=>submitWorkspace?.show());
+  document.getElementById('photoGalleryJump')?.addEventListener('click',()=>galleryWorkspace?.show());
   const map = L.map('map', {scrollWheelZoom:true, maxZoom:19}).setView([30.376, -89.748], 10);
   const completedRoutePane=map.createPane('completedRoutePane');
   completedRoutePane.style.zIndex='680';
@@ -2058,9 +2094,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
       const combined=[...Array.from(photoFileInput.files),...Array.from(photoCameraInput.files)];
       if(!setSelectedPhotoFiles(combined))photoSelectionStatus.textContent='You can submit up to 5 photos total. Remove some selected photos before taking another.';
       photoCameraInput.value='';
-      const details=document.getElementById('photoSubmitDetails');
-      details.open=true;
-      window.setTimeout(()=>details.scrollIntoView({behavior:'smooth',block:'start'}),100);
+      submitWorkspace?.show();
     });
     document.getElementById('photoSubmissionForm').addEventListener('submit',async e=>{
       e.preventDefault();

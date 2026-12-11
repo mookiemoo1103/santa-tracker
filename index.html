@@ -689,6 +689,16 @@ header.tracker-image-header img{
       .map-status-card{width:min(470px,calc(62% - 35px));}
       .map-status-card .live,#liveLabel{white-space:nowrap;}
     }
+
+    /* Keep the live status label clear of the current-street panel on desktop browsers. */
+    @media(min-width:641px){
+      .map-status-card .live,
+      .map-status-card #liveLabel{
+        font-size:clamp(.78rem,1vw,.95rem)!important;
+        letter-spacing:-.025em;
+        white-space:nowrap;
+      }
+    }
 </style>
 </head>
 <body>

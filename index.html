@@ -1572,6 +1572,43 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   50%{transform:scale(1.25);opacity:.18!important;color:#ff3838!important}
 }
 </style>
+
+<style id="smooth-rounded-activated-glow">
+/* Soft, continuous halo around the full rounded button; no square outline/ring. */
+#santaDistanceStart.is-active{
+  position:relative!important;
+  z-index:0!important;
+  isolation:isolate!important;
+  box-sizing:border-box!important;
+  border:2px solid #9affb4!important;
+  border-radius:14px!important;
+  background:linear-gradient(180deg,#1b9c50,#08783a)!important;
+  color:#fff!important;
+  outline:0!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 2px 5px rgba(0,0,0,.25)!important;
+}
+#santaDistanceStart.is-active::before{
+  content:""!important;
+  position:absolute!important;
+  z-index:-1!important;
+  inset:-6px!important;
+  border:0!important;
+  border-radius:20px!important;
+  background:rgba(60,255,125,.5)!important;
+  filter:blur(9px)!important;
+  opacity:.9!important;
+  pointer-events:none!important;
+  animation:activated-button-halo 2s ease-in-out infinite!important;
+}
+#santaDistanceStart.is-active::after{
+  content:none!important;
+  display:none!important;
+}
+@keyframes activated-button-halo{
+  0%,100%{opacity:.58;filter:blur(8px)}
+  50%{opacity:1;filter:blur(12px)}
+}
+</style>
 </head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>

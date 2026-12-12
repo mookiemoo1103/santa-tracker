@@ -2905,12 +2905,8 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
       plannedRouteMapBanner.innerHTML='<span class="planned-route-map-name"></span><span class="planned-route-map-date"></span>';
       map.getContainer().parentElement.appendChild(plannedRouteMapBanner);
     }
-    // Keep this independent banner in the same top-of-map host as the live bar.
-    // The active live-GPS banner always has priority and is never modified here.
-    if(santaGpsLive){
-      plannedRouteMapBanner.classList.remove('is-visible','is-date-only');
-      return;
-    }
+    // Keep the selected date/route banner visible even while Santa's GPS is live.
+    // The live GPS banner itself is not modified by this function.
     if(!plan&&!selectedDate){
       plannedRouteMapBanner.classList.remove('is-visible','is-date-only');
       return;

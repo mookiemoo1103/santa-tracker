@@ -1695,13 +1695,13 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   });
   function setMapEffects(active){if(mapSnow)mapSnow.classList.toggle('active',!!active);}
   // Restore the original labeled START and END dot markers.
-  const routeStartIcon=L.divIcon({className:'route-endpoint-label',html:'<div style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:13px;height:13px;border-radius:50%;background:#079b35;border:2px solid #fff;box-shadow:0 1px 4px #0009"></span><span style="background:#079b35;color:#fff;font-weight:900;font-size:12px;padding:3px 7px;border-radius:5px;letter-spacing:.4px;box-shadow:0 1px 4px #0008">START</span></div>',iconSize:[65,22],iconAnchor:[0,11]});
-  const routeEndIcon=L.divIcon({className:'route-endpoint-label',html:'<div style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:13px;height:13px;border-radius:50%;background:#d71920;border:2px solid #fff;box-shadow:0 1px 4px #0009"></span><span style="background:#d71920;color:#fff;font-weight:900;font-size:12px;padding:3px 7px;border-radius:5px;letter-spacing:.4px;box-shadow:0 1px 4px #0008">END</span></div>',iconSize:[65,22],iconAnchor:[0,11]});
+  const routeStartIcon=L.divIcon({className:'route-endpoint-label route-start-endpoint',html:'<div style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="display:block;flex:0 0 13px;width:13px;height:13px;box-sizing:border-box;border-radius:50%;background-color:#079b35!important;border:2px solid #fff;box-shadow:0 1px 4px #0009"></span><span style="background:#079b35;color:#fff;font-weight:900;font-size:12px;padding:3px 7px;border-radius:5px;letter-spacing:.4px;box-shadow:0 1px 4px #0008">START</span></div>',iconSize:[65,22],iconAnchor:[0,11]});
+  const routeEndIcon=L.divIcon({className:'route-endpoint-label route-end-endpoint',html:'<div style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="display:block;flex:0 0 13px;width:13px;height:13px;box-sizing:border-box;border-radius:50%;background-color:#d71920!important;border:2px solid #fff;box-shadow:0 1px 4px #0009"></span><span style="background:#d71920;color:#fff;font-weight:900;font-size:12px;padding:3px 7px;border-radius:5px;letter-spacing:.4px;box-shadow:0 1px 4px #0008">END</span></div>',iconSize:[65,22],iconAnchor:[0,11]});
   function createGpsStartMarker(position){
-    return L.marker(position,{pane:'gpsStartPane',interactive:false,keyboard:false,zIndexOffset:12000,icon:routeStartIcon}).addTo(map);
+    return L.marker(position,{pane:'gpsStartPane',interactive:false,keyboard:false,zIndexOffset:12000,opacity:map.getZoom()>=routeArrowMinZoom?1:0,icon:routeStartIcon}).addTo(map);
   }
   function createGpsEndMarker(position){
-    return L.marker(position,{pane:'gpsStartPane',interactive:false,keyboard:false,zIndexOffset:12000,icon:routeEndIcon}).addTo(map);
+    return L.marker(position,{pane:'gpsStartPane',interactive:false,keyboard:false,zIndexOffset:12000,opacity:map.getZoom()>=routeArrowMinZoom?1:0,icon:routeEndIcon}).addTo(map);
   }
   let santaMarker = null, routeLine = null, routeStartMarker = null, routeEndMarker = null, hasCentered = false;
   let liveSantaIconOpacity=1;
@@ -2311,9 +2311,14 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   plannedChoicesEl.addEventListener('click',()=>{});
   function updateRouteArrowVisibility(){
      const zoom=map.getZoom();
-     // Keep the original labeled START/END markers visible at every map zoom.
-     // Only directional arrows retain the original zoom-16 visibility threshold.
-     if(!map.hasLayer(routeEndpointLayer))routeEndpointLayer.addTo(map);
+     // Match endpoint dots/labels to the directional-arrow zoom threshold.
+     if(zoom>=routeArrowMinZoom){
+       if(!map.hasLayer(routeEndpointLayer))routeEndpointLayer.addTo(map);
+     }else if(map.hasLayer(routeEndpointLayer)){
+       map.removeLayer(routeEndpointLayer);
+     }
+     // Completed-GPS START/END markers follow the same zoom threshold.
+     [routeStartMarker,routeEndMarker].forEach(marker=>{if(marker)marker.setOpacity(zoom>=routeArrowMinZoom?1:0);});
      if(zoom>=routeArrowMinZoom){
        if(!map.hasLayer(routeArrowLayer))routeArrowLayer.addTo(map);
        routeArrowLayer.clearLayers();

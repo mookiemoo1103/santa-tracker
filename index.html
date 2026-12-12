@@ -1875,6 +1875,77 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   }
 }
 </style>
+
+<style id="restore-top-center-live-banner-and-distance-badge">
+/* Center the whole live banner at the top of the map, above the map content. */
+@media(min-width:701px){
+  .split-map-layout #mapStatusBar{
+    left:50%!important;
+    right:auto!important;
+    top:12px!important;
+    bottom:auto!important;
+    transform:translateX(-50%)!important;
+    width:min(460px,calc(100% - 36px))!important;
+    max-width:460px!important;
+    margin:0!important;
+    z-index:1200!important;
+  }
+}
+@media(max-width:700px){
+  .split-map-layout #mapStatusBar{
+    left:50%!important;
+    right:auto!important;
+    top:8px!important;
+    bottom:auto!important;
+    transform:translateX(-50%)!important;
+    width:calc(100% - 24px)!important;
+    max-width:460px!important;
+    margin:0!important;
+    z-index:1200!important;
+  }
+}
+/* Red distance badge sits inside the green bar, bottom-center. */
+.split-map-layout #mapStatusBar{
+  position:absolute!important;
+}
+.split-map-layout #mapStatusBar .map-status-left{
+  overflow:visible!important;
+}
+.split-map-layout #mapStatusBar #mapVisitorDistance{
+  position:absolute!important;
+  left:50%!important;
+  right:auto!important;
+  top:auto!important;
+  bottom:6px!important;
+  transform:translateX(-50%)!important;
+  display:block!important;
+  width:max-content!important;
+  min-width:0!important;
+  max-width:calc(100% - 150px)!important;
+  margin:0!important;
+  padding:4px 12px!important;
+  box-sizing:border-box!important;
+  border:1px solid rgba(255,255,255,.9)!important;
+  border-radius:9px!important;
+  background:linear-gradient(180deg,#df2635,#a90e20)!important;
+  color:#fff!important;
+  font-weight:900!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  line-height:1.1!important;
+  z-index:8!important;
+}
+.split-map-layout #mapStatusBar #mapVisitorDistance[hidden]{
+  display:none!important;
+}
+@media(max-width:700px){
+  .split-map-layout #mapStatusBar #mapVisitorDistance{
+    bottom:5px!important;
+    max-width:calc(100% - 120px)!important;
+    padding:3px 9px!important;
+  }
+}
+</style>
 </head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>
@@ -2208,10 +2279,10 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   }
   function updateMapVisitorDistance(meters){
     if(!mapVisitorDistance)return;
-    // Show the live distance whenever this visitor has enabled location sharing
-    // and Santa has a fresh GPS fix. Alert distance controls the notification,
-    // not whether the visitor can see how far away Santa is.
-    if(!visitorNotificationsActive||!Number.isFinite(meters)||!visitorLocation||!santaGpsLive||!latestSantaGpsPosition){
+    // Show the red map badge only while Santa is inside the visitor's
+    // selected notification distance, using the same threshold as the alert.
+    const selectedRange=Number(visitorDistanceSelect&&visitorDistanceSelect.value)*1609.344;
+    if(!visitorNotificationsActive||!Number.isFinite(meters)||!visitorLocation||!santaGpsLive||!latestSantaGpsPosition||!Number.isFinite(selectedRange)||meters>selectedRange){
       mapVisitorDistance.hidden=true;mapVisitorDistance.textContent='';return;
     }
     mapVisitorDistance.textContent=mapVisitorDistanceLabel(meters);

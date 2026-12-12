@@ -1178,17 +1178,22 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
 </style><style id="map-photo-workspace-ui">
 .schedule-photo-camera{background:linear-gradient(180deg,#36a96b,#197747)!important;color:#fff!important}
 .schedule-photo-camera:hover{background:linear-gradient(180deg,#49c17d,#218b55)!important}
-.schedule-photo-gallery{display:flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:46px;padding:9px 13px;border:2px solid #e2bd69;border-radius:12px;background:linear-gradient(180deg,#e2e5e7,#bfc6cb);color:#20302c;font-family:inherit;font-size:1rem;font-weight:900;cursor:pointer;box-shadow:0 3px 9px #0005}
-.schedule-photo-gallery:hover{background:linear-gradient(180deg,#f0f2f3,#d0d5d8)}
+.schedule-photo-gallery{display:flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:46px;padding:9px 13px;border:2px solid #e2bd69;border-radius:12px;background:linear-gradient(180deg,#aeb5ba,#858e94);color:#172521;font-family:inherit;font-size:1rem;font-weight:900;cursor:pointer;box-shadow:0 3px 9px #0005}
+.schedule-photo-gallery:hover{background:linear-gradient(180deg,#c0c6ca,#969fa4)}
+.schedule-notification-prompt{display:flex;flex-direction:column;align-items:center;gap:6px;color:#ffe2a0;text-align:center;font-size:.92rem;font-weight:900;line-height:1.2}
+.schedule-notification-button{min-height:38px;padding:7px 13px;border:2px solid #ffe49a;border-radius:10px;background:linear-gradient(180deg,#f2d47b,#c99a36);color:#30230b;font-family:inherit;font-size:.82rem;font-weight:1000;cursor:pointer;box-shadow:0 3px 9px #0006;text-shadow:0 1px 0 #fff5}
+.schedule-notification-button:hover{background:linear-gradient(180deg,#ffe69a,#dbad4c)}
 .map-photo-workspace{position:absolute;inset:0;z-index:5000;display:none;align-items:center;justify-content:center;padding:clamp(8px,2vw,20px);box-sizing:border-box;background:rgba(0,0,0,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .map-photo-workspace.open{display:flex}
 .map-photo-workspace-panel{position:relative;box-sizing:border-box;width:min(760px,100%);max-height:100%;overflow:auto;padding:48px 14px 14px;border:2px solid #d4b45e;border-radius:16px;background:linear-gradient(145deg,#194337,#102b25);box-shadow:0 10px 32px #000b;scrollbar-width:thin}
 .map-photo-workspace-title{margin:0 48px 12px 4px;color:#ffe2a0;font-size:clamp(1.05rem,2vw,1.45rem);line-height:1.2}
 .map-photo-workspace-close{position:absolute;top:8px;right:9px;z-index:2;width:38px;height:38px;border:2px solid #f4d27d;border-radius:50%;background:#b51f2b;color:#fff;font:bold 30px/30px Arial,sans-serif;cursor:pointer;box-shadow:0 2px 7px #0008}
 .map-photo-workspace-panel .media-submit-panel{margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
-.map-photo-workspace-panel .photo-submit-toggle,.map-photo-workspace-panel .photo-gallery-toggle{display:none!important}
+.map-photo-workspace-panel .photo-submit-toggle,.map-photo-workspace-panel .photo-gallery-toggle,.map-photo-workspace-panel .santa-distance-toggle{display:none!important}
 .map-photo-workspace-panel details{display:block!important}
-.map-photo-workspace-panel .photo-submit-content,.map-photo-workspace-panel .photo-gallery-content{padding:0 4px 6px!important}
+.map-photo-workspace-panel .photo-submit-content,.map-photo-workspace-panel .photo-gallery-content,.map-photo-workspace-panel .santa-distance-content{padding:0 4px 6px!important}
+.map-photo-workspace-panel .santa-distance-content{display:grid;gap:12px}
+.map-photo-workspace-panel .santa-distance-content select{width:min(100%,420px)}
 .map-photo-workspace-panel .photo-gallery-grid{max-height:65vh;overflow:auto}
 @media(max-width:700px){
  .schedule-photo-actions{flex-wrap:wrap!important;gap:6px!important}
@@ -1567,7 +1572,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
 </header>
 <main>
   <div class="map-wrap split-map-layout">
-  <section class="schedule-panel" aria-label="Scheduled Santa routes or visits"><h2><span class="schedule-tree-icon">🎄</span> SANTA'S SCHEDULED ROUTES OR VISITS</h2><p class="schedule-hint">Click date, then location to see route on the map below.</p><div class="schedule-layout"><section class="schedule-column schedule-dates-column"><h3 class="schedule-column-heading">Dates</h3><div id="plannedDates" class="date-chips" aria-label="Dates with scheduled routes"></div></section><section class="schedule-column schedule-locations-column"><div style="display:flex;align-items:center;justify-content:flex-start;gap:12px;margin-bottom:10px;flex-wrap:wrap"><h3 class="schedule-column-heading" style="margin:0">Locations</h3><button id="displayAllRoutes" type="button" style="border:1px solid #777;border-radius:7px;background:#bdbdbd;color:#111;min-height:22px!important;height:22px;padding:1px 10px;font:800 .72rem/1.1 Arial,sans-serif;letter-spacing:.025em;white-space:nowrap;cursor:pointer;box-shadow:0 2px 5px #0004">DISPLAY ALL SANTA ROUTES &amp; VISITS</button></div><div id="plannedRouteChoices" class="route-choices" aria-live="polite"></div></section></div><div class="schedule-photo-group"><div class="schedule-photo-heading">Share your Santa Photos!</div><div class="schedule-photo-actions" aria-label="Santa photo actions"><button class="schedule-photo-submit" id="photoSubmitJump" type="button">🎅 Submit Photo</button><button class="schedule-photo-camera" id="photoCameraJump" type="button">📷 Snap Photo</button><button class="schedule-photo-gallery" id="photoGalleryJump" type="button">🖼️ Gallery</button></div></div><p class="schedule-note" id="plannedNote" hidden>Dates with scheduled Santa routes or visits will appear here. Select a date to see scheduled times and locations.</p></section>
+  <section class="schedule-panel" aria-label="Scheduled Santa routes or visits"><h2><span class="schedule-tree-icon">🎄</span> SANTA'S SCHEDULED ROUTES OR VISITS</h2><p class="schedule-hint">Click date, then location to see route on the map below.</p><div class="schedule-layout"><section class="schedule-column schedule-dates-column"><h3 class="schedule-column-heading">Dates</h3><div id="plannedDates" class="date-chips" aria-label="Dates with scheduled routes"></div></section><section class="schedule-column schedule-locations-column"><div style="display:flex;align-items:center;justify-content:flex-start;gap:12px;margin-bottom:10px;flex-wrap:wrap"><h3 class="schedule-column-heading" style="margin:0">Locations</h3><button id="displayAllRoutes" type="button" style="border:1px solid #777;border-radius:7px;background:#bdbdbd;color:#111;min-height:22px!important;height:22px;padding:1px 10px;font:800 .72rem/1.1 Arial,sans-serif;letter-spacing:.025em;white-space:nowrap;cursor:pointer;box-shadow:0 2px 5px #0004">DISPLAY ALL SANTA ROUTES &amp; VISITS</button></div><div id="plannedRouteChoices" class="route-choices" aria-live="polite"></div></section></div><div class="schedule-photo-group"><div class="schedule-photo-heading">Share your Santa Photos!</div><div class="schedule-photo-actions" aria-label="Santa photo actions"><button class="schedule-photo-submit" id="photoSubmitJump" type="button">🎅 Submit Photo</button><button class="schedule-photo-camera" id="photoCameraJump" type="button">📷 Snap Photo</button><button class="schedule-photo-gallery" id="photoGalleryJump" type="button">🖼️ Gallery</button></div><div class="schedule-notification-prompt"><div>Get Notified When Santa Is Near!</div><button class="schedule-notification-button" id="notificationSettingsJump" type="button">Click To Update Notification Settings</button></div></div><p class="schedule-note" id="plannedNote" hidden>Dates with scheduled Santa routes or visits will appear here. Select a date to see scheduled times and locations.</p></section>
     <div id="map" role="application" aria-label="Live map showing Santa's current location and traveled route"></div>
     
     <div id="mapSnow" class="map-snow" aria-hidden="true"><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span></div>
@@ -1668,8 +1673,11 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   };
   const submitWorkspace=makePhotoModal('photoSubmitWorkspace','Submit Your Santa Photos',photoSubmitSection);
   const galleryWorkspace=makePhotoModal('photoGalleryWorkspace','Santa Photo Gallery',photoGallerySection);
+  const notificationSection=document.getElementById('santaDistancePanel');
+  const notificationWorkspace=makePhotoModal('notificationSettingsWorkspace','Get Notified When Santa Is Near',notificationSection);
   document.getElementById('photoSubmitJump')?.addEventListener('click',()=>submitWorkspace?.show());
   document.getElementById('photoGalleryJump')?.addEventListener('click',()=>galleryWorkspace?.show());
+  document.getElementById('notificationSettingsJump')?.addEventListener('click',()=>notificationWorkspace?.show());
   const map = L.map('map', {scrollWheelZoom:true, maxZoom:19}).setView([30.376, -89.748], 10);
   const completedRoutePane=map.createPane('completedRoutePane');
   completedRoutePane.style.zIndex='680';

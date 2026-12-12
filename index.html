@@ -1557,10 +1557,9 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
     flake.style.setProperty('--snow-drift',(((i%9)-4)*22)+'px');
   });
   function setMapEffects(active){if(mapSnow)mapSnow.classList.toggle('active',!!active);}
-  // Branded route endpoint icons. Keep them slightly smaller than Santa's
-  // 36px live icon core and centered precisely on the route coordinates.
-  const routeStartIcon=L.icon({iconUrl:'https://pearlriverfire.github.io/santa-tracker/assets/start.png?v=3',iconSize:[34,34],iconAnchor:[17,17],className:'route-start-image-icon'});
-  const routeEndIcon=L.icon({iconUrl:'https://pearlriverfire.github.io/santa-tracker/assets/end.png?v=3',iconSize:[34,34],iconAnchor:[17,17],className:'route-end-image-icon'});
+  // Restore the original labeled START and END dot markers.
+  const routeStartIcon=L.divIcon({className:'route-endpoint-label',html:'<div style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:13px;height:13px;border-radius:50%;background:#079b35;border:2px solid #fff;box-shadow:0 1px 4px #0009"></span><span style="background:#079b35;color:#fff;font-weight:900;font-size:12px;padding:3px 7px;border-radius:5px;letter-spacing:.4px;box-shadow:0 1px 4px #0008">START</span></div>',iconSize:[65,22],iconAnchor:[0,11]});
+  const routeEndIcon=L.divIcon({className:'route-endpoint-label',html:'<div style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:13px;height:13px;border-radius:50%;background:#d71920;border:2px solid #fff;box-shadow:0 1px 4px #0009"></span><span style="background:#d71920;color:#fff;font-weight:900;font-size:12px;padding:3px 7px;border-radius:5px;letter-spacing:.4px;box-shadow:0 1px 4px #0008">END</span></div>',iconSize:[65,22],iconAnchor:[0,11]});
   function createGpsStartMarker(position){
     return L.marker(position,{pane:'gpsStartPane',interactive:false,keyboard:false,zIndexOffset:12000,icon:routeStartIcon}).addTo(map);
   }
@@ -2175,7 +2174,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   plannedChoicesEl.addEventListener('click',()=>{});
   function updateRouteArrowVisibility(){
      const zoom=map.getZoom();
-     // Keep the 30px START/END image markers visible at every map zoom.
+     // Keep the original labeled START/END markers visible at every map zoom.
      // Only directional arrows retain the original zoom-16 visibility threshold.
      if(!map.hasLayer(routeEndpointLayer))routeEndpointLayer.addTo(map);
      if(zoom>=routeArrowMinZoom){

@@ -1738,12 +1738,9 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   let latestSantaGpsPosition = null;
   // Live-only breadcrumb trail: draw directly with Leaflet's SVG renderer so it
   // remains visible in the completed-route pane across map redraws and zooms.
-  let liveGpsBreadcrumbPoints=[],liveGpsBreadcrumbLayer=null,liveGpsInitialHit=null;
+  let liveGpsBreadcrumbPoints=[],liveGpsBreadcrumbLayer=null;
   function addLiveGpsBreadcrumb(lat,lng){
     const point=L.latLng(lat,lng);
-    if(!liveGpsInitialHit){
-      liveGpsInitialHit=createGpsStartMarker(point);
-    }
     const previous=liveGpsBreadcrumbPoints[liveGpsBreadcrumbPoints.length-1];
     if(previous&&map.distance(previous,point)<2)return;
     liveGpsBreadcrumbPoints.push(point);
@@ -2057,11 +2054,6 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
     // coordinate can still identify the street even if its timestamp is stale
     // or Firebase serializes the coordinates as strings.
     if(hasCoordinates)updateStreet(lat,lng);
-    // Keep the first known GPS fix visible even when the last update is no longer fresh.
-    // The completed-history start marker replaces this fallback when history arrives.
-    if(hasCoordinates&&!liveGpsInitialHit){
-      liveGpsInitialHit=createGpsStartMarker([lat,lng]);
-    }
     const wasTrackingOn=santaGpsLive;
     const trackingOn=hasCoordinates&&current.status!=='stopped'&&age>=-30000&&age<120000;
     santaGpsLive=trackingOn;
@@ -2256,15 +2248,8 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
     // An empty road-match result must not erase the last valid GPS starting point or route.
     if(!latlngs.length)return;
     if(routeLine) map.removeLayer(routeLine);
-    if(routeStartMarker)map.removeLayer(routeStartMarker);
-    if(routeEndMarker)map.removeLayer(routeEndMarker);
     routeLine=null;routeStartMarker=null;routeEndMarker=null;
-    // Prefer the actual first history point over the last-known-position fallback.
-    if(liveGpsInitialHit){map.removeLayer(liveGpsInitialHit);liveGpsInitialHit=null;}
-    // Mark the very first recorded GPS fix so visitors can see where the completed route begins,
-    // even while only one GPS point has arrived and there is not yet a line to draw.
-    routeStartMarker=createGpsStartMarker(latlngs[0]);
-    if(latlngs.length>1)routeEndMarker=createGpsEndMarker(latlngs[latlngs.length-1]);
+    // START/END markers are reserved for planned routes, never live/completed GPS tracking.
     if(latlngs.length<2)return;
     // Restore the red-and-white striped completed GPS route used by the working version.
     sizeCompletedRouteCanvas();
@@ -2273,7 +2258,6 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
     routeLine=L.layerGroup([whiteStripe,redStripe]).addTo(map);
     whiteStripe.bringToFront();
     redStripe.bringToFront();
-    routeStartMarker.bringToFront();
     sizeCompletedRouteCanvas();
   }
   function updateRoute(history){

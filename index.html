@@ -1559,8 +1559,8 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   function setMapEffects(active){if(mapSnow)mapSnow.classList.toggle('active',!!active);}
   // Branded route endpoint icons. Keep them slightly smaller than Santa's
   // 36px live icon core and centered precisely on the route coordinates.
-  const routeStartIcon=L.icon({iconUrl:'https://pearlriverfire.github.io/santa-tracker/assets/start.png',iconSize:[30,30],iconAnchor:[15,15],className:'route-start-image-icon'});
-  const routeEndIcon=L.icon({iconUrl:'https://pearlriverfire.github.io/santa-tracker/assets/end.png',iconSize:[30,30],iconAnchor:[15,15],className:'route-end-image-icon'});
+  const routeStartIcon=L.icon({iconUrl:'https://pearlriverfire.github.io/santa-tracker/assets/start.png?v=3',iconSize:[34,34],iconAnchor:[17,17],className:'route-start-image-icon'});
+  const routeEndIcon=L.icon({iconUrl:'https://pearlriverfire.github.io/santa-tracker/assets/end.png?v=3',iconSize:[34,34],iconAnchor:[17,17],className:'route-end-image-icon'});
   function createGpsStartMarker(position){
     return L.marker(position,{pane:'gpsStartPane',interactive:false,keyboard:false,zIndexOffset:12000,icon:routeStartIcon}).addTo(map);
   }

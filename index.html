@@ -2103,9 +2103,10 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
     const wasTrackingOn=santaGpsLive;
     const trackingOn=hasCoordinates&&current.status!=='stopped'&&age>=-30000&&age<120000;
     santaGpsLive=trackingOn;
-    // Show the offline message when the transmitter is not live; the active banner
-    // keeps its existing display and layout when a fresh GPS fix is present.
-    if(statusBarEl){statusBarEl.style.display='';statusBarEl.classList.remove('is-demo-hidden');}
+    // The offline banner is only for a transmitter that is still running
+    // but has no fresh GPS fix. Hide the entire banner when the transmitter is stopped.
+    const transmitterRunning=!!current&&current.status!=='stopped';
+    if(statusBarEl){statusBarEl.style.display=transmitterRunning?'':'none';statusBarEl.classList.remove('is-demo-hidden');}
     if(streetCardEl)streetCardEl.style.display=trackingOn?'flex':'none';
     if(!trackingOn){
       updateMapVisitorDistance(NaN);

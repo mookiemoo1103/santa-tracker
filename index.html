@@ -2919,8 +2919,8 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
     const date=plannedRouteMapBanner.querySelector('.planned-route-map-date');
     const fullDate=value=>new Date(value+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
     if(plan){
-      name.textContent=(plan.type==='marker'?'Santa Visit: ':'')+(plan.label||(plan.type==='marker'?'Santa appearance':'Santa Route'));
-      date.textContent=formatPlanTime(plan.time)+' · '+fullDate(plan.date)+' · Central time';
+      name.textContent=plan.label||(plan.type==='marker'?'Santa Visit':'Santa Route');
+      date.textContent=formatPlanTime(plan.time)+' · '+fullDate(plan.date);
       plannedRouteMapBanner.classList.remove('is-date-only');
     }else{
       name.textContent=fullDate(selectedDate);

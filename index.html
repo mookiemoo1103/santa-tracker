@@ -2018,6 +2018,27 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
 <style id="location-request-message-size">
 #santaDistanceListening{font-size:clamp(12px,.95vw,14px)!important;line-height:1.3!important}
 </style>
+
+<style id="live-dot-fade-and-distance-two-pixel-nudge">
+/* Only requested live-banner refinements: softly fade the GPS dot red/green
+   and raise the distance badge by two pixels. */
+.split-map-layout #mapStatusBar.is-live #liveDot{
+  animation:santa-live-dot-soft-fade 1.6s ease-in-out infinite!important;
+}
+@keyframes santa-live-dot-soft-fade{
+  0%,100%{
+    background-color:#32df70!important;
+    box-shadow:0 0 0 2px rgba(50,223,112,.2),0 0 9px 2px rgba(50,223,112,.7)!important;
+  }
+  50%{
+    background-color:#ff3038!important;
+    box-shadow:0 0 0 2px rgba(255,48,56,.2),0 0 9px 2px rgba(255,48,56,.72)!important;
+  }
+}
+.split-map-layout #mapStatusBar #mapVisitorDistance{
+  bottom:10px!important;
+}
+</style>
 </head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>

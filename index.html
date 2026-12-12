@@ -1949,6 +1949,49 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   }
 }
 </style>
+
+<style id="planned-route-map-banner-only">
+/* Hide the inactive transmitter/offline status card entirely. The live-state
+   banner is not affected by this selector. */
+.split-map-layout #mapStatusBar.is-off{display:none!important}
+#map .planned-route-map-banner{
+  position:absolute;
+  z-index:1250;
+  top:12px;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(460px,calc(100% - 32px));
+  box-sizing:border-box;
+  padding:9px 16px 10px;
+  border:2px solid #e8bd58;
+  border-radius:13px;
+  background:linear-gradient(135deg,rgba(24,91,63,.97),rgba(12,48,39,.98));
+  color:#fff;
+  text-align:center;
+  box-shadow:0 3px 12px rgba(0,0,0,.42);
+  pointer-events:none;
+  display:none;
+}
+#map .planned-route-map-banner.is-visible{display:block}
+#map .planned-route-map-banner .planned-route-map-name{
+  display:block;
+  color:#ffe09a;
+  font-size:clamp(1rem,1.35vw,1.18rem);
+  font-weight:950;
+  line-height:1.2;
+}
+#map .planned-route-map-banner .planned-route-map-date{
+  display:block;
+  margin-top:3px;
+  color:#fff;
+  font-size:clamp(.78rem,1vw,.92rem);
+  font-weight:800;
+  line-height:1.2;
+}
+@media(max-width:700px){
+  #map .planned-route-map-banner{top:8px;width:calc(100% - 24px);padding:7px 11px}
+}
+</style>
 </head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>
@@ -2830,7 +2873,27 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
       }
     }
   }
-  function showDateRoutes(dayPlans,zoomId){plannedLayer.clearLayers();routeArrowLayer.clearLayers();routeEndpointLayer.clearLayers();plannedRouteArrowPaths=[];plannedRouteLines=[];const occupiedArrowPoints=[];const allBounds=[];let zoomBounds=null;let selectedPlan=null;let selectedMarkerLatLng=null;const routesToDraw=zoomId?dayPlans.filter(([id])=>id===zoomId):dayPlans;routesToDraw.forEach(([id,p])=>{if(!p||!Array.isArray(p.points))return;const pts=p.points.filter(pt=>Number.isFinite(pt.lat)&&Number.isFinite(pt.lng)).map(pt=>L.latLng(pt.lat,pt.lng));if(p.type==='marker'){if(!pts.length)return;const visitIcon=L.divIcon({className:'santa-visit-map-icon',html:'<div style="display:flex;flex-direction:column;align-items:center;gap:2px;filter:drop-shadow(0 2px 3px #0008)"><img alt="Santa Visit" src="./santa-visit-supplied.webp?v=3" style="width:58px;height:58px;object-fit:contain;background:transparent"><span style="background:#b92f2b;color:#fff;border:1px solid #f5c65b;border-radius:5px;padding:2px 6px;font:bold 10px/1.2 Arial,sans-serif;letter-spacing:.5px;white-space:nowrap">SANTA VISIT</span></div>',iconSize:[82,75],iconAnchor:[41,39]});const marker=L.marker(pts[0],{pane:'santaPriorityIconPane',icon:visitIcon,keyboard:false,interactive:true}).addTo(plannedLayer);const popup='<strong>'+escapeHtml(p.label||'Santa appearance')+'</strong><br>'+escapeHtml(formatPlanDate(p.date))+' · '+escapeHtml(formatPlanTime(p.time))+' Central time'+(p.description?'<br><br>'+escapeHtml(p.description).replace(/\\n/g,'<br>'):'');marker.bindPopup(popup);marker.on('click',()=>{});const bounds=L.latLngBounds([pts[0]]);allBounds.push(bounds);if(id===zoomId){zoomBounds=bounds;selectedMarkerLatLng=pts[0];selectedPlan=p;}return;}if(pts.length<2)return;const line=L.polyline(pts,{color:'#35d05b',weight:6,opacity:.7,lineCap:'round',lineJoin:'round',smoothFactor:map.getZoom()>=18?.45:map.getZoom()>=17?.75:map.getZoom()>=16?1.05:1.5}).addTo(plannedLayer);plannedRouteLines.push(line);plannedRouteArrowPaths.push(pts);addNonOverlappingRouteArrows(pts,occupiedArrowPoints);L.marker(pts[0],{pane:'routeEndpointPane',interactive:false,keyboard:false,zIndexOffset:1200,icon:routeStartIcon}).addTo(routeEndpointLayer);L.marker(pts[pts.length-1],{pane:'routeEndpointPane',interactive:false,keyboard:false,zIndexOffset:1200,icon:routeEndIcon}).addTo(routeEndpointLayer);line.bindTooltip(p.label||'Santa route');const popup='<strong>'+escapeHtml(p.label||'Santa route')+'</strong><br>'+escapeHtml(formatPlanDate(p.date))+' · '+escapeHtml(formatPlanTime(p.time))+' Central time'+(p.description?'<br><br>'+escapeHtml(p.description).replace(/\\n/g,'<br>'):'');line.bindPopup(popup);line.on('click',()=>{});const bounds=line.getBounds();allBounds.push(bounds);if(id===zoomId){zoomBounds=bounds;selectedPlan=p;}});const scheduleOverlay=document.querySelector('.split-map-layout>.schedule-panel');const leftPadding=(scheduleOverlay?Math.ceil(scheduleOverlay.getBoundingClientRect().width+34):50);if(santaGpsLive&&latestSantaGpsPosition&&liveFollowPausedUntil<=Date.now()){followSanta([latestSantaGpsPosition.lat,latestSantaGpsPosition.lng],true);}else if(selectedMarkerLatLng){map.setView(selectedMarkerLatLng,17,{animate:false});map.panBy([-Math.round(map.getSize().x*.22),0],{animate:false});}else if(zoomBounds){map.fitBounds(zoomBounds,{paddingTopLeft:[leftPadding,85],paddingBottomRight:[35,65],maxZoom:18,animate:true});}else if(allBounds.length){const combined=L.latLngBounds([]);allBounds.forEach(b=>combined.extend(b));map.fitBounds(combined,{paddingTopLeft:[leftPadding,70],paddingBottomRight:[35,55],maxZoom:14,animate:true});}updateRouteArrowVisibility();if(routeLine)routeLine.eachLayer(layer=>{if(layer.bringToFront)layer.bringToFront();});const stationaryEvent=!!selectedPlan&&selectedPlan.type==='marker';const mapStatusBar=document.getElementById('mapStatusBar');if(mapStatusBar)mapStatusBar.style.display=santaGpsLive?'':'none';if(streetCardEl)streetCardEl.style.display=santaGpsLive?'flex':'none';const routeBanner=document.getElementById('routeInfoBanner');if(selectedPlan){const typeLabel=stationaryEvent?'<span style="color:#ff6666;font-weight:950">SANTA VISIT:</span>':'<span style="color:#f5c65b;font-weight:750">NEIGHBORHOOD VISIT:</span>';plannedNoteEl.classList.add('event-description');plannedNoteEl.innerHTML=typeLabel+' '+escapeHtml(selectedPlan.label||(stationaryEvent?'Santa appearance':'Santa route'))+' · '+escapeHtml(formatPlanDate(selectedPlan.date))+' at '+escapeHtml(formatPlanTime(selectedPlan.time))+' Central time.'+(selectedPlan.description?' '+escapeHtml(selectedPlan.description):'');}else if(dayPlans.length){plannedNoteEl.textContent='All '+dayPlans.length+' scheduled locations for '+formatPlanDate(dayPlans[0][1].date)+' are shown on the map. Select a time or location for more information.';}}
+  let plannedRouteMapBanner=null;
+  function updatePlannedRouteMapBanner(plan){
+    if(!plannedRouteMapBanner){
+      plannedRouteMapBanner=document.createElement('div');
+      plannedRouteMapBanner.className='planned-route-map-banner';
+      plannedRouteMapBanner.setAttribute('aria-live','polite');
+      plannedRouteMapBanner.innerHTML='<span class="planned-route-map-name"></span><span class="planned-route-map-date"></span>';
+      map.getContainer().appendChild(plannedRouteMapBanner);
+    }
+    // Never cover or replace the existing live-GPS banner.
+    if(!plan||santaGpsLive){
+      plannedRouteMapBanner.classList.remove('is-visible');
+      return;
+    }
+    const name=plannedRouteMapBanner.querySelector('.planned-route-map-name');
+    const date=plannedRouteMapBanner.querySelector('.planned-route-map-date');
+    name.textContent=plan.label||(plan.type==='marker'?'Santa Visit':'Santa Route');
+    date.textContent=formatPlanDate(plan.date)+' · '+formatPlanTime(plan.time)+' Central time';
+    plannedRouteMapBanner.classList.add('is-visible');
+  }
+  function showDateRoutes(dayPlans,zoomId){plannedLayer.clearLayers();routeArrowLayer.clearLayers();routeEndpointLayer.clearLayers();plannedRouteArrowPaths=[];plannedRouteLines=[];const occupiedArrowPoints=[];const allBounds=[];let zoomBounds=null;let selectedPlan=null;let selectedMarkerLatLng=null;const routesToDraw=zoomId?dayPlans.filter(([id])=>id===zoomId):dayPlans;routesToDraw.forEach(([id,p])=>{if(!p||!Array.isArray(p.points))return;const pts=p.points.filter(pt=>Number.isFinite(pt.lat)&&Number.isFinite(pt.lng)).map(pt=>L.latLng(pt.lat,pt.lng));if(p.type==='marker'){if(!pts.length)return;const visitIcon=L.divIcon({className:'santa-visit-map-icon',html:'<div style="display:flex;flex-direction:column;align-items:center;gap:2px;filter:drop-shadow(0 2px 3px #0008)"><img alt="Santa Visit" src="./santa-visit-supplied.webp?v=3" style="width:58px;height:58px;object-fit:contain;background:transparent"><span style="background:#b92f2b;color:#fff;border:1px solid #f5c65b;border-radius:5px;padding:2px 6px;font:bold 10px/1.2 Arial,sans-serif;letter-spacing:.5px;white-space:nowrap">SANTA VISIT</span></div>',iconSize:[82,75],iconAnchor:[41,39]});const marker=L.marker(pts[0],{pane:'santaPriorityIconPane',icon:visitIcon,keyboard:false,interactive:true}).addTo(plannedLayer);const popup='<strong>'+escapeHtml(p.label||'Santa appearance')+'</strong><br>'+escapeHtml(formatPlanDate(p.date))+' · '+escapeHtml(formatPlanTime(p.time))+' Central time'+(p.description?'<br><br>'+escapeHtml(p.description).replace(/\\n/g,'<br>'):'');marker.bindPopup(popup);marker.on('click',()=>{});const bounds=L.latLngBounds([pts[0]]);allBounds.push(bounds);if(id===zoomId){zoomBounds=bounds;selectedMarkerLatLng=pts[0];selectedPlan=p;}return;}if(pts.length<2)return;const line=L.polyline(pts,{color:'#35d05b',weight:6,opacity:.7,lineCap:'round',lineJoin:'round',smoothFactor:map.getZoom()>=18?.45:map.getZoom()>=17?.75:map.getZoom()>=16?1.05:1.5}).addTo(plannedLayer);plannedRouteLines.push(line);plannedRouteArrowPaths.push(pts);addNonOverlappingRouteArrows(pts,occupiedArrowPoints);L.marker(pts[0],{pane:'routeEndpointPane',interactive:false,keyboard:false,zIndexOffset:1200,icon:routeStartIcon}).addTo(routeEndpointLayer);L.marker(pts[pts.length-1],{pane:'routeEndpointPane',interactive:false,keyboard:false,zIndexOffset:1200,icon:routeEndIcon}).addTo(routeEndpointLayer);line.bindTooltip(p.label||'Santa route');const popup='<strong>'+escapeHtml(p.label||'Santa route')+'</strong><br>'+escapeHtml(formatPlanDate(p.date))+' · '+escapeHtml(formatPlanTime(p.time))+' Central time'+(p.description?'<br><br>'+escapeHtml(p.description).replace(/\\n/g,'<br>'):'');line.bindPopup(popup);line.on('click',()=>{});const bounds=line.getBounds();allBounds.push(bounds);if(id===zoomId){zoomBounds=bounds;selectedPlan=p;}});const scheduleOverlay=document.querySelector('.split-map-layout>.schedule-panel');const leftPadding=(scheduleOverlay?Math.ceil(scheduleOverlay.getBoundingClientRect().width+34):50);if(santaGpsLive&&latestSantaGpsPosition&&liveFollowPausedUntil<=Date.now()){followSanta([latestSantaGpsPosition.lat,latestSantaGpsPosition.lng],true);}else if(selectedMarkerLatLng){map.setView(selectedMarkerLatLng,17,{animate:false});map.panBy([-Math.round(map.getSize().x*.22),0],{animate:false});}else if(zoomBounds){map.fitBounds(zoomBounds,{paddingTopLeft:[leftPadding,85],paddingBottomRight:[35,65],maxZoom:18,animate:true});}else if(allBounds.length){const combined=L.latLngBounds([]);allBounds.forEach(b=>combined.extend(b));map.fitBounds(combined,{paddingTopLeft:[leftPadding,70],paddingBottomRight:[35,55],maxZoom:14,animate:true});}updateRouteArrowVisibility();if(routeLine)routeLine.eachLayer(layer=>{if(layer.bringToFront)layer.bringToFront();});const stationaryEvent=!!selectedPlan&&selectedPlan.type==='marker';const mapStatusBar=document.getElementById('mapStatusBar');if(mapStatusBar)mapStatusBar.style.display=santaGpsLive?'':'none';if(streetCardEl)streetCardEl.style.display=santaGpsLive?'flex':'none';updatePlannedRouteMapBanner(selectedPlan);if(selectedPlan){const typeLabel=stationaryEvent?'<span style="color:#ff6666;font-weight:950">SANTA VISIT:</span>':'<span style="color:#f5c65b;font-weight:750">NEIGHBORHOOD VISIT:</span>';plannedNoteEl.classList.add('event-description');plannedNoteEl.innerHTML=typeLabel+' '+escapeHtml(selectedPlan.label||(stationaryEvent?'Santa appearance':'Santa route'))+' · '+escapeHtml(formatPlanDate(selectedPlan.date))+' at '+escapeHtml(formatPlanTime(selectedPlan.time))+' Central time.'+(selectedPlan.description?' '+escapeHtml(selectedPlan.description):'');}else if(dayPlans.length){plannedNoteEl.textContent='All '+dayPlans.length+' scheduled locations for '+formatPlanDate(dayPlans[0][1].date)+' are shown on the map. Select a time or location for more information.';}}
   try {
     if(!window.firebase || !window.SANTA_FIREBASE_CONFIG) throw new Error('Firebase configuration did not load.');
     firebase.initializeApp(window.SANTA_FIREBASE_CONFIG);

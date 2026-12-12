@@ -1708,6 +1708,90 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   }
 }
 </style>
+
+<style id="final-live-distance-and-beacon-fix">
+/* Dot and status text share one clean baseline; reserve space so the whole dot shows. */
+.split-map-layout #mapStatusBar .map-status-left{
+  overflow:visible!important;
+  min-width:0!important;
+}
+.split-map-layout #mapStatusBar .map-status-left .live{
+  display:flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  flex-wrap:nowrap!important;
+  gap:7px!important;
+  width:100%!important;
+  min-width:0!important;
+  overflow:visible!important;
+  line-height:1.2!important;
+}
+.split-map-layout #mapStatusBar #liveDot{
+  display:inline-block!important;
+  position:relative!important;
+  flex:0 0 14px!important;
+  width:14px!important;
+  min-width:14px!important;
+  height:14px!important;
+  min-height:14px!important;
+  box-sizing:border-box!important;
+  margin:0 1px 0 2px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  align-self:center!important;
+  vertical-align:middle!important;
+  overflow:visible!important;
+  background:#32df70!important;
+  animation:live-dot-red-green-flash 1s ease-in-out infinite!important;
+  box-shadow:0 0 0 2px rgba(50,223,112,.18),0 0 9px 2px rgba(50,223,112,.65)!important;
+}
+@keyframes live-dot-red-green-flash{
+  0%,100%{background:#32df70;box-shadow:0 0 0 2px rgba(50,223,112,.2),0 0 9px 2px rgba(50,223,112,.7)}
+  50%{background:#ff3038;box-shadow:0 0 0 2px rgba(255,48,56,.2),0 0 9px 2px rgba(255,48,56,.72)}
+}
+.split-map-layout #mapStatusBar #liveDot::before{
+  content:""!important;
+  position:absolute!important;
+  inset:-3px!important;
+  border:1px solid rgba(255,255,255,.72)!important;
+  border-radius:50%!important;
+  pointer-events:none!important;
+}
+.split-map-layout #mapStatusBar .map-status-left .live #liveLabel{
+  flex:0 1 auto!important;
+  min-width:0!important;
+  overflow:visible!important;
+  white-space:nowrap!important;
+  line-height:1.2!important;
+}
+/* Compact red distance pill sits below the status line, centered in the bar. */
+.split-map-layout #mapStatusBar #mapVisitorDistance{
+  display:block!important;
+  flex:0 0 auto!important;
+  align-self:center!important;
+  width:max-content!important;
+  min-width:0!important;
+  max-width:90%!important;
+  margin:3px auto 0!important;
+  padding:4px 12px!important;
+  box-sizing:border-box!important;
+  border-radius:9px!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  line-height:1.1!important;
+  font-size:clamp(.62rem,.76vw,.78rem)!important;
+}
+.split-map-layout #mapStatusBar #mapVisitorDistance[hidden]{
+  display:none!important;
+}
+@media(max-width:700px){
+  .split-map-layout #mapStatusBar .map-status-left .live{gap:6px!important}
+  .split-map-layout #mapStatusBar #liveDot{flex-basis:13px!important;width:13px!important;min-width:13px!important;height:13px!important;min-height:13px!important}
+  .split-map-layout #mapStatusBar #mapVisitorDistance{margin:3px auto 0!important;max-width:92%!important;padding:3px 9px!important;font-size:clamp(.58rem,2.1vw,.74rem)!important}
+}
+</style>
 </head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>
@@ -2041,8 +2125,10 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   }
   function updateMapVisitorDistance(meters){
     if(!mapVisitorDistance)return;
-    const selectedRange=Number(visitorDistanceSelect&&visitorDistanceSelect.value)*1609.344;
-    if(!visitorNotificationsActive||!Number.isFinite(meters)||!visitorLocation||!santaGpsLive||!latestSantaGpsPosition||!Number.isFinite(selectedRange)||meters>selectedRange){
+    // Show the live distance whenever this visitor has enabled location sharing
+    // and Santa has a fresh GPS fix. Alert distance controls the notification,
+    // not whether the visitor can see how far away Santa is.
+    if(!visitorNotificationsActive||!Number.isFinite(meters)||!visitorLocation||!santaGpsLive||!latestSantaGpsPosition){
       mapVisitorDistance.hidden=true;mapVisitorDistance.textContent='';return;
     }
     mapVisitorDistance.textContent=mapVisitorDistanceLabel(meters);

@@ -1513,6 +1513,50 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   }
 }
 </style>
+
+<style id="polished-live-gps-indicator">
+/* A clean circular two-color live GPS beacon beside the status text. */
+#mapStatusBar .map-status-left .live #liveDot.dot.live{
+  display:inline-block!important;
+  position:relative!important;
+  flex:0 0 10px!important;
+  width:10px!important;
+  min-width:10px!important;
+  height:10px!important;
+  min-height:10px!important;
+  aspect-ratio:1/1!important;
+  box-sizing:border-box!important;
+  padding:0!important;
+  margin:0 1px 0 0!important;
+  border:0!important;
+  border-radius:50%!important;
+  background-color:#39e879!important;
+  box-shadow:0 0 0 2px rgba(57,232,121,.18),0 0 8px 2px rgba(57,232,121,.65)!important;
+  animation:polished-gps-beacon 1.6s ease-in-out infinite!important;
+  vertical-align:middle!important;
+  line-height:0!important;
+  overflow:visible!important;
+}
+#mapStatusBar .map-status-left .live #liveDot.dot.live::before{
+  content:""!important;
+  position:absolute!important;
+  inset:-3px!important;
+  border:1px solid currentColor!important;
+  border-radius:50%!important;
+  color:#39e879!important;
+  opacity:.38!important;
+  animation:polished-gps-halo 1.6s ease-out infinite!important;
+  pointer-events:none!important;
+}
+@keyframes polished-gps-beacon{
+  0%,100%{background-color:#39e879!important;box-shadow:0 0 0 2px rgba(57,232,121,.18),0 0 8px 2px rgba(57,232,121,.65)!important}
+  50%{background-color:#ff3838!important;box-shadow:0 0 0 2px rgba(255,56,56,.18),0 0 8px 2px rgba(255,56,56,.65)!important}
+}
+@keyframes polished-gps-halo{
+  0%,100%{transform:scale(.85);opacity:.42!important;color:#39e879!important}
+  50%{transform:scale(1.25);opacity:.18!important;color:#ff3838!important}
+}
+</style>
 </head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>

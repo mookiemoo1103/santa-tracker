@@ -2604,6 +2604,10 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
     const wasTrackingOn=santaGpsLive;
     const trackingOn=hasCoordinates&&current.status!=='stopped'&&age>=-30000&&age<120000;
     santaGpsLive=trackingOn;
+    if(wasTrackingOn!==trackingOn){
+      const selectedPlan=selectedPlanId&&plannedTracks[selectedPlanId]?plannedTracks[selectedPlanId]:null;
+      updatePlannedRouteMapBanner(selectedPlan,selectedPlan?null:(userSelectedPlanDate?selectedPlanDate:null));
+    }
     // The offline banner is only for a transmitter that is still running
     // but has no fresh GPS fix. Hide the entire banner when the transmitter is stopped.
     const transmitterRunning=!!current&&current.status!=='stopped';
@@ -2908,9 +2912,9 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
       plannedRouteMapBanner.innerHTML='<span class="planned-route-map-name"></span><span class="planned-route-map-date"></span>';
       map.getContainer().parentElement.appendChild(plannedRouteMapBanner);
     }
-    // Keep the selected date/route banner visible even while Santa's GPS is live.
-    // The live GPS banner itself is not modified by this function.
-    if(!plan&&!selectedDate){
+    // The live GPS banner takes priority. Show schedule information only
+    // when live GPS is not active; the live banner itself is never modified here.
+    if(santaGpsLive||(!plan&&!selectedDate)){
       plannedRouteMapBanner.classList.remove('is-visible','is-date-only');
       return;
     }

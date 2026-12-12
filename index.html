@@ -1954,13 +1954,20 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
 /* Hide the inactive transmitter/offline status card entirely. The live-state
    banner is not affected by this selector. */
 .split-map-layout #mapStatusBar.is-off{display:none!important}
-#map .planned-route-map-banner{
+/* The planned-route banner occupies the exact live-banner area above the map,
+   using the same split-panel positioning without altering the live banner. */
+.split-map-layout > .planned-route-map-banner{
   position:absolute;
   z-index:1250;
   top:12px;
-  left:50%;
-  transform:translateX(-50%);
-  width:min(460px,calc(100% - 32px));
+  left:calc(min(44%,470px) + 19px);
+  right:12px;
+  bottom:auto;
+  width:auto;
+  max-width:460px;
+  min-width:0;
+  margin:0 auto;
+  transform:none;
   box-sizing:border-box;
   padding:9px 16px 10px;
   border:2px solid #e8bd58;
@@ -1989,7 +1996,15 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   line-height:1.2;
 }
 @media(max-width:700px){
-  #map .planned-route-map-banner{top:8px;width:calc(100% - 24px);padding:7px 11px}
+  .split-map-layout > .planned-route-map-banner{
+    top:8px;
+    left:10px;
+    right:10px;
+    width:auto;
+    max-width:none;
+    margin:0;
+    padding:7px 11px;
+  }
 }
 </style>
 </head>
@@ -2880,7 +2895,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
       plannedRouteMapBanner.className='planned-route-map-banner';
       plannedRouteMapBanner.setAttribute('aria-live','polite');
       plannedRouteMapBanner.innerHTML='<span class="planned-route-map-name"></span><span class="planned-route-map-date"></span>';
-      map.getContainer().appendChild(plannedRouteMapBanner);
+      map.getContainer().parentElement.appendChild(plannedRouteMapBanner);
     }
     // Never cover or replace the existing live-GPS banner.
     if(!plan||santaGpsLive){

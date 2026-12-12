@@ -2057,6 +2057,117 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   background:linear-gradient(180deg,#687279,#4a5359)!important;
 }
 </style>
+
+<style id="tablet-landscape-layout-only">
+@media screen and (min-width:761px) and (max-width:1366px) and (orientation:landscape) and (hover:none){
+  header.tracker-image-header{
+    max-height:clamp(120px,21svh,185px)!important;
+    height:clamp(120px,21svh,185px)!important;
+    overflow:hidden!important;
+  }
+  header.tracker-image-header img{
+    width:100%!important;
+    height:100%!important;
+    object-fit:contain!important;
+    object-position:center!important;
+  }
+  main{
+    padding:8px!important;
+    max-width:100%!important;
+  }
+  .split-map-layout{
+    height:clamp(480px,calc(100svh - 150px),720px)!important;
+    min-height:480px!important;
+    margin:0 0 8px!important;
+  }
+  .split-map-layout>.schedule-panel{
+    left:10px!important;
+    top:10px!important;
+    bottom:10px!important;
+    width:clamp(300px,38%,430px)!important;
+    min-width:0!important;
+    padding:10px!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+  }
+  .split-map-layout>.schedule-panel>h2{
+    font-size:clamp(.88rem,1.2vw,1.05rem)!important;
+    line-height:1.18!important;
+    margin-bottom:5px!important;
+  }
+  .split-map-layout>.schedule-panel>.schedule-hint{
+    font-size:clamp(.7rem,.9vw,.8rem)!important;
+    margin:3px 0 6px!important;
+  }
+  .split-map-layout .schedule-layout{
+    gap:7px!important;
+    margin-top:7px!important;
+  }
+  .split-map-layout .schedule-layout>.schedule-dates-column>.date-chips{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:5px!important;
+  }
+  .split-map-layout .schedule-layout>.schedule-dates-column .date-chip{
+    min-height:32px!important;
+    padding:5px 4px!important;
+    font-size:clamp(.66rem,.78vw,.74rem)!important;
+  }
+  .split-map-layout .schedule-column-heading{
+    font-size:.72rem!important;
+    margin-bottom:5px!important;
+  }
+  .split-map-layout .schedule-layout>.schedule-locations-column .route-chip{
+    min-height:33px!important;
+    padding:6px 8px!important;
+    font-size:clamp(.68rem,.82vw,.76rem)!important;
+  }
+  .split-map-layout #displayAllRoutes{
+    min-height:24px!important;
+    height:auto!important;
+    padding:3px 7px!important;
+    font-size:.58rem!important;
+  }
+  .split-map-layout .schedule-photo-group{
+    gap:5px!important;
+    margin-bottom:6px!important;
+  }
+  .split-map-layout .schedule-photo-actions{
+    gap:5px!important;
+    flex-wrap:nowrap!important;
+  }
+  .split-map-layout .schedule-photo-submit,
+  .split-map-layout .schedule-photo-camera,
+  .split-map-layout .schedule-photo-gallery{
+    min-height:36px!important;
+    padding:5px 7px!important;
+    font-size:clamp(.68rem,.82vw,.78rem)!important;
+  }
+  .split-map-layout .schedule-notification-prompt{
+    margin-top:2px!important;
+    gap:4px!important;
+    font-size:.88rem!important;
+  }
+  .split-map-layout .schedule-notification-button{
+    min-height:36px!important;
+    padding:5px 8px!important;
+    font-size:clamp(.68rem,.82vw,.78rem)!important;
+  }
+  .split-map-layout #mapStatusBar{
+    top:10px!important;
+    right:10px!important;
+    width:min(430px,calc(62% - 24px))!important;
+    max-width:calc(62% - 24px)!important;
+  }
+  .split-map-layout .map-legend{
+    left:calc(38% + 18px)!important;
+    right:10px!important;
+    bottom:10px!important;
+    gap:4px 7px!important;
+    padding:5px 8px!important;
+    font-size:clamp(10px,.9vw,13px)!important;
+  }
+}
+</style>
 </head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>

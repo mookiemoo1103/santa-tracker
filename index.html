@@ -90,6 +90,9 @@ header.tracker-image-header:before,header.tracker-image-header:after{content:non
     .santa-distance-content{padding:0 14px 14px;display:grid;gap:12px}
     .santa-distance-content label{color:#ffe2a0;font-weight:850}
     .santa-distance-actions{display:flex;flex-wrap:wrap;gap:10px}
+    /* The internal activation controls stay in the DOM for the Submit workflow,
+       but must never be displayed in the settings popup. */
+    .santa-distance-actions[hidden]{display:none!important}
     .santa-distance-actions button,.santa-distance-content select{min-height:48px;border:0;border-radius:10px;padding:11px 16px;font:800 16px/1.25 system-ui,sans-serif}
     .santa-distance-actions button{background:#c7193b;color:#fff;cursor:pointer;transition:background .2s ease,box-shadow .2s ease,color .2s ease}
     .santa-distance-actions button.secondary{background:#fff8e8;color:#123b30}

@@ -2015,6 +2015,9 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   }
 }
 </style>
+<style id="location-request-message-size">
+#santaDistanceListening{font-size:clamp(12px,.95vw,14px)!important;line-height:1.3!important}
+</style>
 </head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>
@@ -2441,7 +2444,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
     visitorStopButton.disabled=false;visitorStopButton.classList.remove('is-off');visitorStopButton.textContent='Opt Out';
     visitorListeningStatus.hidden=false;
     visitorDistanceStatus.textContent='Waiting for permission to use your location…';
-    visitorListeningStatus.textContent='Requesting your location. Your location stays in this browser and is not sent to the department.';
+    visitorListeningStatus.textContent='Your Location Has Been Requested And Stays Within Your Browser.';
     unlockVisitorAlertAudio();
     try{
       const AudioContextClass=window.AudioContext||window.webkitAudioContext;

@@ -1399,6 +1399,120 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   }
 }
 </style>
+
+<style id="desktop-layout-fit-correction">
+/* Desktop only: keep the schedule usable and give map controls independent space. */
+@media (min-width:701px){
+  .split-map-layout>.schedule-panel{
+    top:12px!important;
+    bottom:12px!important;
+    height:auto!important;
+    max-height:calc(100% - 24px)!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    overscroll-behavior:contain!important;
+    scrollbar-width:thin!important;
+    scrollbar-color:rgba(245,198,91,.65) rgba(0,0,0,.12)!important;
+  }
+  .split-map-layout #mapStatusBar{
+    left:calc(min(44%,470px) + 12px)!important;
+    right:12px!important;
+    top:12px!important;
+    bottom:auto!important;
+    width:auto!important;
+    max-width:460px!important;
+    min-width:0!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+    transform:none!important;
+    transform-origin:center top!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) auto!important;
+    grid-template-rows:auto auto!important;
+    align-items:center!important;
+    column-gap:12px!important;
+    row-gap:4px!important;
+    padding:8px 10px!important;
+    box-sizing:border-box!important;
+  }
+  .split-map-layout #mapStatusBar .map-status-left{
+    grid-column:1!important;
+    grid-row:1!important;
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    min-width:0!important;
+    width:100%!important;
+    overflow:hidden!important;
+  }
+  .split-map-layout #mapStatusBar .map-status-left .live{
+    display:flex!important;
+    flex-direction:row!important;
+    align-items:center!important;
+    flex-wrap:nowrap!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    font-size:clamp(.72rem,.9vw,.88rem)!important;
+    line-height:1.15!important;
+    white-space:nowrap!important;
+    gap:6px!important;
+  }
+  .split-map-layout #mapStatusBar .map-status-left .live span:last-child{
+    flex:1 1 auto!important;
+    min-width:0!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    white-space:nowrap!important;
+  }
+  .split-map-layout #mapStatusBar #mapVisitorDistance{
+    flex:0 1 auto!important;
+    min-width:0!important;
+    max-width:100%!important;
+    margin:0!important;
+    font-size:clamp(.62rem,.72vw,.74rem)!important;
+    white-space:nowrap!important;
+  }
+  .split-map-layout #mapStatusBar .map-street-card{
+    grid-column:1!important;
+    grid-row:2!important;
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:flex-start!important;
+    justify-content:center!important;
+    gap:2px!important;
+    width:100%!important;
+    min-width:0!important;
+    padding:2px 0 0!important;
+    overflow:hidden!important;
+  }
+  .split-map-layout #mapStatusBar .map-street-card .telemetry-label{
+    font-size:clamp(.58rem,.7vw,.7rem)!important;
+    line-height:1.1!important;
+    white-space:nowrap!important;
+  }
+  .split-map-layout #mapStatusBar .map-street-card strong{
+    display:block!important;
+    width:100%!important;
+    min-width:0!important;
+    font-size:clamp(.78rem,.94vw,.92rem)!important;
+    line-height:1.15!important;
+    text-align:left!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+  }
+  .split-map-layout #mapStatusBar #findSantaBtn{
+    grid-column:2!important;
+    grid-row:1/span 2!important;
+    justify-self:end!important;
+    align-self:center!important;
+    white-space:nowrap!important;
+    padding:7px 9px!important;
+    font-size:clamp(.62rem,.74vw,.76rem)!important;
+  }
+}
+</style>
 </head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>

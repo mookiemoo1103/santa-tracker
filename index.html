@@ -1984,7 +1984,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
           <span class="santa-approach-icon santa-approach-check" aria-hidden="true">✓</span>
           <span class="santa-approach-copy"><strong>SANTA IS CLOSE!</strong><span id="santaApproachMessage">Santa has entered your selected alert distance.</span></span>
         </div>
-        <div class="santa-distance-actions">
+        <div class="santa-distance-actions" hidden>
           <button type="button" id="santaDistanceStart">Activate Notification</button>
           <button type="button" class="secondary" id="santaDistanceStop" disabled>Opt Out</button>
         </div>
@@ -2037,7 +2037,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   const photoSubmitSection=document.querySelector('.photo-submit-accordion');
   const photoGallerySection=document.querySelector('.photo-gallery-accordion');
   const mapElement=document.body;
-  const makePhotoModal=(id,label,section)=>{
+  const makePhotoModal=(id,label,section,onClose)=>{
     if(!mapElement||!section)return null;
     const overlay=document.createElement('div');
     overlay.className='map-photo-workspace';overlay.id=id;
@@ -2051,7 +2051,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
     panel.append(close,title,section);overlay.append(panel);mapElement.append(overlay);
     const details=section.querySelector('details');
     if(details){details.open=true;const summary=details.querySelector('summary');if(summary)summary.hidden=true;}
-    const hide=()=>{overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');};
+    const hide=()=>{overlay.classList.remove('open');overlay.setAttribute('aria-hidden','true');if(typeof onClose==='function')onClose();};
     close.addEventListener('click',hide);
     overlay.addEventListener('click',event=>{if(event.target===overlay)hide();});
     return {hide,show(){overlay.classList.add('open');overlay.setAttribute('aria-hidden','false');close.focus();}};
@@ -2059,7 +2059,12 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   const submitWorkspace=makePhotoModal('photoSubmitWorkspace','Submit Your Santa Photos',photoSubmitSection);
   const galleryWorkspace=makePhotoModal('photoGalleryWorkspace','Santa Photo Gallery',photoGallerySection);
   const notificationSection=document.getElementById('santaDistancePanel');
-  const notificationWorkspace=makePhotoModal('notificationSettingsWorkspace','Get Notified When Santa Is Near',notificationSection);
+  const notificationWorkspace=makePhotoModal('notificationSettingsWorkspace','Get Notified When Santa Is Near',notificationSection,()=>{
+    if(notificationSubmitPending){
+      notificationSubmitPending=false;
+      if(visitorLocationWatch!==null)stopVisitorLocation();
+    }
+  });
   document.getElementById('photoSubmitJump')?.addEventListener('click',()=>submitWorkspace?.show());
   document.getElementById('photoGalleryJump')?.addEventListener('click',()=>galleryWorkspace?.show());
   document.getElementById('notificationSettingsJump')?.addEventListener('click',()=>notificationWorkspace?.show());

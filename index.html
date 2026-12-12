@@ -2039,6 +2039,24 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   bottom:10px!important;
 }
 </style>
+
+<style id="match-notification-button-and-darken-gallery">
+/* Match Activate Santa Notification to the neighboring photo action buttons. */
+.schedule-notification-button{
+  min-height:46px!important;
+  padding:9px 12px!important;
+  border-radius:12px!important;
+  font-size:1rem!important;
+  line-height:1.15!important;
+}
+/* Darker gray Gallery button; preserve its existing dimensions and typography. */
+.schedule-photo-gallery{
+  background:linear-gradient(180deg,#596167,#3d454a)!important;
+}
+.schedule-photo-gallery:hover{
+  background:linear-gradient(180deg,#687279,#4a5359)!important;
+}
+</style>
 </head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>

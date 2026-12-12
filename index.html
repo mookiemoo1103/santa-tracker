@@ -1807,6 +1807,41 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   }
 }
 </style>
+
+<style id="distance-pill-bottom-centered">
+/* Anchor the distance badge to the bottom center of the live status bar. */
+.split-map-layout #mapStatusBar{
+  position:relative!important;
+}
+.split-map-layout #mapStatusBar #mapVisitorDistance{
+  position:absolute!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:6px!important;
+  top:auto!important;
+  transform:translateX(-50%)!important;
+  display:block!important;
+  width:max-content!important;
+  min-width:0!important;
+  max-width:calc(100% - 150px)!important;
+  margin:0!important;
+  padding:4px 12px!important;
+  box-sizing:border-box!important;
+  text-align:center!important;
+  white-space:nowrap!important;
+  z-index:5!important;
+}
+.split-map-layout #mapStatusBar #mapVisitorDistance[hidden]{
+  display:none!important;
+}
+@media(max-width:700px){
+  .split-map-layout #mapStatusBar #mapVisitorDistance{
+    bottom:5px!important;
+    max-width:calc(100% - 120px)!important;
+    padding:3px 9px!important;
+  }
+}
+</style>
 </head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>

@@ -1372,9 +1372,11 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   content:none!important;
   display:none!important;
 }
-</style><style id="hide-map-live-banner-unless-real-gps">
-/* Safety net: inactive/stale/demo states must never render the live GPS banner. */
-#mapStatusBar.is-off{display:none!important}
+</style><style id="offline-status-banner-visibility">
+/* Show the dedicated offline message when the transmitter is not live.
+   The live-state layout and styling are left unchanged. Demo playback stays hidden. */
+#mapStatusBar.is-off{display:grid!important}
+#mapStatusBar.is-demo-hidden{display:none!important}
 </style>
 
 <style id="live-status-centered-over-map">
@@ -2101,8 +2103,9 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
     const wasTrackingOn=santaGpsLive;
     const trackingOn=hasCoordinates&&current.status!=='stopped'&&age>=-30000&&age<120000;
     santaGpsLive=trackingOn;
-    // Only show the live status and current-street banner while Santa's GPS feed is active.
-    if(statusBarEl)statusBarEl.style.display=trackingOn?'':'none';
+    // Show the offline message when the transmitter is not live; the active banner
+    // keeps its existing display and layout when a fresh GPS fix is present.
+    if(statusBarEl){statusBarEl.style.display='';statusBarEl.classList.remove('is-demo-hidden');}
     if(streetCardEl)streetCardEl.style.display=trackingOn?'flex':'none';
     if(!trackingOn){
       updateMapVisitorDistance(NaN);
@@ -2251,7 +2254,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
     }
     // Demo playback is not a live transmitter GPS fix; never show the live
     // map banner for demo-only coordinates.
-    if(statusBarEl){statusBarEl.style.display='none';statusBarEl.classList.remove('is-live');statusBarEl.classList.add('is-off');}
+    if(statusBarEl){statusBarEl.style.display='none';statusBarEl.classList.remove('is-live');statusBarEl.classList.add('is-off','is-demo-hidden');}
     if(streetCardEl)streetCardEl.style.display='none';
     label.textContent='SANTA IS ON THE MOVE';
     dot.className='dot live';

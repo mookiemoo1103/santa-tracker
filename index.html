@@ -1609,6 +1609,105 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   50%{opacity:1;filter:blur(12px)}
 }
 </style>
+
+<style id="live-dot-and-distance-pill-layout">
+/* Keep the complete live beacon visible and let it flash green/red. */
+#mapStatusBar.is-live #liveDot,
+#mapStatusBar .map-status-left .live #liveDot{
+  display:block!important;
+  position:relative!important;
+  flex:0 0 14px!important;
+  width:14px!important;
+  min-width:14px!important;
+  height:14px!important;
+  min-height:14px!important;
+  aspect-ratio:1/1!important;
+  box-sizing:border-box!important;
+  margin:0 2px 0 1px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:50%!important;
+  overflow:visible!important;
+  background:#39e879!important;
+  animation:polished-gps-beacon 1.25s ease-in-out infinite!important;
+  box-shadow:0 0 0 2px rgba(57,232,121,.2),0 0 9px 2px rgba(57,232,121,.7)!important;
+}
+#mapStatusBar.is-live .map-status-left .live,
+#mapStatusBar .map-status-left .live{
+  overflow:visible!important;
+}
+#mapStatusBar.is-live #liveDot::before,
+#mapStatusBar .map-status-left .live #liveDot::before{
+  content:""!important;
+  position:absolute!important;
+  inset:-3px!important;
+  border:1px solid currentColor!important;
+  border-radius:50%!important;
+  color:#39e879!important;
+  opacity:.4!important;
+  animation:polished-gps-halo 1.25s ease-out infinite!important;
+  pointer-events:none!important;
+}
+/* Put the distance badge below the live label, centered and sized to its text. */
+@media(min-width:701px){
+  .split-map-layout #mapStatusBar .map-status-left{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:center!important;
+    gap:5px!important;
+    overflow:visible!important;
+  }
+  .split-map-layout #mapStatusBar .map-status-left .live{
+    align-self:flex-start!important;
+    width:auto!important;
+    max-width:100%!important;
+    overflow:visible!important;
+  }
+  .split-map-layout #mapStatusBar #mapVisitorDistance{
+    display:block!important;
+    flex:0 0 auto!important;
+    align-self:center!important;
+    width:max-content!important;
+    min-width:0!important;
+    max-width:72%!important;
+    margin:0 auto!important;
+    padding:4px 12px!important;
+    box-sizing:border-box!important;
+    text-align:center!important;
+    font-size:clamp(.62rem,.72vw,.74rem)!important;
+    line-height:1.1!important;
+    white-space:nowrap!important;
+  }
+}
+@media(max-width:700px){
+  .split-map-layout #mapStatusBar .map-status-left{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:4px!important;
+    overflow:visible!important;
+  }
+  .split-map-layout #mapStatusBar .map-status-left .live{
+    align-self:flex-start!important;
+    width:auto!important;
+    overflow:visible!important;
+  }
+  .split-map-layout #mapStatusBar #mapVisitorDistance{
+    display:block!important;
+    flex:0 0 auto!important;
+    align-self:center!important;
+    width:max-content!important;
+    min-width:0!important;
+    max-width:85%!important;
+    margin:0 auto!important;
+    padding:3px 9px!important;
+    box-sizing:border-box!important;
+    text-align:center!important;
+    white-space:nowrap!important;
+  }
+}
+</style>
 </head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>
@@ -1935,9 +2034,10 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
     if(visitorDistanceStatus)visitorDistanceStatus.textContent='Activate Notification and allow location access, then press Submit to save your settings.';
   }
   function mapVisitorDistanceLabel(meters){
-    if(meters<160.934)return Math.max(10,Math.round(meters*3.28084/10)*10)+' Feet Away';
-    const quarterMiles=Math.max(1,Math.round((meters/1609.344)*4));
-    return (quarterMiles===1?'¼':quarterMiles===2?'½':quarterMiles===3?'¾':(quarterMiles/4).toFixed(2))+' Mile'+(quarterMiles===1?'':'s')+' Away';
+    if(meters<160.934)return Math.max(1,Math.round(meters*3.28084/5)*5)+' Feet Away';
+    const miles=meters/1609.344;
+    const estimate=miles.toFixed(2);
+    return estimate+' Mile'+(Math.abs(miles-1)<0.005?'':'s')+' Away';
   }
   function updateMapVisitorDistance(meters){
     if(!mapVisitorDistance)return;

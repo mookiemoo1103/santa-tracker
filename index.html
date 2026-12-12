@@ -751,7 +751,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   <meta name="apple-mobile-web-app-title" content="Pearl River Santa Tracker">
 <style id="split-map-schedule-layout">
 /* Experimental split-map layout. Original full-width layout is preserved in index-classic-layout-backup-20261211.html. */
-.split-map-layout{position:relative!important;height:clamp(560px,72vh,820px)!important;min-height:560px!important;margin:0 0 12px!important;overflow:hidden!important;border-radius:16px}
+.split-map-layout{position:relative!important;height:clamp(616px,79.2vh,902px)!important;min-height:616px!important;margin:0 0 12px!important;overflow:hidden!important;border-radius:16px}
 .split-map-layout #map{height:100%!important;min-height:0!important;width:100%!important}
 .split-map-layout>.schedule-panel{position:absolute!important;left:12px!important;top:12px!important;bottom:12px!important;width:min(44%,470px)!important;min-width:320px!important;max-height:none!important;height:auto!important;overflow-y:auto!important;overscroll-behavior:contain!important;z-index:1000!important;margin:0!important;padding:12px!important;background:rgba(13,48,37,.96)!important;backdrop-filter:blur(7px);box-shadow:0 4px 18px #0009!important}
 .split-map-layout>.schedule-panel>h2{font-size:clamp(1rem,1.45vw,1.28rem)!important;line-height:1.2!important;max-width:100%!important;margin:0 0 6px!important}
@@ -1183,6 +1183,14 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
 .schedule-notification-prompt{display:flex;flex-direction:column;align-items:flex-start;gap:6px;color:#fff;text-align:left;font-size:.92rem;font-weight:900;line-height:1.2;width:100%}
 .schedule-notification-button{min-height:38px;padding:7px 13px;border:2px solid #c99a36;border-radius:10px;background:linear-gradient(180deg,#b88728,#8f6418);color:#fff;font-family:inherit;font-size:.82rem;font-weight:1000;cursor:pointer;box-shadow:0 3px 9px #0006;text-shadow:0 1px 2px #0008}
 .schedule-notification-button:hover{background:linear-gradient(180deg,#c99a36,#9b701f)}
+.schedule-notification-button.is-activated{background:linear-gradient(180deg,#25a957,#087b38)!important;border-color:#73ff9b!important;color:#fff!important;box-shadow:0 0 0 2px rgba(93,255,142,.65),0 0 12px 4px rgba(35,220,100,.62),0 3px 9px #0007!important}
+.schedule-notification-prompt small{color:#e6eee9;font-size:.68rem;font-weight:650;line-height:1.25;text-align:left}
+.santa-notification-submit{min-height:42px;padding:9px 22px;border:2px solid #ffe49a;border-radius:10px;background:linear-gradient(180deg,#d7ad49,#a77a20);color:#fff;font:900 1rem/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 10px #0007}
+.santa-notification-submit:hover{background:linear-gradient(180deg,#e6c263,#b98b2d)}
+#santaDistanceStart.is-active{border:3px solid #8affaa!important;border-radius:12px!important;box-shadow:0 0 0 2px rgba(79,255,132,.7),0 0 16px 5px rgba(43,220,100,.72)!important}
+#santaDistanceStart{box-sizing:border-box!important}
+@media(min-width:701px){.split-map-layout{height:clamp(616px,79.2vh,902px)!important;min-height:616px!important}}
+
 .map-photo-workspace{position:absolute;inset:0;z-index:5000;display:none;align-items:center;justify-content:center;padding:clamp(8px,2vw,20px);box-sizing:border-box;background:rgba(0,0,0,.68);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 .map-photo-workspace.open{display:flex}
 .map-photo-workspace-panel{position:relative;box-sizing:border-box;width:min(760px,100%);max-height:100%;overflow:auto;padding:48px 14px 14px;border:2px solid #d4b45e;border-radius:16px;background:linear-gradient(145deg,#194337,#102b25);box-shadow:0 10px 32px #000b;scrollbar-width:thin}
@@ -1572,7 +1580,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
 </header>
 <main>
   <div class="map-wrap split-map-layout">
-  <section class="schedule-panel" aria-label="Scheduled Santa routes or visits"><h2><span class="schedule-tree-icon">🎄</span> SANTA'S SCHEDULED ROUTES OR VISITS</h2><p class="schedule-hint">Click date, then location to see route on the map below.</p><div class="schedule-layout"><section class="schedule-column schedule-dates-column"><h3 class="schedule-column-heading">Dates</h3><div id="plannedDates" class="date-chips" aria-label="Dates with scheduled routes"></div></section><section class="schedule-column schedule-locations-column"><div style="display:flex;align-items:center;justify-content:flex-start;gap:12px;margin-bottom:10px;flex-wrap:wrap"><h3 class="schedule-column-heading" style="margin:0">Locations</h3><button id="displayAllRoutes" type="button" style="border:1px solid #777;border-radius:7px;background:#bdbdbd;color:#111;min-height:22px!important;height:22px;padding:1px 10px;font:800 .72rem/1.1 Arial,sans-serif;letter-spacing:.025em;white-space:nowrap;cursor:pointer;box-shadow:0 2px 5px #0004">DISPLAY ALL SANTA ROUTES &amp; VISITS</button></div><div id="plannedRouteChoices" class="route-choices" aria-live="polite"></div></section></div><div class="schedule-photo-group"><div class="schedule-photo-heading">Share your Santa Photos!</div><div class="schedule-photo-actions" aria-label="Santa photo actions"><button class="schedule-photo-submit" id="photoSubmitJump" type="button">🎅 Submit Photo</button><button class="schedule-photo-camera" id="photoCameraJump" type="button">📷 Snap Photo</button><button class="schedule-photo-gallery" id="photoGalleryJump" type="button">🖼️ Gallery</button></div><div class="schedule-notification-prompt"><div>Get Notified When Santa Is Near!</div><button class="schedule-notification-button" id="notificationSettingsJump" type="button">Click To Update Notification Settings</button></div></div><p class="schedule-note" id="plannedNote" hidden>Dates with scheduled Santa routes or visits will appear here. Select a date to see scheduled times and locations.</p></section>
+  <section class="schedule-panel" aria-label="Scheduled Santa routes or visits"><h2><span class="schedule-tree-icon">🎄</span> SANTA'S SCHEDULED ROUTES OR VISITS</h2><p class="schedule-hint">Click date, then location to see route on the map below.</p><div class="schedule-layout"><section class="schedule-column schedule-dates-column"><h3 class="schedule-column-heading">Dates</h3><div id="plannedDates" class="date-chips" aria-label="Dates with scheduled routes"></div></section><section class="schedule-column schedule-locations-column"><div style="display:flex;align-items:center;justify-content:flex-start;gap:12px;margin-bottom:10px;flex-wrap:wrap"><h3 class="schedule-column-heading" style="margin:0">Locations</h3><button id="displayAllRoutes" type="button" style="border:1px solid #777;border-radius:7px;background:#bdbdbd;color:#111;min-height:22px!important;height:22px;padding:1px 10px;font:800 .72rem/1.1 Arial,sans-serif;letter-spacing:.025em;white-space:nowrap;cursor:pointer;box-shadow:0 2px 5px #0004">DISPLAY ALL SANTA ROUTES &amp; VISITS</button></div><div id="plannedRouteChoices" class="route-choices" aria-live="polite"></div></section></div><div class="schedule-photo-group"><div class="schedule-photo-heading">Share your Santa Photos!</div><div class="schedule-photo-actions" aria-label="Santa photo actions"><button class="schedule-photo-submit" id="photoSubmitJump" type="button">🎅 Submit Photo</button><button class="schedule-photo-camera" id="photoCameraJump" type="button">📷 Snap Photo</button><button class="schedule-photo-gallery" id="photoGalleryJump" type="button">🖼️ Gallery</button></div><div class="schedule-notification-prompt"><div>Get Notified When Santa Is Near!</div><button class="schedule-notification-button" id="notificationSettingsJump" type="button">Click To Update Notification Settings</button><small id="notificationSettingsHint">Keep Screen Open And Sound Enabled For Notification.</small></div></div><p class="schedule-note" id="plannedNote" hidden>Dates with scheduled Santa routes or visits will appear here. Select a date to see scheduled times and locations.</p></section>
     <div id="map" role="application" aria-label="Live map showing Santa's current location and traveled route"></div>
     
     <div id="mapSnow" class="map-snow" aria-hidden="true"><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span></div>
@@ -1616,6 +1624,7 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
         </div>
         <div id="santaDistanceListening" class="santa-distance-status" hidden></div>
         <p id="santaDistanceNote" class="santa-distance-note" hidden>Keep This Tab Open &amp; Sound Enabled.</p>
+        <button type="button" id="santaNotificationSubmit" class="santa-notification-submit">SUBMIT</button>
       </div>
     </details>
   </section>
@@ -1863,6 +1872,31 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   const visitorApproachMessage=document.getElementById('santaApproachMessage');
   const mapVisitorDistance=document.getElementById('mapVisitorDistance');
   let visitorNotificationsActive=false;
+  let notificationSettingsCommitted=false,notificationSubmitPending=false;
+  const notificationSettingsButton=document.getElementById('notificationSettingsJump');
+  const notificationSettingsHint=document.getElementById('notificationSettingsHint');
+  const notificationSubmitButton=document.getElementById('santaNotificationSubmit');
+  function syncNotificationSettingsButton(){
+    if(!notificationSettingsButton)return;
+    notificationSettingsButton.classList.toggle('is-activated',notificationSettingsCommitted&&visitorNotificationsActive);
+    notificationSettingsButton.textContent=notificationSettingsCommitted&&visitorNotificationsActive?'NOTIFICATIONS ACTIVATED':'Click To Update Notification Settings';
+    if(notificationSettingsHint)notificationSettingsHint.textContent='Keep Screen Open And Sound Enabled For Notification.';
+  }
+  function commitNotificationSettings(){
+    if(!visitorLocation||visitorLocationWatch===null){
+      notificationDistanceStatusMessage();
+      return false;
+    }
+    notificationSettingsCommitted=true;
+    visitorNotificationsActive=true;
+    refreshVisitorDistance();
+    syncNotificationSettingsButton();
+    notificationWorkspace?.hide();
+    return true;
+  }
+  function notificationDistanceStatusMessage(){
+    if(visitorDistanceStatus)visitorDistanceStatus.textContent='Activate Notification and allow location access, then press Submit to save your settings.';
+  }
   function mapVisitorDistanceLabel(meters){
     if(meters<160.934)return Math.max(10,Math.round(meters*3.28084/10)*10)+' Feet Away';
     const quarterMiles=Math.max(1,Math.round((meters/1609.344)*4));
@@ -1937,8 +1971,9 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
   }
   function stopVisitorLocation(){
     if(visitorLocationWatch!==null&&navigator.geolocation)navigator.geolocation.clearWatch(visitorLocationWatch);
-    visitorLocationWatch=null;visitorLocation=null;visitorAlertArmed=true;visitorNotificationsActive=false;
+    visitorLocationWatch=null;visitorLocation=null;visitorAlertArmed=true;visitorNotificationsActive=false;notificationSettingsCommitted=false;notificationSubmitPending=false;
     if(visitorDistanceNote)visitorDistanceNote.hidden=true;
+    syncNotificationSettingsButton();
     updateMapVisitorDistance(NaN);
     setVisitorApproaching(false);
     visitorStartButton.disabled=false;visitorStartButton.classList.remove('is-active');visitorStartButton.textContent='Activate Notification';
@@ -1964,20 +1999,25 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
       visitorLocation={lat:position.coords.latitude,lng:position.coords.longitude};
       visitorStopButton.disabled=false;visitorStopButton.classList.remove('is-off');visitorStopButton.textContent='Opt Out';
       visitorStartButton.disabled=false;visitorStartButton.classList.add('is-active');visitorStartButton.textContent='ACTIVATED';
-      visitorNotificationsActive=true;
       if(visitorDistanceNote)visitorDistanceNote.hidden=false;
       visitorListeningStatus.hidden=true;visitorListeningStatus.textContent='';
-      refreshVisitorDistance();
+      if(notificationSubmitPending){notificationSubmitPending=false;commitNotificationSettings();}
+      else refreshVisitorDistance();
     },error=>{
       visitorStartButton.disabled=false;visitorStartButton.classList.remove('is-active');visitorStartButton.textContent='Activate Notification';
       visitorStopButton.disabled=true;visitorStopButton.classList.remove('is-off');visitorStopButton.textContent='Opt Out';
-      visitorLocationWatch=null;visitorListeningStatus.hidden=true;
+      visitorLocationWatch=null;notificationSubmitPending=false;visitorListeningStatus.hidden=true;syncNotificationSettingsButton();
       const messages={1:'Location permission was denied. Allow location access in your browser settings to use this feature.',2:'Your location could not be determined. Try again where GPS reception is better.',3:'Location request timed out. Try again.'};
       visitorDistanceStatus.textContent=messages[error.code]||'Unable to get your location. Please try again.';
       visitorListeningStatus.hidden=true;visitorListeningStatus.textContent='';
     },{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
   });
   visitorStopButton.addEventListener('click',stopVisitorLocation);
+  notificationSubmitButton?.addEventListener('click',()=>{
+    if(visitorLocation&&visitorLocationWatch!==null){commitNotificationSettings();return;}
+    notificationSubmitPending=true;
+    if(visitorLocationWatch===null)visitorStartButton.click();
+  });
   visitorDistanceSelect.addEventListener('change',()=>{visitorAlertArmed=true;refreshVisitorDistance();});
   visitorAudioButton.addEventListener('click',()=>{
     visitorAudioEnabled=!visitorAudioEnabled;

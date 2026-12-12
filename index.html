@@ -1808,6 +1808,38 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
 }
 </style>
 
+
+<style id="restore-live-banner-map-position">
+/* Restore the banner to its previous centered position over the visible map area.
+   This changes placement only; its current appearance and internal layout stay intact. */
+@media(min-width:701px){
+  .split-map-layout #mapStatusBar{
+    left:calc(min(44%,470px) + 12px)!important;
+    right:12px!important;
+    top:12px!important;
+    bottom:auto!important;
+    width:auto!important;
+    max-width:460px!important;
+    min-width:0!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+    transform:none!important;
+  }
+}
+@media(max-width:700px){
+  .split-map-layout #mapStatusBar{
+    left:8px!important;
+    right:8px!important;
+    top:8px!important;
+    bottom:auto!important;
+    width:auto!important;
+    max-width:460px!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+    transform:none!important;
+  }
+}
+</style>
 </head>
 <body>
 <audio id="santaThemeSong" preload="none" src="https://static.wixstatic.com/mp3/3ee633_8f26e9c04f104cbaa94fc1665da0ee96.mp3"></audio>

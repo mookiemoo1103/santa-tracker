@@ -1877,17 +1877,19 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
 </style>
 
 <style id="restore-top-center-live-banner-and-distance-badge">
-/* Center the whole live banner at the top of the map, above the map content. */
+/* Center the complete live banner over the MAP PANE, not the full split layout. */
 @media(min-width:701px){
   .split-map-layout #mapStatusBar{
-    left:50%!important;
-    right:auto!important;
+    left:calc(min(44%,470px) + 12px)!important;
+    right:12px!important;
     top:12px!important;
     bottom:auto!important;
-    transform:translateX(-50%)!important;
-    width:min(460px,calc(100% - 36px))!important;
+    width:auto!important;
     max-width:460px!important;
-    margin:0!important;
+    min-width:0!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+    transform:none!important;
     z-index:1200!important;
   }
 }
@@ -1904,7 +1906,8 @@ header.tracker-image-header + main > .schedule-panel{margin-top:0!important}
     z-index:1200!important;
   }
 }
-/* Red distance badge sits inside the green bar, bottom-center. */
+/* Red distance badge stays inside the green bar, centered near its bottom edge.
+   Its visibility remains controlled by the selected notification-distance setting. */
 .split-map-layout #mapStatusBar{
   position:absolute!important;
 }
